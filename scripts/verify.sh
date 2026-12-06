@@ -86,8 +86,26 @@ run_gut() {
   local dirs="$1"
   need "$GODOT" "Godot 4.x; GODOT ortam değişkeniyle yol ver"
   [ -f addons/gut/gut_cmdln.gd ] || fail "addons/gut yok (T-002)"
+
+  # Yeni class_name eklenince küresel sınıf önbelleği eskir; testler sınıfı bulamaz.
+  local cache=".godot/global_script_class_cache.cfg"
+  if [ ! -f "$cache" ] || find src tests tools -name '*.gd' -newer "$cache" -print -quit 2>/dev/null | grep -q .; then
+    "$GODOT" --headless --path . --import >/dev/null 2>&1 || true
+  fi
+
+  local log status=0
+  log="$(mktemp)"
   "$GODOT" --headless --path . -s addons/gut/gut_cmdln.gd \
-    -gdir="$dirs" -ginclude_subdirs -gexit
+    -gdir="$dirs" -ginclude_subdirs -gexit 2>&1 | tee "$log" || status=$?
+
+  # GUT, derlenmeyen bir test dosyasını sessizce atlar ve 0 ile çıkar (sahte yeşil).
+  # Bu yüzden çıktıdaki motor/GUT hataları da başarısızlıktır.
+  if grep -qE 'SCRIPT ERROR|Parse Error|Ignoring script|\[GUT ERROR\]' "$log"; then
+    rm -f "$log"
+    fail "test çıktısında betik/GUT hatası var (derlenmeyen test dosyası sessizce atlanmış olabilir)"
+  fi
+  rm -f "$log"
+  [ "$status" -eq 0 ] || exit "$status"
 }
 
 resolve_auto() {
