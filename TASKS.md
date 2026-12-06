@@ -8,7 +8,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 
 ## Faz 0: Temel (`phase/0-foundation`)
 
-- [ ] **T-001** `build(core): create godot project with desktop settings`
+- [x] **T-001** `build(core): create godot project with desktop settings`
   Kabul: `project.godot` var; pencere 1280x720, stretch `canvas_items`, aspect `keep`; render **Compatibility**; `Input.use_accumulated_input=false`; fizik motoru kullanılmıyor; `.godot-version` güncel kararlı 4.x'e sabitlenmiş (README'deki sürümle tutarlı); `.gitignore` `.godot/` içerir; proje editörde hatasız açılıyor, boş ana sahne çalışıyor.
 
 - [ ] **T-002** `build(deps): add gut test framework and gdtoolkit config` ← T-001
