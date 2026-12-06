@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# Doğrulama kapısı. Kullanım: scripts/verify.sh [quick|full|bench|docs|auto]
+#   quick : veri doğrulama + gdformat + gdlint + tests/unit
+#   full  : quick + godot import + tests/unit + tests/sim
+#   bench : tests/perf (sonuç tests/perf/results.json)
+#   docs  : yalnız veri doğrulama (JSON/CSV)
+#   auto  : değişen dosyalara göre docs ya da full seçer
+# Ortam: GODOT (godot yolu, varsayılan "godot")
+# Çıkış kodları: 0 başarılı, 1 doğrulama hatası, 2 eksik araç.
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+MODE="${1:-full}"
+GODOT="${GODOT:-godot}"
+
+step() { printf '\n\033[1m== %s ==\033[0m\n' "$*"; }
+fail() { printf 'verify: %s\n' "$*" >&2; exit 1; }
+need() {
+  command -v "$1" >/dev/null 2>&1 || {
+    printf 'verify: gerekli komut yok: %s (%s)\n' "$1" "$2" >&2
+    exit 2
+  }
+}
+
+check_data() {
+  step "veri dosyaları (JSON/CSV)"
+  need python3 "JSON/CSV doğrulaması için"
+  python3 -I - <<'PY'
+import csv
+import json
+import pathlib
+import sys
+
+root = pathlib.Path(".")
+errors = []
+
+for path in sorted(root.glob("data/*.json")):
+    try:
+        json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"{path}: geçersiz JSON: {exc}")
+
+csv_path = root / "locale" / "translations.csv"
+if csv_path.exists():
+    with csv_path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.reader(handle))
+    if not rows or rows[0] != ["keys", "en", "tr"]:
+        errors.append(f"{csv_path}: başlık 'keys,en,tr' olmalı")
+    seen = set()
+    for number, row in enumerate(rows[1:], start=2):
+        if len(row) != 3:
+            errors.append(f"{csv_path}:{number}: 3 sütun olmalı, {len(row)} var")
+            continue
+        key, en, tr = row
+        if not key or not en.strip() or not tr.strip():
+            errors.append(f"{csv_path}:{number}: boş anahtar/çeviri ({key!r})")
+        if key in seen:
+            errors.append(f"{csv_path}:{number}: yinelenen anahtar {key!r}")
+        seen.add(key)
+
+if errors:
+    print("\n".join(errors), file=sys.stderr)
+    sys.exit(1)
+print("veri dosyaları tamam")
+PY
+}
+
+check_format_lint() {
+  step "gdformat"
+  need gdformat 'pip install "gdtoolkit==4.*"'
+  local targets=()
+  for dir in src tests tools; do
+    [ -d "$dir" ] && targets+=("$dir")
+  done
+  if [ "${#targets[@]}" -gt 0 ] && find "${targets[@]}" -name '*.gd' -print -quit | grep -q .; then
+    gdformat --check "${targets[@]}"
+    step "gdlint"
+    need gdlint 'pip install "gdtoolkit==4.*"'
+    gdlint "${targets[@]}"
+  else
+    echo "gdscript dosyası yok, atlandı"
+  fi
+}
+
+run_gut() {
+  local dirs="$1"
+  need "$GODOT" "Godot 4.x; GODOT ortam değişkeniyle yol ver"
+  [ -f addons/gut/gut_cmdln.gd ] || fail "addons/gut yok (T-002)"
+  "$GODOT" --headless --path . -s addons/gut/gut_cmdln.gd \
+    -gdir="$dirs" -ginclude_subdirs -gexit
+}
+
+resolve_auto() {
+  local base changed
+  base="$(git merge-base HEAD origin/main 2>/dev/null || true)"
+  if [ -z "$base" ]; then
+    echo full
+    return
+  fi
+  changed="$(
+    git diff --name-only "$base"...HEAD
+    git diff --name-only
+    git diff --name-only --cached
+  )"
+  if printf '%s\n' "$changed" | grep -Eq '^(src/|tests/|addons/|scenes/|assets/|data/|locale/|tools/|project\.godot$|export_presets\.cfg$)'; then
+    echo full
+  else
+    echo docs
+  fi
+}
+
+if [ "$MODE" = "auto" ]; then
+  MODE="$(resolve_auto)"
+  echo "verify: auto -> $MODE"
+fi
+
+case "$MODE" in
+  docs)
+    check_data
+    ;;
+  quick)
+    check_data
+    check_format_lint
+    step "unit testleri"
+    run_gut "res://tests/unit"
+    ;;
+  full)
+    check_data
+    check_format_lint
+    step "godot içe aktarma"
+    need "$GODOT" "Godot 4.x; GODOT ortam değişkeniyle yol ver"
+    "$GODOT" --headless --path . --import
+    step "unit + sim testleri"
+    run_gut "res://tests/unit,res://tests/sim"
+    ;;
+  bench)
+    step "performans testleri"
+    run_gut "res://tests/perf"
+    ;;
+  *)
+    fail "bilinmeyen mod: $MODE (quick|full|bench|docs|auto)"
+    ;;
+esac
+
+printf '\n\033[1;32mverify %s: TAMAM\033[0m\n' "$MODE"

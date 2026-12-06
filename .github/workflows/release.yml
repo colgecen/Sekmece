@@ -1,0 +1,82 @@
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check version matches tag
+        run: scripts/check-version.sh "${GITHUB_REF_NAME}"
+
+      - name: Read pinned godot version
+        id: gv
+        run: echo "version=$(tr -d '[:space:]' < .godot-version)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install gdtoolkit
+        run: pip install "gdtoolkit==4.*"
+
+      # Eylem sürümü ve girdiler ilk çalıştırmada doğrulanmalı (T-104).
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ steps.gv.outputs.version }}
+          use-dotnet: false
+          include-templates: true
+
+      - name: Verify
+        run: scripts/verify.sh full
+        env:
+          GODOT: godot
+
+      - name: Export
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          godot --headless --path . --import
+          godot --headless --path . --export-release "Windows Desktop" build/TankTrouble.exe
+          godot --headless --path . --export-release "Linux" build/TankTrouble.x86_64
+
+      - name: Build AppImage
+        run: |
+          set -euo pipefail
+          curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          sudo mv appimagetool /usr/local/bin/appimagetool
+          scripts/build-appimage.sh build/TankTrouble.x86_64 build/TankTrouble.AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+
+      - name: Checksums
+        run: cd build && sha256sum TankTrouble.exe TankTrouble.x86_64 TankTrouble.AppImage > SHA256SUMS.txt
+
+      - name: Release notes
+        uses: orhun/git-cliff-action@v4
+        id: cliff
+        with:
+          config: cliff.toml
+          args: --latest --strip header
+        env:
+          OUTPUT: RELEASE_NOTES.md
+
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: RELEASE_NOTES.md
+          files: |
+            build/TankTrouble.exe
+            build/TankTrouble.x86_64
+            build/TankTrouble.AppImage
+            build/SHA256SUMS.txt

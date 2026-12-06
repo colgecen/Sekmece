@@ -1,0 +1,65 @@
+name: ci
+
+on:
+  push:
+    branches: [main, "phase/**", "fix/**"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read pinned godot version
+        id: gv
+        run: echo "version=$(tr -d '[:space:]' < .godot-version)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install gdtoolkit
+        run: pip install "gdtoolkit==4.*"
+
+      # Eylem sürümü ve girdiler ilk çalıştırmada doğrulanmalı (T-003).
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ steps.gv.outputs.version }}
+          use-dotnet: false
+          include-templates: false
+
+      - name: Commit messages (pull request)
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          base="origin/${{ github.base_ref }}"
+          for sha in $(git rev-list "$base"..HEAD --no-merges); do
+            git log -1 --format=%B "$sha" > "$RUNNER_TEMP/msg"
+            scripts/check-commit-msg.sh "$RUNNER_TEMP/msg" || { echo "kötü mesaj: $sha"; exit 1; }
+          done
+
+      - name: Verify (full)
+        run: scripts/verify.sh full
+        env:
+          GODOT: godot
+
+      - name: Benchmarks (informational)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: scripts/verify.sh bench
+        env:
+          GODOT: godot
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-results
+          path: tests/perf/results.json
+          if-no-files-found: ignore

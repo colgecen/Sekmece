@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Kod değiştiyse quick, yalnız belge/veri değiştiyse docs doğrulaması.
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+if git diff --cached --name-only | grep -Eq '^(src/|tests/|addons/|scenes/|assets/|tools/|project\.godot$|export_presets\.cfg$)'; then
+  exec "$root/scripts/verify.sh" quick
+else
+  exec "$root/scripts/verify.sh" docs
+fi

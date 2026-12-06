@@ -1,0 +1,32 @@
+# git-cliff yapılandırması: Conventional Commits -> CHANGELOG.md
+[changelog]
+header = "# Değişiklik Günlüğü\n"
+body = """
+{% if version %}## {{ version }} ({{ timestamp | date(format="%Y-%m-%d") }})
+{% else %}## Yayınlanmamış
+{% endif %}
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | upper_first }}
+{% for commit in commits %}- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message | upper_first }}{% if commit.breaking %} (**kırıcı**){% endif %}
+{% endfor %}
+{% endfor %}
+"""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+split_commits = false
+tag_pattern = "v[0-9]*"
+commit_parsers = [
+  { message = "^feat", group = "Özellikler" },
+  { message = "^fix", group = "Hata düzeltmeleri" },
+  { message = "^perf", group = "Performans" },
+  { message = "^refactor", group = "Yeniden düzenleme" },
+  { message = "^docs", group = "Belgeler" },
+  { message = "^test", group = "Testler" },
+  { message = "^build", group = "Derleme" },
+  { message = "^ci", group = "CI" },
+  { message = "^revert", group = "Geri alınanlar" },
+  { message = "^(chore|style)", skip = true },
+]

@@ -1,0 +1,104 @@
+keys,en,tr
+menu.play,Play,Oyna
+menu.practice,Practice,Antrenman
+menu.settings,Settings,Ayarlar
+menu.quit,Quit,Çıkış
+stats.matches,Matches,Maç
+stats.wins,Wins,Zafer
+stats.losses,Losses,Yenilgi
+setup.title,Match Setup,Maç Ayarları
+setup.rounds,Rounds,Tur Sayısı
+setup.map_size,Map Size,Harita Boyutu
+setup.size.small,Small,Küçük
+setup.size.medium,Medium,Orta
+setup.size.large,Large,Büyük
+setup.size.huge,Huge,Dev
+setup.size.custom,Custom,Özel
+setup.bots,Bots,Bot Sayısı
+setup.difficulty,Difficulty,Zorluk
+setup.preset,Rule Set,Kural Seti
+setup.seed,Map Code,Harita Kodu
+setup.seed_random,Random,Rastgele
+setup.players,Players,Oyuncular
+setup.player,Player %d,Oyuncu %d
+setup.add_player,Add Player,Oyuncu Ekle
+setup.color,Color,Renk
+setup.start,Start,Başlat
+setup.back,Back,Geri
+setup.too_many,Total tanks cannot exceed 8,Toplam tank sayısı 8'i geçemez
+diff.easy,Easy,Kolay
+diff.normal,Normal,Normal
+diff.hard,Hard,Zor
+preset.classic,Classic,Klasik
+preset.chaos,Chaos,Kaos
+preset.bullets_only,Bullets Only,Sadece Mermi
+preset.fast,Fast,Hızlı
+hud.round,Round %d,Tur %d
+hud.goal,First to %d,Hedef %d
+pause.title,Paused,Duraklatıldı
+pause.resume,Resume,Devam
+pause.menu,Main Menu,Ana Menü
+end.victory,VICTORY,ZAFER
+end.defeat,DEFEAT,YENİLGİ
+end.you,You,Sen
+end.again,Play Again,Tekrar Oyna
+end.menu,Main Menu,Ana Menü
+end.watch,Watch Last Round,Son Turu İzle
+title.self,Most Self-Hits,En Çok Kendini Vuran
+title.sharp,Sharpshooter,Keskin Nişancı
+title.shots,Most Shots,En Çok Sıkan
+settings.title,Settings,Ayarlar
+settings.controls,Controls,Kontroller
+settings.audio,Audio,Ses
+settings.video,Video,Görüntü
+settings.access,Accessibility,Erişilebilirlik
+settings.language,Language,Dil
+settings.match,Advanced Match,Gelişmiş Maç
+settings.reset,Reset to Default,Varsayılana Dön
+lang.auto,Automatic,Otomatik
+lang.tr,Türkçe,Türkçe
+lang.en,English,English
+ctl.mode,Control Mode,Kontrol Modu
+ctl.turn_style,Turn Style,Dönüş Stili
+mode.classic,Classic,Klasik
+mode.direction,Direction,Yön
+mode.mouse,Mouse,Fare
+turn.instant,Instant,Anında
+turn.smooth,Smooth,Akıcı
+mouse.keys,WASD + Mouse,WASD + Fare
+mouse.click,Right Click to Move,Sağ Tıkla Git
+action.forward,Forward,İleri
+action.back,Back,Geri
+action.left,Left,Sol
+action.right,Right,Sağ
+action.north,North,Kuzey
+action.south,South,Güney
+action.east,East,Doğu
+action.west,West,Batı
+action.fire,Fire,Ateş
+bind.press_key,Press a key...,Bir tuşa bas...
+bind.conflict,This key is already bound to %s,Bu tuş zaten %s eylemine atanmış
+bind.swap,Swap,Değiş Tokuş
+bind.cancel,Cancel,İptal
+bind.clear,Clear,Temizle
+pad.connected,Gamepad connected,Gamepad bağlandı
+pad.disconnected,Gamepad disconnected,Gamepad bağlantısı kesildi
+access.shake,Screen Shake,Ekran Sarsıntısı
+access.slowmo,Slow Motion,Ağır Çekim
+access.contrast,High-Contrast Bullets,Yüksek Kontrast Mermi
+access.numbers,Tank Numbers,Tank Numaraları
+audio.master,Master Volume,Ana Ses
+audio.sfx,Effects,Efektler
+video.fullscreen,Fullscreen,Tam Ekran
+video.vsync,VSync,Dikey Senkron
+video.scale,UI Scale,Arayüz Ölçeği
+video.tracks,Tank Tracks,Palet İzleri
+weapon.laser,Laser,Lazer
+weapon.frag,Frag Bomb,Frag Bombası
+weapon.gatling,Gatling Gun,Makineli Tüfek
+weapon.homing,Homing Missile,Güdümlü Füze
+weapon.rc,RC Missile,Uzaktan Füze
+weapon.shield,Shield,Kalkan
+bot.name,Bot %d,Bot %d
+error.settings_corrupt,Settings file was damaged and reset,Ayar dosyası bozuktu ve sıfırlandı
+replay.incompatible,This replay was recorded on another version,Bu kayıt başka bir sürümde alınmış

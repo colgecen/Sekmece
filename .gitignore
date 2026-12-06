@@ -1,0 +1,33 @@
+# Godot
+.godot/
+.import/
+*.translation
+export_credentials.cfg
+.mono/
+data_*/
+
+# Derleme çıktıları
+build/
+*.exe
+*.x86_64
+*.AppImage
+*.pck
+
+# Test / araç çıktıları
+tests/perf/results.json
+.gut_editor_config.json
+.gut_editor_shortcuts.json
+__pycache__/
+*.pyc
+.venv/
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Gizli bilgiler
+.env
+*.key
+*.pem

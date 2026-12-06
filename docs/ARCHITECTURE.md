@@ -1,0 +1,126 @@
+# Mimari
+
+## 1. Katmanlar
+
+```
+┌───────────────────────────────────────────────────────────┐
+│ src/ui/        menüler, bileşenler, tema, i18n bağlama    │  Node'lu
+│ src/game/      sahne, görünümler, input_router, akış      │  Node'lu
+├───────────────────────────────────────────────────────────┤
+│ src/bots/      bot denetleyicisi, BulletTracer            │  saf (RefCounted)
+│ src/core/      Simulation, Maze, Pcg32, geometri, ayar    │  saf (RefCounted)
+└───────────────────────────────────────────────────────────┘
+        yukarıdaki katman aşağıdakini bilir, tersi asla
+```
+
+- `core` ve `bots` Godot sahne ağacına, `Input`, `Time`, `OS`, global rastgeleliğe **bağımlı değildir**. Bu sayede testlerde başsız (headless) çalışır, hızlıdır, gerekirse GDExtension'a taşınabilir.
+- `game` ve `ui` çekirdeği çağırır, çekirdeğin ürettiği **olay kuyruğunu** (ölüm, sekme, atış, kutu alma) tüketir.
+
+## 2. Klasör yapısı
+
+```
+src/core/
+  pcg32.gd              rastgele sayı üreteci (tohumlu)
+  config.gd             balance.json yükleme + doğrulama
+  maze.gd               üretim (yığın tabanlı backtracker), duvar silme, bağlantı
+  maze_walls.gd         duvarları birleştirip dikdörtgen listesi + hücre ızgarası
+  seed_code.gd          8 karakter base32 <-> sayı
+  geometry.gd           sweep_circle_aabb, sat_obb_aabb, ray_aabb
+  simulation.gd         tick döngüsü, durum, state_hash
+  tank_state.gd         tank durumu (havuzlu)
+  bullet_pool.gd        mermi havuzu (struct-of-arrays)
+  weapons/              laser.gd, frag.gd, gatling.gd, homing.gd, rc_missile.gd, shield.gd
+  pickups.gd            silah kutuları
+  round_state.gd        tur/maç kuralları, skor
+  input_frame.gd        girdi yapısı
+  events.gd             olay türleri ve kuyruk
+src/bots/
+  bot_controller.gd, bullet_tracer.gd, flow_field.gd, profiles.gd
+src/game/
+  game_root.gd          sabit adım sürücüsü (accumulator), sahne yönetimi
+  input_router.gd       klavye/fare/gamepad -> InputFrame
+  tank_view.gd, bullet_view.gd, maze_view.gd, effects/ (particles, debris, tracks)
+  replay_recorder.gd, replay_player.gd
+src/ui/
+  theme/tokens.gd, theme.tres
+  components/number_dial.gd, color_picker.gd, segmented.gd, ...
+  screens/main_menu.tscn, match_setup.tscn, settings.tscn, hud.tscn, match_end.tscn
+  i18n.gd               dil seçimi
+tests/unit  tests/sim  tests/perf
+data/balance.json       tüm oynanış sayıları
+locale/translations.csv tr, en
+```
+
+## 3. Ana döngü
+
+`game_root.gd`:
+
+```gdscript
+func _process(delta: float) -> void:
+    _acc += minf(delta * _time_scale, MAX_STEPS * DT)
+    while _acc >= DT:
+        var frames := _input_router.sample()          # tick başına girdi
+        _recorder.record(frames)
+        _sim.step(frames)
+        _dispatch(_sim.drain_events())                # ses, efekt, UI
+        _acc -= DT
+    _alpha = _acc / DT
+    _views.update(_sim, _alpha)                       # interpolasyonlu görünüm
+```
+
+- `physics_ticks_per_second` Godot motor fiziği için kullanılmaz (motor fiziği hiç kullanılmıyor), 120'ye ayarlı kalabilir ama sürücü `_process`'tir.
+- Pencere odak kaybı: duraklat. Kare süresi çok büyükse (`> 0.25 sn`) `acc` sınırlanır (zıplama yok).
+
+## 4. Durum ve veri biçimleri
+
+| Dosya | Yer | İçerik |
+|---|---|---|
+| `settings.json` | `user://` | sürüm, dil, ses, görüntü, erişilebilirlik, kontroller, son maç ayarları |
+| `stats.json` | `user://` | `matches`, `wins`, `losses`, ek sayaçlar (sürüm numaralı) |
+| `replays/*.ttr` | `user://` | son 3 tur: sürüm, seed, ayarlar, oyuncu/bot tanımı, tick başına girdi (sıkıştırılmış) |
+
+- Yazma **atomik**: önce `.tmp`'ye yaz, sonra yeniden adlandır. Okuma hatasında dosya `.bak`'a taşınır ve varsayılanla devam edilir (oyun asla açılmama durumuna düşmez).
+- Her dosyada `version` alanı, yükseltme için `migrate(version)` zinciri.
+
+## 5. Replay biçimi (`.ttr`)
+
+```
+magic "TTR1" | build_version | seed(u64) | config_hash | tank_count
+tank tanımları (renk, mod, bot mu + profil)
+tick_count (u32) | her tick için her tank: InputFrame (1 bayt bit maskesi + isteğe bağlı u16 nişan)
+sonda: state_hash (doğrulama)
+```
+
+Oynatma: aynı sürümde çekirdeği aynı seed ve girdilerle koştur, son `state_hash` eşleşmezse "uyumsuz kayıt" uyarısı.
+
+## 6. i18n
+
+- `locale/translations.csv` (`keys,en,tr`). Godot CSV içe aktarıcısı `.translation` dosyalarını üretir.
+- Açılışta: `OS.get_locale_language()` → `"tr"` ise `tr`, değilse `en`. Kullanıcı ayarı (`auto`/`tr`/`en`) bunu geçersiz kılar.
+- Kod `tr("menu.play")` kullanır. Sayılar/tarih biçimi: Türkçe virgül ondalık, bu oyunda sayı biçimlendirme sade (tam sayılar).
+
+## 7. Risk kaydı
+
+| ID | Risk | Etki | Önlem |
+|---|---|---|---|
+| **R1** | GDScript fizik performansı yetmez (200+ mermi) | akıcılık hedefi | T-027 benchmark kapısı: 8 tank + 200 mermi tick ≤ 1.5 ms. Geçmezse `src/core` GDExtension'a (C++ godot-cpp) taşınır; API dar tutulur, testler aynen kalır |
+| **R2** | Float farkları cihazlar arası replay'i bozar | replay uyumu | Replay yalnız aynı derleme sürümünde garanti, sürüm kontrolü + hash; online yok, risk düşük |
+| **R3** | Export/CI (şablonlar, AppImage) ilk seferde sorun çıkarır | yayın gecikmesi | Faz 10'dan önce T-102/T-103'ü erken dene (boş sahneyle), sorun faz sonunda patlamasın |
+| **R4** | **İsim/marka:** "TankTrouble" başkasının markası | yayın/yasal | Çalışma adı. Yayından önce özgün ad (T-106) |
+| **R5** | Gamepad/klavye farkları (Linux/Windows, Q-klavye vs AZERTY) | kontrol hataları | `physical_keycode` kullan, gerçek cihazda elle QA |
+| **R6** | Anti-aliasing Compatibility modda tutarsız | görsel kalite | T-034'te ölç, gerekirse kontur tabanlı yumuşatma |
+| **R7** | Yön modunda anında dönüş ince koridorda tanka duvar içi itme yaratır | his/tünelleme | PHYSICS §5 iterasyonlu MTV + özel test (8 yön ardışık dönüş) |
+
+## 8. Karar kaydı (ADR özeti)
+
+| Karar | Gerekçe |
+|---|---|
+| Godot 4 + GDScript | Hızlı geliştirme, menü/gamepad/ses/export hazır, çapraz platform |
+| Motor fiziği yerine özel çekirdek | Tünelleme/köşe/determinizm kontrolü, test edilebilirlik |
+| Eksen hizalı dikdörtgen duvarlar | Süpürme çarpışması kapalı formda ve hızlı, köşe durumu net |
+| 120 Hz sabit adım + interpolasyon | Her monitörde aynı davranış, düşük gecikme |
+| Compatibility (OpenGL) render | Eski donanımda ve Linux dağıtımlarında sorunsuz |
+| Çekirdek 64-bit float, `Vector2` yok | Sekmelerde sapma birikmesin |
+| Prosedürel (kodla çizilen) görseller | Telif sorunu yok, renk değişimi bedava, keskin |
+| Online yok | Kapsam; deterministik çekirdek ileride kapıyı açık bırakır |
+| Faz başına dal, rebase merge | Temiz Conventional Commit geçmişi, changelog otomatik |
