@@ -17,7 +17,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [ ] **T-003** `ci: add github actions and git hooks` ← T-002
   Kabul: `scripts/install-hooks.sh` çalışır; kötü mesajlı commit (`update`) hook'ta reddedilir, iyi mesaj geçer (iki durumun çıktısı kanıtlandı); `ci.yml` push'ta yeşil; PR'da commit mesajı denetimi çalışıyor.
 
-- [ ] **T-004** `feat(core): add seeded pcg32 random generator` ← T-002
+- [x] **T-004** `feat(core): add seeded pcg32 random generator` ← T-002
   Kabul: U-RNG-1, U-RNG-2 yeşil; `randf/randi` çekirdekte kullanılmıyor (lint kuralı ya da grep testi).
 
 - [ ] **T-005** `feat(config): load and validate balance.json` ← T-002
