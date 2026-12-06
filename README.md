@@ -53,4 +53,4 @@ tools/       geliştirme araçları (ses üretici, tank önizleme)
 
 ## Lisans
 
-Karar bekliyor (T-106). Üçüncü taraf bileşenler (GUT, yazı tipi) kendi lisanslarıyla `assets/` ve `addons/` altında tutulur.
+Proje kodu **Apache License 2.0** altındadır, metin `LICENSE` dosyasındadır. Üçüncü taraf bileşenler (GUT, yazı tipi) kendi lisanslarıyla `assets/` ve `addons/` altında tutulur, liste T-106'da `THIRD_PARTY.md` olarak çıkar.

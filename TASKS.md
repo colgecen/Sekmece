@@ -239,7 +239,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
   Kabul: `TESTING.md` §4 listesi gerçek donanımda bitirildi, bulgular `docs/QA-LOG.md`'de; açık kritik hata yok.
 
 - [ ] **T-106** `docs: finalize readme, license and game name` ← T-105
-  Kabul: özgün oyun adı, lisans seçimi, ekran görüntüleri, README güncel; üçüncü taraf lisanslar listelendi (`THIRD_PARTY.md`).
+  Kabul: özgün oyun adı, lisans (**Apache-2.0 seçildi**, `LICENSE` eklendi; burada yalnız README'nin tutarlılığı doğrulanır), ekran görüntüleri, README güncel; üçüncü taraf lisanslar listelendi (`THIRD_PARTY.md`).
 
 ---
 
