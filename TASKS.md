@@ -11,7 +11,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-001** `build(core): create godot project with desktop settings`
   Kabul: `project.godot` var; pencere 1280x720, stretch `canvas_items`, aspect `keep`; render **Compatibility**; `Input.use_accumulated_input=false`; fizik motoru kullanılmıyor; `.godot-version` güncel kararlı 4.x'e sabitlenmiş (README'deki sürümle tutarlı); `.gitignore` `.godot/` içerir; proje editörde hatasız açılıyor, boş ana sahne çalışıyor.
 
-- [ ] **T-002** `build(deps): add gut test framework and gdtoolkit config` ← T-001
+- [x] **T-002** `build(deps): add gut test framework and gdtoolkit config` ← T-001
   Kabul: `addons/gut` (9.x) eklendi; `scripts/verify.sh quick` yeşil (en az 1 örnek test); **bilerek bozuk bir test ile çıkış kodunun ≠ 0 olduğu doğrulandı** (kanıt commit gövdesinde); `gdformat --check` ve `gdlint` temiz.
 
 - [ ] **T-003** `ci: add github actions and git hooks` ← T-002
