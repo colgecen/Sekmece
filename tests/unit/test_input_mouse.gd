@@ -119,3 +119,14 @@ func test_flow_field_reaches_every_cell_and_reuses_buffers() -> void:
 			if flow.distance(at) != 0:
 				failures += 1
 	assert_eq(failures, 0)
+
+
+func test_piloting_a_missile_keeps_the_movement_keys_in_click_to_move() -> void:
+	var router := _router([PlayerControls.Mode.MOUSE])
+	router.players[0].click_to_move = true
+	var sim := _sim(Maze.new(1, 1), 0.5, 0.5)
+	sim.tanks[0].weapon = Weapon.Kind.RC
+	router.handle_event(_key(KEY_D, true))
+	assert_eq(router.sample(sim.tanks)[0].move_x, 0, "füze yokken tuşlar sürmez")
+	sim.tanks[0].remote = 0
+	assert_eq(router.sample(sim.tanks)[0].move_x, 1)

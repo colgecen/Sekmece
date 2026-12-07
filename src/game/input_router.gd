@@ -318,7 +318,9 @@ func _choose_mouse_player() -> void:
 func _fill_mouse(controls: PlayerControls, frame: InputFrame, tank: TankState) -> void:
 	if _has_mouse:
 		frame.aim_angle = _quantise(atan2(_mouse_y - tank.y, _mouse_x - tank.x))
-	if controls.click_to_move:
+	# Uzaktan füze yönetilirken tank donuktur: yol takibi yön tuşlarını ezmesin.
+	var piloting := tank.weapon == Weapon.Kind.RC and tank.remote >= 0
+	if controls.click_to_move and not piloting:
 		_follow_path(frame, tank)
 
 
