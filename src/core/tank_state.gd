@@ -22,6 +22,8 @@ var instant_turn: bool = true
 var cooldown: int = 0
 ## Taşınan silah (Weapon.Kind).
 var weapon: int = Weapon.Kind.NONE
+## Lazer nişanı: tuş basılı, bırakınca ateşlenecek.
+var charging: bool = false
 
 
 func place(at_x: float, at_y: float, facing: float) -> void:

@@ -71,7 +71,8 @@ const SCHEMA: Dictionary = {
 	},
 	"weapons":
 	{
-		"laser": {"preview_bounces": "int", "beam_parts": "int+", "beam_time": "num+"},
+		"laser":
+		{"preview_bounces": "int", "beam_parts": "int+", "beam_time": "num+", "radius": "num+"},
 		"frag":
 		{
 			"bomb_speed_scale": "num+",

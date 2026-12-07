@@ -153,7 +153,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-060** `feat(weapons): add pickup crates` ← T-037
   Kabul: WEAPONS §1 kuralları; testler (mesafe, en çok 2, ömür); determinist.
 
-- [ ] **T-061** `feat(weapons): add laser with bounce preview` ← T-060
+- [x] **T-061** `feat(weapons): add laser with bounce preview` ← T-060
   Kabul: WEAPONS §2.1; S-WPN-laser yeşil.
 
 - [ ] **T-062** `feat(weapons): add frag bomb` ← T-060

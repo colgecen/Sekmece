@@ -44,3 +44,22 @@ func test_crates_follow_the_simulation() -> void:
 	sim.pickups.count = 0
 	board.refresh(sim, 1.0, 0.0)
 	assert_eq(board.arsenal.crate_count(), 0)
+
+
+func test_laser_aim_is_previewed_while_held_and_beam_drawn_after() -> void:
+	var sim := _sim()
+	var board := _board(sim)
+	sim.give_weapon(0, Weapon.Kind.LASER)
+	var input := InputFrame.new()
+	input.fire = true
+	input.fire_pressed = true
+	sim.step([input] as Array[InputFrame])
+	board.refresh(sim, 1.0, 0.0)
+	assert_eq(board.arsenal.preview_points(0).size(), 10)
+	assert_eq(board.arsenal.beam_points(0).size(), 0)
+	input.fire = false
+	input.fire_pressed = false
+	sim.step([input] as Array[InputFrame])
+	board.refresh(sim, 1.0, 0.0)
+	assert_eq(board.arsenal.preview_points(0).size(), 0)
+	assert_eq(board.arsenal.beam_points(0).size(), 10)

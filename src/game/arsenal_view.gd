@@ -1,14 +1,22 @@
 class_name ArsenalView
 extends Node2D
-## Silahlarla ilgili görünümler (hücre birimi): kutular ve alınan silahın adı.
+## Silahlarla ilgili görünümler (hücre birimi): kutular, alınan silahın adı, lazer.
 ## Kutuda ikon yoktur (WEAPONS §1): ne çıktığı alınınca tankın üstünde yazar.
 
 const CRATE_HALF: float = 0.13
 const POPUP_TIME: float = 1.0
 ## Yazının tank merkezinden yüksekliği (hücre).
 const POPUP_LIFT: float = 0.34
+## Nişan çizgisi soluk; atılan ışın dolu.
+const PREVIEW_ALPHA: float = 0.35
+const PREVIEW_WIDTH: float = 0.012
+const BEAM_WIDTH: float = 0.035
+
+## Tank renkleri; boşsa varsayılan palet.
+var colors: Array[Color] = []
 
 var _sim: Simulation
+var _previews: Array[PackedFloat64Array] = []
 var _popups: Array[Label] = []
 var _popup_left: PackedFloat64Array = PackedFloat64Array()
 
@@ -22,6 +30,9 @@ func setup_round(sim: Simulation) -> void:
 	_popups.clear()
 	_popup_left.resize(sim.tanks.size())
 	_popup_left.fill(0.0)
+	_previews.clear()
+	for i in sim.tanks.size():
+		_previews.append(PackedFloat64Array())
 	for i in sim.tanks.size():
 		var label := Label.new()
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -46,6 +57,10 @@ func on_events(sim: Simulation) -> void:
 
 func refresh(sim: Simulation, delta: float) -> void:
 	_sim = sim
+	for i in _previews.size():
+		var tank := sim.tanks[i]
+		var aiming := tank.alive and tank.charging
+		_previews[i] = sim.laser.trace(sim, i) if aiming else PackedFloat64Array()
 	# Yazı hücre ölçeğiyle büyümesin: ana düğümün ölçeği geri alınır.
 	var unscale := Vector2.ONE / global_scale
 	for i in _popups.size():
@@ -64,6 +79,31 @@ func popup_text(tank: int) -> String:
 	return _popups[tank].text if _popups[tank].visible else ""
 
 
+func preview_points(tank: int) -> PackedFloat64Array:
+	return _previews[tank]
+
+
+## Ekranda duran atılmış ışın (yoksa boş).
+func beam_points(tank: int) -> PackedFloat64Array:
+	if _sim == null or _sim.laser.beam_ticks(tank) == 0:
+		return PackedFloat64Array()
+	return _sim.laser.beam(tank)
+
+
+func _color(tank: int) -> Color:
+	return colors[tank] if tank < colors.size() else TankPalette.default_for(tank)
+
+
+## İlk parça tank merkezinden değil namludan çizilir.
+func _draw_path(points: PackedFloat64Array, color: Color, width: float) -> void:
+	for p in points.size() / 2 - 1:
+		var from := Vector2(points[p * 2], points[p * 2 + 1])
+		var to := Vector2(points[p * 2 + 2], points[p * 2 + 3])
+		if p == 0:
+			from = from.move_toward(to, _sim.gun.muzzle_offset)
+		draw_line(from, to, color, width, true)
+
+
 func crate_count() -> int:
 	return 0 if _sim == null else _sim.pickups.count
 
@@ -77,3 +117,9 @@ func _draw() -> void:
 		var corner := Vector2(pickups.x[i], pickups.y[i]) - side / 2.0
 		draw_rect(Rect2(corner, side), Tokens.TEXT_MUTED)
 		draw_rect(Rect2(corner, side).grow(-0.025), Tokens.SURFACE_2, false, 0.02)
+	for i in _previews.size():
+		if not _previews[i].is_empty():
+			_draw_path(_previews[i], Color(_color(i), PREVIEW_ALPHA), PREVIEW_WIDTH)
+		var beam := beam_points(i)
+		if not beam.is_empty():
+			_draw_path(beam, _color(i), BEAM_WIDTH)

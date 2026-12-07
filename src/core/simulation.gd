@@ -23,6 +23,7 @@ var rng: Pcg32
 var physics: TankPhysics
 var gun: Gun
 var pickups: Pickups
+var laser: Laser
 
 var _alive_before: PackedByteArray = PackedByteArray()
 
@@ -36,6 +37,7 @@ func _init(config: Config, map: MazeWalls, seed_value: int) -> void:
 	gun = Gun.from_config(config)
 	pickups = Pickups.new(config)
 	pickups.kinds = Weapon.available()
+	laser = Laser.new(config)
 	bullets = BulletPool.new(
 		BULLET_CAPACITY,
 		config.get_float("bullet.radius"),
@@ -71,10 +73,12 @@ func step(inputs: Array[InputFrame]) -> void:
 			tank.save_pose()
 	physics.resolve_tanks(tanks, walls, dt)
 	# Ateş, sonra mermiler (yeni doğan mermi aynı tick'te ilerler).
+	# Işın sayacı ateşten önce işler: yeni atılan ışın tam süresini alır.
+	laser.update()
 	for i in count:
 		_alive_before[i] = 1 if tanks[i].alive else 0
 	for i in count:
-		gun.update(i, tanks, inputs[i], walls, bullets, events, _alive_before[i] != 0)
+		WeaponSystem.fire(self, i, inputs[i], _alive_before[i] != 0)
 	bullets.step(walls, dt, events, tanks)
 	pickups.update(self)
 	tick += 1
@@ -83,6 +87,15 @@ func step(inputs: Array[InputFrame]) -> void:
 ## Kutudan alınan silah eskisinin yerine geçer.
 func give_weapon(index: int, kind: int) -> void:
 	tanks[index].weapon = kind
+	tanks[index].charging = false
+
+
+## Tankı öldürür (zaten ölüyse bir şey yapmaz) ve olayı bildirir.
+func kill(victim: int, killer: int, at_x: float, at_y: float) -> void:
+	if not tanks[victim].alive:
+		return
+	tanks[victim].alive = false
+	events.push(EventQueue.Type.DEATH, at_x, at_y, victim, killer)
 
 
 func alive_count() -> int:
@@ -110,6 +123,7 @@ func state_hash() -> int:
 		data.put_u8(1 if tank.alive else 0)
 		data.put_32(tank.cooldown)
 		data.put_32(tank.weapon)
+		data.put_u8(1 if tank.charging else 0)
 	data.put_32(bullets.count)
 	for i in bullets.count:
 		data.put_double(bullets.x[i])

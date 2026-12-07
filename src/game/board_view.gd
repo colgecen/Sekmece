@@ -26,6 +26,7 @@ func setup_round(
 	bullets.clear()
 	bullets.radius = sim.bullets.radius
 	bullets.colors = colors
+	arsenal.colors = colors
 	for i in sim.tanks.size():
 		var view := TankView.new()
 		view.setup(colors[i] if i < colors.size() else TankPalette.default_for(i), config)

@@ -56,7 +56,7 @@
     "frequency_scale": { "rare": 1.6, "normal": 1.0, "often": 0.6 }
   },
   "weapons": {
-    "laser": { "preview_bounces": 3, "beam_parts": 4, "beam_time": 0.2 },
+    "laser": { "preview_bounces": 3, "beam_parts": 4, "beam_time": 0.2, "radius": 0.01 },
     "frag": {
       "bomb_speed_scale": 0.8,
       "bomb_radius": 0.06,
