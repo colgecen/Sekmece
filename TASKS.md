@@ -34,7 +34,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-011** `feat(maze): remove interior walls while keeping connectivity` ← T-010
   Kabul: silinen/iç duvar oranı [0.20, 0.30]; hâlâ bağlantılı; dış çerçeve tam; U-MAZE-2, U-MAZE-4 yeşil.
 
-- [ ] **T-012** `feat(maze): merge walls into rectangles and build cell grid` ← T-011
+- [x] **T-012** `feat(maze): merge walls into rectangles and build cell grid` ← T-011
   Kabul: eksen hizalı dikdörtgenler (kalınlık `grid.wall_thickness`), bitişik aynı doğrultudaki duvarlar birleşmiş, hücre → duvar indeks tablosu var; U-WALL-1 yeşil.
 
 - [ ] **T-013** `feat(maze): add seed codes and size presets` ← T-010
