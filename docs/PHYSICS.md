@@ -51,7 +51,7 @@ Algoritma (bir mermi, kalan süre `t_left`):
 loop (en çok 8 tekrar):
     d = v * t_left
     ışın = (p, d)
-    adaylar = ızgara DDA ile ışının geçtiği hücrelerdeki duvarlar (+ 1 hücre komşuluk)
+    adaylar = süpürülen dairenin sınır kutusunun değdiği hücrelerdeki duvarlar
     en erken çarpışma = None
     for w in adaylar:
         (t, n) = sweep_circle_aabb(p, d, r, w)     # t in [0,1], n birim normal
@@ -81,7 +81,11 @@ Garantiler (testle doğrulanır, `TESTING.md`):
 - Tam köşeye çarpma, iki duvarın birleştiği "T" ve "L" noktaları, 90° dar koridor sekmeleri takılmaz, sızmaz.
 - Çok küçük kalan süre (`t_left < 1e-9`) döngüyü bitirir (sonsuz döngü yok). Döngü 8 tekrarı aşarsa mermi o tick'te durur ve `diag` sayacı artar (testte 0 olmalı).
 
-Duvar verisi: harita üretiminden sonra duvarlar **birleştirilir** (aynı doğrultuda bitişik parçalar tek dikdörtgen) ve hücre ızgarasına dizilir (`cell → [duvar indeksleri]`). Işın DDA ile yalnız geçtiği hücrelerin duvarlarına bakılır, ortalama mermi başına 2-6 dikdörtgen testi.
+Duvar verisi: harita üretiminden sonra duvarlar **birleştirilir** (aynı doğrultuda bitişik parçalar tek dikdörtgen) ve hücre ızgarasına dizilir (`cell → [duvar indeksleri]`).
+
+Aday seçimi (DDA yerine): süpürülen dairenin sınır kutusu `[min(p, p+d) - r, max(p, p+d) + r]` hangi hücrelere değiyorsa onların duvarlarına bakılır. Tick başına yol bir hücreden çok küçük olduğundan bu en çok birkaç hücredir; uzun adımda da doğrudur (DDA hücrelerinin üst kümesi). Kutusu duvar kutusuyla kesişmeyen aday elenir.
+
+Hızlı yol: tüm duvar geometrisi ızgara çizgilerinden en çok `T/2` uzaktadır. Sınır kutusu hem x hem y'de bir hücrenin `(k + T/2, k + 1 - T/2)` iç bölgesindeyse hiçbir duvar testi yapılmaz.
 
 ## 5. Tank - duvar
 
