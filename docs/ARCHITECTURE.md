@@ -25,6 +25,7 @@ src/core/
   maze.gd               üretim (yığın tabanlı backtracker), duvar silme, bağlantı
   maze_walls.gd         duvarları birleştirip dikdörtgen listesi + hücre ızgarası
   seed_code.gd          8 karakter base32 <-> sayı
+  maze_size.gd          boyut ön ayarları, özel boyut sınırları
   geometry.gd           sweep_circle_aabb, sat_obb_aabb, ray_aabb
   simulation.gd         tick döngüsü, durum, state_hash
   tank_state.gd         tank durumu (havuzlu)

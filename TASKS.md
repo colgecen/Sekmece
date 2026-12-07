@@ -37,7 +37,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-012** `feat(maze): merge walls into rectangles and build cell grid` ← T-011
   Kabul: eksen hizalı dikdörtgenler (kalınlık `grid.wall_thickness`), bitişik aynı doğrultudaki duvarlar birleşmiş, hücre → duvar indeks tablosu var; U-WALL-1 yeşil.
 
-- [ ] **T-013** `feat(maze): add seed codes and size presets` ← T-010
+- [x] **T-013** `feat(maze): add seed codes and size presets` ← T-010
   Kabul: 8 karakter Crockford base32, gidiş-dönüş, geçersiz giriş reddi; boyut ön ayarları + özel (6x4 … 40x22) sınırları; U-SEED-1, U-MAZE-5 yeşil.
 
 - [ ] **T-014** `feat(game): draw maze and fit camera to screen` ← T-012

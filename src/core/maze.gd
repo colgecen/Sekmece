@@ -64,6 +64,14 @@ static func generate(grid_width: int, grid_height: int, rng: Pcg32) -> Maze:
 	return maze
 
 
+## Oyundaki harita: tohumdan üretim + döngü açma. Aynı boyut + tohum = aynı harita.
+static func from_seed(size: Vector2i, seed_value: int, removal_ratio: PackedFloat64Array) -> Maze:
+	var rng := Pcg32.new(seed_value)
+	var maze := generate(size.x, size.y, rng)
+	maze.remove_interior_walls(removal_ratio[0], removal_ratio[1], rng)
+	return maze
+
+
 ## Ayaktaki iç duvarların [ratio_low, ratio_high] kadarını rastgele siler ve silinen sayıyı döner.
 ## Döngü açmak içindir. Duvar silmek bağlantıyı koparamaz; dış çerçeve aday değildir.
 func remove_interior_walls(ratio_low: float, ratio_high: float, rng: Pcg32) -> int:
