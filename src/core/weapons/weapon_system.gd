@@ -62,6 +62,8 @@ static func _laser(sim: Simulation, index: int, input: InputFrame) -> void:
 	var tank := sim.tanks[index]
 	if input.fire or input.fire_pressed:
 		tank.charging = true
+	elif input.cancel:
+		tank.charging = false
 	elif tank.charging:
 		sim.laser.fire(sim, index)
 		_spend(tank)

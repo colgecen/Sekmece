@@ -16,5 +16,5 @@ var fire: bool = false
 var fire_pressed: bool = false
 ## Fare modu nişan açısı (radyan); NAN = yok.
 var aim_angle: float = NAN
-## Uzaktan kumandalı füze yönlendirmesi: -1, 0, 1.
-var rc_steer: int = 0
+## Girdi oyuncunun isteği dışında bırakıldı (duraklama, odak kaybı, kol çıkması).
+var cancel: bool = false

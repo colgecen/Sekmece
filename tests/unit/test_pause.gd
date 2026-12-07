@@ -119,3 +119,17 @@ func test_strip_is_translated_in_both_languages() -> void:
 	pair[0].settings.language = "tr"
 	game.apply_settings()
 	assert_eq(game.hud.round_text(), "Tur 1")
+
+
+func test_pausing_while_aiming_the_laser_does_not_fire_it() -> void:
+	var pair: Array = await _playing()
+	var game: GameRoot = pair[1]
+	game.sim.give_weapon(0, Weapon.Kind.LASER)
+	game._unhandled_input(_key(KEY_Q, true))
+	game.advance(1.0 / 60.0)
+	assert_true(game.sim.tanks[0].charging)
+	await _escape(game)
+	game.resume()
+	game.advance(1.0 / 60.0)
+	assert_eq(game.sim.tanks[0].weapon, Weapon.Kind.LASER, "tuş bırakılmadan ateşlenmez")
+	assert_true(game.sim.tanks[0].alive)

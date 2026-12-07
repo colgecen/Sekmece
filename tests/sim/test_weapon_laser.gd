@@ -172,3 +172,18 @@ func test_laser_games_are_deterministic() -> void:
 				frame.fire_pressed = false
 		hashes.append(sim.state_hash())
 	assert_eq(hashes[0], hashes[1])
+
+
+func test_a_cancelled_charge_does_not_fire() -> void:
+	var sim := _arena()
+	sim.add_tank(5.0, 10.0, 0.0)
+	sim.give_weapon(0, Weapon.Kind.LASER)
+	var frames := _frames(sim)
+	_pull(frames, 0)
+	_run(sim, frames, 10)
+	_release(frames, 0)
+	frames[0].cancel = true
+	sim.step(frames)
+	assert_eq(_count_events(sim, EventQueue.Type.LASER), 0)
+	assert_false(sim.tanks[0].charging)
+	assert_eq(sim.tanks[0].weapon, Weapon.Kind.LASER, "silah elde kalır")

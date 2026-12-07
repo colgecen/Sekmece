@@ -17,6 +17,8 @@ var mouse_player: int = -1
 var _held: Dictionary = {}
 # Son örneklemeden beri basılanlar (bırakılmış olsalar da).
 var _tapped: Dictionary = {}
+# Oyuncu başına: girdisi zorla bırakıldı, sıradaki örneklemede bildirilecek.
+var _cancelled: PackedByteArray = PackedByteArray()
 # Fare, hücre biriminde.
 var _mouse_x: float = 0.0
 var _mouse_y: float = 0.0
@@ -39,6 +41,7 @@ func _init(player_controls: Array[PlayerControls]) -> void:
 		frames.append(InputFrame.new())
 		_pads.append(-1)
 		_pad_aim.append(NAN)
+		_cancelled.append(0)
 	_choose_mouse_player()
 
 
@@ -107,6 +110,7 @@ func pad_disconnected(device: int) -> int:
 	if player >= 0:
 		_pads[player] = -1
 		_remembered[device] = player
+		_cancelled[player] = 1
 		_pad_aim[player] = NAN
 		_choose_mouse_player()
 	return player
@@ -156,6 +160,7 @@ func release_all() -> void:
 	_held.clear()
 	_tapped.clear()
 	_sticks.clear()
+	_cancelled.fill(1)
 
 
 ## Bu tick'in girdileri. Basış kenarları bir kez bildirilir.
@@ -163,6 +168,8 @@ func release_all() -> void:
 func sample(tanks: Array[TankState] = []) -> Array[InputFrame]:
 	for i in players.size():
 		_fill(i, frames[i])
+		frames[i].cancel = _cancelled[i] != 0
+		_cancelled[i] = 0
 		if _pads[i] >= 0:
 			_fill_pad(i, frames[i])
 		if i == mouse_player and i < tanks.size():
