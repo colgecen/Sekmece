@@ -20,6 +20,8 @@ var alive: bool = true
 var instant_turn: bool = true
 ## Yeni atışa kalan tick.
 var cooldown: int = 0
+## Taşınan silah (Weapon.Kind).
+var weapon: int = Weapon.Kind.NONE
 
 
 func place(at_x: float, at_y: float, facing: float) -> void:

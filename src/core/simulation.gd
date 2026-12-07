@@ -22,6 +22,7 @@ var events: EventQueue = EventQueue.new()
 var rng: Pcg32
 var physics: TankPhysics
 var gun: Gun
+var pickups: Pickups
 
 var _alive_before: PackedByteArray = PackedByteArray()
 
@@ -33,6 +34,8 @@ func _init(config: Config, map: MazeWalls, seed_value: int) -> void:
 	rng = Pcg32.new(seed_value, RNG_STREAM)
 	physics = TankPhysics.from_config(config)
 	gun = Gun.from_config(config)
+	pickups = Pickups.new(config)
+	pickups.kinds = Weapon.available()
 	bullets = BulletPool.new(
 		BULLET_CAPACITY,
 		config.get_float("bullet.radius"),
@@ -73,7 +76,13 @@ func step(inputs: Array[InputFrame]) -> void:
 	for i in count:
 		gun.update(i, tanks, inputs[i], walls, bullets, events, _alive_before[i] != 0)
 	bullets.step(walls, dt, events, tanks)
+	pickups.update(self)
 	tick += 1
+
+
+## Kutudan alınan silah eskisinin yerine geçer.
+func give_weapon(index: int, kind: int) -> void:
+	tanks[index].weapon = kind
 
 
 func alive_count() -> int:
@@ -100,6 +109,7 @@ func state_hash() -> int:
 		data.put_double(tank.vy)
 		data.put_u8(1 if tank.alive else 0)
 		data.put_32(tank.cooldown)
+		data.put_32(tank.weapon)
 	data.put_32(bullets.count)
 	for i in bullets.count:
 		data.put_double(bullets.x[i])
@@ -108,6 +118,13 @@ func state_hash() -> int:
 		data.put_double(bullets.vy[i])
 		data.put_32(bullets.age[i])
 		data.put_32(bullets.owner[i])
+	data.put_32(pickups.count)
+	data.put_32(pickups.countdown)
+	data.put_32(pickups.last_kind)
+	for i in pickups.count:
+		data.put_double(pickups.x[i])
+		data.put_double(pickups.y[i])
+		data.put_32(pickups.age[i])
 	return fnv1a(data.data_array)
 
 

@@ -5,9 +5,11 @@ extends Node2D
 var tank_views: Array[TankView] = []
 var effects: Effects = Effects.new()
 var bullets: BulletsView = BulletsView.new()
+var arsenal: ArsenalView = ArsenalView.new()
 
 
 func _init() -> void:
+	add_child(arsenal)
 	add_child(bullets)
 	add_child(effects)
 
@@ -33,12 +35,14 @@ func setup_round(
 		tank_views.append(view)
 	move_child(bullets, -1)
 	move_child(effects, -1)
+	arsenal.setup_round(sim)
 
 
 ## Bir tick'in olaylarını görsele çevirir.
 func on_events(sim: Simulation) -> void:
 	var events := sim.events
 	bullets.on_tick(sim)
+	arsenal.on_events(sim)
 	for e in events.count:
 		if events.type[e] == EventQueue.Type.BOUNCE:
 			bullets.spark(events.x[e], events.y[e])
@@ -53,3 +57,4 @@ func refresh(sim: Simulation, alpha: float, delta: float) -> void:
 		tank_views[i].refresh(sim.tanks[i], alpha, delta)
 	bullets.refresh(sim, alpha, delta)
 	effects.refresh(delta)
+	arsenal.refresh(sim, delta)

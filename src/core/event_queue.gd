@@ -3,7 +3,7 @@ extends RefCounted
 ## Çekirdeğin ürettiği olaylar (ses ve efekt katmanı tüketir). Önceden ayrılmış dizilerdir:
 ## tick içinde bellek ayrılmaz. Kapasite dolarsa yeni olay sayılır ama saklanmaz.
 
-enum Type { BOUNCE, FIRE, DEATH }
+enum Type { BOUNCE, FIRE, DEATH, PICKUP_SPAWN, PICKUP }
 
 const CAPACITY: int = 512
 
@@ -12,9 +12,9 @@ var dropped: int = 0
 var type: PackedInt32Array = PackedInt32Array()
 var x: PackedFloat64Array = PackedFloat64Array()
 var y: PackedFloat64Array = PackedFloat64Array()
-## BOUNCE: duvar indeksi. FIRE: atan tank. DEATH: ölen tank.
+## BOUNCE: duvar indeksi. FIRE: atan tank. DEATH: ölen tank. PICKUP: alan tank.
 var a: PackedInt32Array = PackedInt32Array()
-## BOUNCE ve DEATH: merminin sahibi. FIRE: kullanılmaz (-1).
+## BOUNCE ve DEATH: merminin sahibi. PICKUP: silah (Weapon.Kind). Diğerlerinde -1.
 var b: PackedInt32Array = PackedInt32Array()
 ## BOUNCE: merminin kimliği (iz sekme noktasından kırılsın). Diğerlerinde -1.
 var c: PackedInt32Array = PackedInt32Array()

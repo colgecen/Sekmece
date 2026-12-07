@@ -33,7 +33,7 @@ src/core/
   tank_physics.gd       tank hareketi, tank-duvar çözümü
   bullet_pool.gd        mermi havuzu (struct-of-arrays), sekme ve isabet
   gun.gd                ateş kuralları, namlu doğuşu
-  weapons/              laser.gd, frag.gd, gatling.gd, homing.gd, rc_missile.gd, shield.gd
+  weapons/              weapon.gd (türler), weapon_system.gd, laser.gd, specials.gd (bomba/füzeler)
   pickups.gd            silah kutuları
   round_state.gd        tur bitiş kuralı
   match_state.gd        hedef tur sayısı, skor

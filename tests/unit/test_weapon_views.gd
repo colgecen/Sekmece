@@ -1,0 +1,46 @@
+extends GutTest
+## Silah görünümleri: kutu ve alınan silahın adı (WEAPONS §1).
+
+
+func _config() -> Config:
+	return Config.load_default()
+
+
+func _sim() -> Simulation:
+	var maze := Maze.from_seed(Vector2i(8, 5), 1, PackedFloat64Array([0.2, 0.3]))
+	var sim := Simulation.new(_config(), MazeWalls.build(maze, 0.07), 1)
+	sim.add_tank(1.5, 1.5, 0.0)
+	return sim
+
+
+func _board(sim: Simulation) -> BoardView:
+	var board: BoardView = add_child_autofree(BoardView.new())
+	board.setup_round(sim, _config())
+	return board
+
+
+func test_pickup_shows_the_weapon_name_above_the_tank_for_one_second() -> void:
+	var sim := _sim()
+	var board := _board(sim)
+	sim.pickups.kinds = PackedInt32Array([Weapon.Kind.LASER])
+	sim.pickups.place(1.5, 1.5)
+	sim.step([InputFrame.new()] as Array[InputFrame])
+	board.on_events(sim)
+	board.refresh(sim, 1.0, 0.0)
+	assert_eq(board.arsenal.popup_text(0), tr("weapon.laser"))
+	board.refresh(sim, 1.0, 0.9)
+	assert_ne(board.arsenal.popup_text(0), "", "1 sn dolmadan")
+	board.refresh(sim, 1.0, 0.2)
+	assert_eq(board.arsenal.popup_text(0), "")
+
+
+func test_crates_follow_the_simulation() -> void:
+	var sim := _sim()
+	var board := _board(sim)
+	sim.pickups.place(3.5, 3.5)
+	sim.pickups.place(6.5, 1.5)
+	board.refresh(sim, 1.0, 0.0)
+	assert_eq(board.arsenal.crate_count(), 2)
+	sim.pickups.count = 0
+	board.refresh(sim, 1.0, 0.0)
+	assert_eq(board.arsenal.crate_count(), 0)
