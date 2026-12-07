@@ -72,7 +72,10 @@ func _ready() -> void:
 		hud.show_notice(tr("error.settings_corrupt"), NOTICE_SECONDS * 2.0)
 
 
+## App ayarları hazır veriyorsa onlar kullanılır.
 func _load_settings() -> void:
+	if settings != null:
+		return
 	if settings_path.is_empty():
 		settings = Settings.new()
 		return

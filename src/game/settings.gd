@@ -36,38 +36,24 @@ func _init() -> void:
 
 
 static func load_from(path: String) -> Settings:
-	var source := path
-	# Yazma ile yeniden adlandırma arasında kapanmışsa tam olan .tmp kullanılır.
-	if not FileAccess.file_exists(source):
-		source = path + ".tmp"
-		if not FileAccess.file_exists(source):
-			return Settings.new()
-	var json := JSON.new()
-	var parsed := json.parse(FileAccess.get_file_as_string(source)) == OK
-	var version := _version_of(json.data) if parsed else -1
+	var source := JsonFile.source(path)
+	if source.is_empty():
+		return Settings.new()
+	var data: Variant = JsonFile.parse(source)
+	var version := _version_of(data)
 	if version < 0 or version > VERSION:
 		DirAccess.rename_absolute(source, path + ".bak")
 		var fresh := Settings.new()
 		fresh.recovered = true
 		return fresh
-	var settings := from_dict(_migrate(json.data, version))
+	var settings := from_dict(_migrate(data, version))
 	if settings.recovered:
 		DirAccess.copy_absolute(source, path + ".bak")
 	return settings
 
 
 func save_to(path: String) -> Error:
-	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	var temporary := path + ".tmp"
-	var file := FileAccess.open(temporary, FileAccess.WRITE)
-	if file == null:
-		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(to_dict(), "  "))
-	var write_error := file.get_error()
-	file.close()
-	if write_error != OK:
-		return write_error
-	return DirAccess.rename_absolute(temporary, path)
+	return JsonFile.write(path, to_dict())
 
 
 func to_dict() -> Dictionary:

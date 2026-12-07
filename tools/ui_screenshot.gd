@@ -1,7 +1,7 @@
 extends Node
 ## Bir arayüz ekranının görüntüsünü ekran dışı viewport'ta alır.
 ## godot --path . tools/ui_screenshot.tscn -- <ekran> <tr|en> <GxY> <çıktı.png>
-## Ekranlar: font (yazı örneği); diğerleri App üzerinden (T-052 ve sonrası).
+## Ekranlar: font (yazı örneği), menu ve App.show_screen'in tanıdığı diğer adlar.
 
 
 func _ready() -> void:
@@ -15,7 +15,7 @@ func _ready() -> void:
 	target.size_2d_override_stretch = true
 	target.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(target)
-	_build(screen, target)
+	_build(screen, args[1], target)
 	for i in 12:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
@@ -23,10 +23,23 @@ func _ready() -> void:
 	get_tree().quit(0 if error == OK else 1)
 
 
-func _build(screen: String, target: SubViewport) -> void:
+func _build(screen: String, language: String, target: SubViewport) -> void:
 	RenderingServer.set_default_clear_color(Tokens.BG)
 	if screen == "font":
 		_font_sample(target)
+		return
+	var app: App = load("res://src/ui/app.tscn").instantiate()
+	app.settings_path = ""
+	app.stats_path = ""
+	app.settings = Settings.new()
+	app.settings.language = language
+	app.stats = Stats.new()
+	app.stats.matches = 1042
+	app.stats.wins = 627
+	app.stats.losses = 415
+	target.add_child(app)
+	if screen != "menu":
+		app.show_screen(screen)
 
 
 func _font_sample(target: SubViewport) -> void:

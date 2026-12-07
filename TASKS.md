@@ -124,7 +124,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-051** `feat(i18n): add tr and en translations with automatic locale` ← T-050
   Kabul: U-I18N-1, U-I18N-2 yeşil; açılışta sistem dili; ayarda Otomatik/Türkçe/English; kod içinde gömülü metin yok.
 
-- [ ] **T-052** `feat(ui): add main menu with match statistics` ← T-050, T-051
+- [x] **T-052** `feat(ui): add main menu with match statistics` ← T-050, T-051
   Kabul: `UI.md` §4.1; menü gamepad/klavye/fare ile; istatistik şeridi (maç/zafer/yenilgi).
 
 - [ ] **T-053** `feat(ui): add number dial component` ← T-050
