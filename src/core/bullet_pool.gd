@@ -1,6 +1,6 @@
 class_name BulletPool
 extends RefCounted
-## Mermiler (struct-of-arrays) ve süpürmeli sekme çözücüsü (PHYSICS §4).
+## Mermiler (struct-of-arrays), süpürmeli sekme ve tank isabeti çözücüsü (PHYSICS §4, §7).
 ##
 ## Canlı mermiler 0 .. count-1 aralığındadır; silinen merminin yerine sonuncusu taşınır.
 ## Süpürme döngüsü dizilerin sahibi olan bu sınıftadır: başka sınıfın Packed dizisine yazmak
@@ -42,6 +42,26 @@ var hit_wall: int = -1
 var _geom: Geom = Geom.new()
 var _next_id: int = 0
 
+# İsabet kuralları (set_hit_rules).
+var _hull_half_length: float = 0.0
+var _hull_half_width: float = 0.0
+var _grace_ticks: int = 0
+# Tick başında canlı tanklardan doldurulan hedef tablosu (nesne erişiminden ucuz).
+var _targets: int = 0
+var _t_index: PackedInt32Array = PackedInt32Array()
+var _t_x: PackedFloat64Array = PackedFloat64Array()
+var _t_y: PackedFloat64Array = PackedFloat64Array()
+var _t_move_x: PackedFloat64Array = PackedFloat64Array()
+var _t_move_y: PackedFloat64Array = PackedFloat64Array()
+var _t_cos: PackedFloat64Array = PackedFloat64Array()
+var _t_sin: PackedFloat64Array = PackedFloat64Array()
+var _t_min_x: PackedFloat64Array = PackedFloat64Array()
+var _t_min_y: PackedFloat64Array = PackedFloat64Array()
+var _t_max_x: PackedFloat64Array = PackedFloat64Array()
+var _t_max_y: PackedFloat64Array = PackedFloat64Array()
+# cast_tanks sonucu.
+var _tank_t: float = 0.0
+
 
 func _init(max_bullets: int, bullet_radius: float, lifetime_in_ticks: int) -> void:
 	capacity = max_bullets
@@ -56,6 +76,13 @@ func _init(max_bullets: int, bullet_radius: float, lifetime_in_ticks: int) -> vo
 	age.resize(capacity)
 	owner.resize(capacity)
 	id.resize(capacity)
+
+
+## Tank gövdesi yarı boyları ve merminin sahibine çarpmadığı tick sayısı.
+func set_hit_rules(half_length: float, half_width: float, grace_ticks: int) -> void:
+	_hull_half_length = half_length
+	_hull_half_width = half_width
+	_grace_ticks = grace_ticks
 
 
 ## Yeni mermi ekler ve yerini döner; havuz doluysa -1.
@@ -92,8 +119,10 @@ func remove(i: int) -> void:
 	count = last
 
 
-## Tüm mermileri bir sabit adım ilerletir.
-func step(walls: MazeWalls, dt: float, events: EventQueue) -> void:
+## Tüm mermileri bir sabit adım ilerletir. `tanks` bu tick'te çoktan hareket etmiş olmalı:
+## tick başı pozu (prev_*) ile yeni konum arasındaki hareket de süpürülür. Vurulan ölür.
+func step(walls: MazeWalls, dt: float, events: EventQueue, tanks: Array[TankState] = []) -> void:
+	_load_targets(tanks)
 	# Sondan başa: silinen yere taşınan mermi zaten işlenmiştir.
 	var i := count - 1
 	while i >= 0:
@@ -101,7 +130,7 @@ func step(walls: MazeWalls, dt: float, events: EventQueue) -> void:
 		if age[i] > lifetime_ticks:
 			remove(i)
 		else:
-			_advance(i, walls, dt, events)
+			_advance(i, walls, dt, events, tanks)
 		i -= 1
 
 
@@ -159,7 +188,105 @@ func cast_walls(walls: MazeWalls, px: float, py: float, dx: float, dy: float) ->
 	return found
 
 
-func _advance(i: int, walls: MazeWalls, dt: float, events: EventQueue) -> void:
+## Canlı tankların tick içi hareketini hedef tablosuna yazar.
+func _load_targets(tanks: Array[TankState]) -> void:
+	_targets = 0
+	if tanks.is_empty():
+		return
+	if _t_index.size() < tanks.size():
+		var size := tanks.size()
+		_t_index.resize(size)
+		_t_x.resize(size)
+		_t_y.resize(size)
+		_t_move_x.resize(size)
+		_t_move_y.resize(size)
+		_t_cos.resize(size)
+		_t_sin.resize(size)
+		_t_min_x.resize(size)
+		_t_min_y.resize(size)
+		_t_max_x.resize(size)
+		_t_max_y.resize(size)
+	var reach := sqrt(_hull_half_length * _hull_half_length + _hull_half_width * _hull_half_width)
+	for index in tanks.size():
+		var tank := tanks[index]
+		if not tank.alive:
+			continue
+		var k := _targets
+		_t_index[k] = index
+		_t_x[k] = tank.prev_x
+		_t_y[k] = tank.prev_y
+		_t_move_x[k] = tank.x - tank.prev_x
+		_t_move_y[k] = tank.y - tank.prev_y
+		_t_cos[k] = cos(tank.prev_angle)
+		_t_sin[k] = sin(tank.prev_angle)
+		_t_min_x[k] = minf(tank.x, tank.prev_x) - reach
+		_t_min_y[k] = minf(tank.y, tank.prev_y) - reach
+		_t_max_x[k] = maxf(tank.x, tank.prev_x) + reach
+		_t_max_y[k] = maxf(tank.y, tank.prev_y) + reach
+		_targets += 1
+
+
+## Merminin yolunda `limit` kesrinden önce vurulan ilk hedefi bulur; yoksa -1.
+## Hesap tankın yerel çerçevesinde bağıl hareketle yapılır: hareketli tank kaçırılmaz.
+## `elapsed` ve `span`: bu parçanın tick içindeki başlangıcı ve süresi (0..1).
+func _cast_tanks(
+	i: int, px: float, py: float, dx: float, dy: float, elapsed: float, span: float, limit: float
+) -> int:
+	var low_x := minf(px, px + dx) - radius
+	var high_x := maxf(px, px + dx) + radius
+	var low_y := minf(py, py + dy) - radius
+	var high_y := maxf(py, py + dy) + radius
+	var protected := owner[i] if age[i] <= _grace_ticks else -1
+	var best := -1
+	var best_t := limit
+	for k in _targets:
+		if (
+			low_x > _t_max_x[k]
+			or high_x < _t_min_x[k]
+			or low_y > _t_max_y[k]
+			or high_y < _t_min_y[k]
+		):
+			continue
+		var index := _t_index[k]
+		if index < 0 or index == protected:
+			continue
+		var rel_x := px - (_t_x[k] + _t_move_x[k] * elapsed)
+		var rel_y := py - (_t_y[k] + _t_move_y[k] * elapsed)
+		var cos_a := _t_cos[k]
+		var sin_a := _t_sin[k]
+		var local_x := rel_x * cos_a + rel_y * sin_a
+		var local_y := rel_y * cos_a - rel_x * sin_a
+		var out_x := maxf(absf(local_x) - _hull_half_length, 0.0)
+		var out_y := maxf(absf(local_y) - _hull_half_width, 0.0)
+		var t := 0.0
+		# Zaten temastaysa yön ne olursa olsun isabet (süpürme uzaklaşanı saymaz).
+		if out_x * out_x + out_y * out_y >= radius * radius:
+			var move_x := dx - _t_move_x[k] * span
+			var move_y := dy - _t_move_y[k] * span
+			if not _geom.sweep_circle_aabb(
+				local_x,
+				local_y,
+				move_x * cos_a + move_y * sin_a,
+				move_y * cos_a - move_x * sin_a,
+				radius,
+				-_hull_half_length,
+				-_hull_half_width,
+				_hull_half_length,
+				_hull_half_width
+			):
+				continue
+			t = _geom.t
+		if t <= best_t:
+			best_t = t
+			best = k
+	if best >= 0:
+		_tank_t = best_t
+	return best
+
+
+func _advance(
+	i: int, walls: MazeWalls, dt: float, events: EventQueue, tanks: Array[TankState]
+) -> void:
 	var px := x[i]
 	var py := y[i]
 	var speed_x := vx[i]
@@ -171,7 +298,22 @@ func _advance(i: int, walls: MazeWalls, dt: float, events: EventQueue) -> void:
 	while true:
 		var dx := speed_x * time_left
 		var dy := speed_y * time_left
-		if not cast_walls(walls, px, py, dx, dy):
+		var wall := cast_walls(walls, px, py, dx, dy)
+		if _targets > 0:
+			# Duvar ile tanktan hangisi daha erkense o işlenir.
+			var span := time_left / dt
+			var limit := hit_t if wall else 1.0
+			var k := _cast_tanks(i, px, py, dx, dy, 1.0 - span, span, limit)
+			if k >= 0:
+				var victim := _t_index[k]
+				_t_index[k] = -1
+				tanks[victim].alive = false
+				events.push(
+					EventQueue.Type.DEATH, px + dx * _tank_t, py + dy * _tank_t, victim, owner[i]
+				)
+				remove(i)
+				return
+		if not wall:
 			px += dx
 			py += dy
 			break

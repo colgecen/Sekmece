@@ -57,7 +57,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-023** `feat(physics): resolve tank to tank collisions` ← T-022
   Kabul: S-TNK-5 yeşil; sıkışma durumunda kimse duvara gömülmez.
 
-- [ ] **T-024** `feat(physics): add bullet vs tank hit with self-hit grace` ← T-021, T-022
+- [x] **T-024** `feat(physics): add bullet vs tank hit with self-hit grace` ← T-021, T-022
   Kabul: S-HIT-1 (hareketli tank, yüksek hız), S-FIRE-4 yeşil.
 
 - [ ] **T-025** `feat(physics): add muzzle spawn ray and fire rules` ← T-024
