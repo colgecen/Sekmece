@@ -47,6 +47,7 @@ func _ready() -> void:
 		return
 	options = LaunchOptions.parse(OS.get_cmdline_user_args(), config)
 	_load_settings()
+	I18n.apply(settings.language)
 	stepper = FixedStepper.new(
 		config.get_int("sim.tick_hz"), config.get_int("sim.max_steps_per_frame")
 	)
