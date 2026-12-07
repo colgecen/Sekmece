@@ -5,6 +5,9 @@ extends RefCounted
 
 ## Havadaki toplam mermi sınırı (silah parçaları için de pay bırakır).
 const BULLET_CAPACITY: int = 256
+## Sim'in rastgele akışı. Harita aynı tohumla varsayılan akıştan üretilir; ayrı akış olmasa
+## doğuş yerleri labirent üretimine kilitlenirdi.
+const RNG_STREAM: int = 0x51_4D
 # FNV-1a 64-bit sabitleri (işaretli int karşılıkları).
 const FNV_OFFSET: int = -3750763034362895579
 const FNV_PRIME: int = 1099511628211
@@ -27,7 +30,7 @@ func _init(config: Config, map: MazeWalls, seed_value: int) -> void:
 	var tick_hz := config.get_int("sim.tick_hz")
 	dt = 1.0 / tick_hz
 	walls = map
-	rng = Pcg32.new(seed_value)
+	rng = Pcg32.new(seed_value, RNG_STREAM)
 	physics = TankPhysics.from_config(config)
 	gun = Gun.from_config(config)
 	bullets = BulletPool.new(
