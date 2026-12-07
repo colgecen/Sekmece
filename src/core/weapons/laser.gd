@@ -44,9 +44,15 @@ func trace(sim: Simulation, index: int) -> PackedFloat64Array:
 	var made := 0
 	# Merkezden çıkar: duvara dayalıyken ışın duvarın ötesinden başlamaz.
 	while made < parts and travelled < _reach * parts:
-		if pool.cast_walls(sim.walls, px, py, dx * STEP, dy * STEP):
-			px += dx * STEP * pool.hit_t + pool.hit_nx * BulletPool.SKIN
-			py += dy * STEP * pool.hit_t + pool.hit_ny * BulletPool.SKIN
+		var wall := pool.cast_walls(sim.walls, px, py, dx * STEP, dy * STEP)
+		var limit := pool.hit_t if wall else 1.0
+		# Kalkan duvardan önce geliyorsa ışın oradan yansır (sahibi ilk parçada hariç).
+		var skip := index if made == 0 else -1
+		var shield := pool.cast_shields(sim.tanks, px, py, dx * STEP, dy * STEP, limit, skip)
+		if wall or shield >= 0:
+			var skin := BulletPool.SKIN if shield < 0 else 0.0
+			px += dx * STEP * pool.hit_t + pool.hit_nx * skin
+			py += dy * STEP * pool.hit_t + pool.hit_ny * skin
 			var along := dx * pool.hit_nx + dy * pool.hit_ny
 			dx -= 2.0 * along * pool.hit_nx
 			dy -= 2.0 * along * pool.hit_ny

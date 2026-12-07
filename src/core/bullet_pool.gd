@@ -35,7 +35,7 @@ var owner: PackedInt32Array = PackedInt32Array()
 ## Mermiye ömrü boyunca sabit kimlik (yer değiştirse de aynı kalır).
 var id: PackedInt32Array = PackedInt32Array()
 
-## cast_walls sonucu.
+## cast_walls / cast_shields sonucu.
 var hit_t: float = 0.0
 var hit_nx: float = 0.0
 var hit_ny: float = 0.0
@@ -54,9 +54,11 @@ var _owned: PackedInt32Array = PackedInt32Array()
 var _hull_half_length: float = 0.0
 var _hull_half_width: float = 0.0
 var _grace_ticks: int = 0
+var _shield_radius: float = 0.0
 # Tick başında canlı tanklardan doldurulan hedef tablosu (nesne erişiminden ucuz).
 var _targets: int = 0
 var _t_index: PackedInt32Array = PackedInt32Array()
+var _t_shield: PackedByteArray = PackedByteArray()
 var _t_x: PackedFloat64Array = PackedFloat64Array()
 var _t_y: PackedFloat64Array = PackedFloat64Array()
 var _t_move_x: PackedFloat64Array = PackedFloat64Array()
@@ -69,6 +71,13 @@ var _t_max_x: PackedFloat64Array = PackedFloat64Array()
 var _t_max_y: PackedFloat64Array = PackedFloat64Array()
 # cast_tanks sonucu.
 var _tank_t: float = 0.0
+# Mermi bu tick'te kalkandan yansıdı mı. Halka duvara taşarsa mermi ikisi arasında aynı noktada
+# gidip gelirdi: tick başına tek yansıma bunu keser.
+var _deflected: bool = false
+# _sweep_shield sonucu.
+var _circle_t: float = 0.0
+var _circle_nx: float = 0.0
+var _circle_ny: float = 0.0
 
 
 func _init(max_bullets: int, bullet_radius: float, lifetime_in_ticks: int) -> void:
@@ -88,6 +97,11 @@ func _init(max_bullets: int, bullet_radius: float, lifetime_in_ticks: int) -> vo
 	_life.resize(capacity)
 	_counted.resize(capacity)
 	_owned.resize(MAX_OWNERS)
+
+
+## Kalkan halkasının yarıçapı.
+func set_shield_radius(shield_radius: float) -> void:
+	_shield_radius = shield_radius
 
 
 ## Tank gövdesi yarı boyları ve merminin sahibine çarpmadığı tick sayısı.
@@ -176,7 +190,7 @@ func cast_resting_tanks(
 	var best_t := limit
 	for index in tanks.size():
 		var tank := tanks[index]
-		if index == shooter or not tank.alive:
+		if index == shooter or not tank.alive or tank.shield_ticks > 0:
 			continue
 		var cos_a := cos(tank.angle)
 		var sin_a := sin(tank.angle)
@@ -286,6 +300,7 @@ func _load_targets(tanks: Array[TankState]) -> void:
 	if _t_index.size() < tanks.size():
 		var size := tanks.size()
 		_t_index.resize(size)
+		_t_shield.resize(size)
 		_t_x.resize(size)
 		_t_y.resize(size)
 		_t_move_x.resize(size)
@@ -296,13 +311,18 @@ func _load_targets(tanks: Array[TankState]) -> void:
 		_t_min_y.resize(size)
 		_t_max_x.resize(size)
 		_t_max_y.resize(size)
-	var reach := sqrt(_hull_half_length * _hull_half_length + _hull_half_width * _hull_half_width)
+	var hull_reach := sqrt(
+		_hull_half_length * _hull_half_length + _hull_half_width * _hull_half_width
+	)
 	for index in tanks.size():
 		var tank := tanks[index]
 		if not tank.alive:
 			continue
 		var k := _targets
+		var shielded := tank.shield_ticks > 0
+		var reach := maxf(hull_reach, _shield_radius) if shielded else hull_reach
 		_t_index[k] = index
+		_t_shield[k] = 1 if shielded else 0
 		_t_x[k] = tank.prev_x
 		_t_y[k] = tank.prev_y
 		_t_move_x[k] = tank.x - tank.prev_x
@@ -338,7 +358,7 @@ func _cast_tanks(
 		):
 			continue
 		var index := _t_index[k]
-		if index < 0 or index == protected:
+		if index < 0 or index == protected or (_deflected and _t_shield[k] != 0):
 			continue
 		var rel_x := px - (_t_x[k] + _t_move_x[k] * elapsed)
 		var rel_y := py - (_t_y[k] + _t_move_y[k] * elapsed)
@@ -349,8 +369,14 @@ func _cast_tanks(
 		var out_x := maxf(absf(local_x) - _hull_half_length, 0.0)
 		var out_y := maxf(absf(local_y) - _hull_half_width, 0.0)
 		var t := 0.0
+		if _t_shield[k] != 0:
+			var move_x := dx - _t_move_x[k] * span
+			var move_y := dy - _t_move_y[k] * span
+			if not _sweep_shield(rel_x, rel_y, move_x, move_y, dx, dy, radius):
+				continue
+			t = _circle_t
 		# Zaten temastaysa yön ne olursa olsun isabet (süpürme uzaklaşanı saymaz).
-		if out_x * out_x + out_y * out_y >= radius * radius:
+		elif out_x * out_x + out_y * out_y >= radius * radius:
 			var move_x := dx - _t_move_x[k] * span
 			var move_y := dy - _t_move_y[k] * span
 			if not _geom.sweep_circle_aabb(
@@ -374,6 +400,61 @@ func _cast_tanks(
 	return best
 
 
+## Halkaya (merkez göreli) süpürme. Yalnız dünyada halkaya doğru giden mermi sayılır: yansıyan
+## mermi bir daha yakalanmaz. Konum itilmez (duvar dibindeki halka mermiyi duvara sokmasın).
+func _sweep_shield(
+	rel_x: float,
+	rel_y: float,
+	move_x: float,
+	move_y: float,
+	world_x: float,
+	world_y: float,
+	bullet: float
+) -> bool:
+	var reach := _shield_radius + bullet
+	var c := rel_x * rel_x + rel_y * rel_y - reach * reach
+	var t := 0.0
+	if c > 0.0:
+		var a := move_x * move_x + move_y * move_y
+		var half_b := rel_x * move_x + rel_y * move_y
+		var disc := half_b * half_b - a * c
+		if half_b >= 0.0 or disc < 0.0:
+			return false
+		t = (-half_b - sqrt(disc)) / a
+		if t > 1.0:
+			return false
+		t = maxf(t, 0.0)
+	var out_x := rel_x + move_x * t
+	var out_y := rel_y + move_y * t
+	var length := sqrt(out_x * out_x + out_y * out_y)
+	if length == 0.0 or world_x * out_x + world_y * out_y >= 0.0:
+		return false
+	_circle_t = t
+	_circle_nx = out_x / length
+	_circle_ny = out_y / length
+	return true
+
+
+## Mermi / füze / ışın parçasının `limit`'ten önce çarptığı kalkan; bulursa hit_t, hit_nx, hit_ny
+## dolar ve tankın indeksi döner (yoksa -1). `skip`: ışının ilk parçasında sahibi.
+func cast_shields(
+	tanks: Array[TankState], px: float, py: float, dx: float, dy: float, limit: float, skip: int
+) -> int:
+	var best := -1
+	var best_t := limit
+	for index in tanks.size():
+		var tank := tanks[index]
+		if index == skip or not tank.alive or tank.shield_ticks <= 0:
+			continue
+		if _sweep_shield(px - tank.x, py - tank.y, dx, dy, dx, dy, radius) and _circle_t <= best_t:
+			best = index
+			best_t = _circle_t
+			hit_t = _circle_t
+			hit_nx = _circle_nx
+			hit_ny = _circle_ny
+	return best
+
+
 func _advance(
 	i: int, walls: MazeWalls, dt: float, events: EventQueue, tanks: Array[TankState]
 ) -> void:
@@ -385,6 +466,7 @@ func _advance(
 	prev_y[i] = py
 	var time_left := dt
 	var bounces := 0
+	_deflected = false
 	while true:
 		var dx := speed_x * time_left
 		var dy := speed_y * time_left
@@ -394,6 +476,33 @@ func _advance(
 			var span := time_left / dt
 			var limit := hit_t if wall else 1.0
 			var k := _cast_tanks(i, px, py, dx, dy, 1.0 - span, span, limit)
+			if k >= 0 and _t_shield[k] != 0:
+				# Kalkandan yansı; konum yol üzerinde kalır.
+				var target := _t_index[k]
+				var at_x := px + dx * _tank_t
+				var at_y := py + dy * _tank_t
+				var done := 1.0 - span + span * _tank_t
+				var nx := at_x - (_t_x[k] + _t_move_x[k] * done)
+				var ny := at_y - (_t_y[k] + _t_move_y[k] * done)
+				var length := sqrt(nx * nx + ny * ny)
+				if length > 0.0 and bounces < MAX_BOUNCES_PER_TICK:
+					bounces += 1
+					_deflected = true
+					nx /= length
+					ny /= length
+					px = at_x
+					py = at_y
+					var into := speed_x * nx + speed_y * ny
+					if into < 0.0:
+						speed_x -= 2.0 * into * nx
+						speed_y -= 2.0 * into * ny
+					events.push(EventQueue.Type.BOUNCE, px, py, -1, owner[i], id[i])
+					time_left *= 1.0 - _tank_t
+					if time_left < MIN_TIME:
+						break
+					continue
+				diag += 1
+				break
 			if k >= 0:
 				var victim := _t_index[k]
 				_t_index[k] = -1

@@ -91,7 +91,7 @@
       "radius": 0.05,
       "blast_radius": 0.15
     },
-    "shield": { "duration": 4.0, "blink_last": 1.0 }
+    "shield": { "duration": 4.0, "blink_last": 1.0, "radius": 0.30 }
   },
   "presets": {
     "classic": {},

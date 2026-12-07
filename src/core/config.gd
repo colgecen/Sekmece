@@ -111,7 +111,7 @@ const SCHEMA: Dictionary = {
 			"radius": "num+",
 			"blast_radius": "num+",
 		},
-		"shield": {"duration": "num+", "blink_last": "num"},
+		"shield": {"duration": "num+", "blink_last": "num", "radius": "num+"},
 	},
 	"presets": {"*": "preset"},
 	"bots":

@@ -18,4 +18,6 @@ const KEYS: PackedStringArray = [
 
 ## Kutudan çıkabilecek (çekirdekte davranışı olan) silahlar.
 static func available() -> PackedInt32Array:
-	return PackedInt32Array([Kind.LASER, Kind.FRAG, Kind.GATLING, Kind.HOMING, Kind.RC])
+	return PackedInt32Array(
+		[Kind.LASER, Kind.FRAG, Kind.GATLING, Kind.HOMING, Kind.RC, Kind.SHIELD]
+	)

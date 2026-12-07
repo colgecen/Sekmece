@@ -30,6 +30,8 @@ var ammo: int = 0
 var speed_scale: float = 1.0
 ## Uzaktan füze yönetirken tank donar: ne yürür ne döner.
 var frozen: bool = false
+## Kalkanın kalan tick'i; >0 iken tank ölmez, mermiler halkadan yansır.
+var shield_ticks: int = 0
 ## Elde tutulan silahın havadaki nesnesi (ikinci basışla patlatılır); yoksa -1.
 var remote: int = -1
 

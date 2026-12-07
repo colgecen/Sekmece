@@ -28,11 +28,13 @@ var specials: Specials
 var weapons: WeaponSystem
 
 var _alive_before: PackedByteArray = PackedByteArray()
+var _shield_ticks: int = 0
 
 
 func _init(config: Config, map: MazeWalls, seed_value: int) -> void:
 	var tick_hz := config.get_int("sim.tick_hz")
 	dt = 1.0 / tick_hz
+	_shield_ticks = roundi(config.get_float("weapons.shield.duration") * tick_hz)
 	walls = map
 	rng = Pcg32.new(seed_value, RNG_STREAM)
 	physics = TankPhysics.from_config(config)
@@ -47,6 +49,7 @@ func _init(config: Config, map: MazeWalls, seed_value: int) -> void:
 		config.get_float("bullet.radius"),
 		roundi(config.get_float("bullet.lifetime") * tick_hz)
 	)
+	bullets.set_shield_radius(config.get_float("weapons.shield.radius"))
 	bullets.set_hit_rules(
 		physics.half_length,
 		physics.half_width,
@@ -86,12 +89,20 @@ func step(inputs: Array[InputFrame]) -> void:
 		weapons.fire(self, i, inputs[i], _alive_before[i] != 0)
 	specials.update(self, inputs)
 	bullets.step(walls, dt, events, tanks)
+	# Sayaç kutulardan önce: yeni alınan kalkan tam süresini yaşar.
+	for tank in tanks:
+		if tank.shield_ticks > 0:
+			tank.shield_ticks -= 1
 	pickups.update(self)
 	tick += 1
 
 
 ## Kutudan alınan silah eskisinin yerine geçer.
+## Kalkan elde tutulmaz: hemen başlar, ateş tuşu normal mermide kalır.
 func give_weapon(index: int, kind: int) -> void:
+	if kind == Weapon.Kind.SHIELD:
+		tanks[index].shield_ticks = _shield_ticks
+		kind = Weapon.Kind.NONE
 	tanks[index].weapon = kind
 	tanks[index].charging = false
 	tanks[index].remote = -1
@@ -100,7 +111,7 @@ func give_weapon(index: int, kind: int) -> void:
 
 ## Tankı öldürür (zaten ölüyse bir şey yapmaz) ve olayı bildirir.
 func kill(victim: int, killer: int, at_x: float, at_y: float) -> void:
-	if not tanks[victim].alive:
+	if not tanks[victim].alive or tanks[victim].shield_ticks > 0:
 		return
 	tanks[victim].alive = false
 	events.push(EventQueue.Type.DEATH, at_x, at_y, victim, killer)
@@ -135,6 +146,7 @@ func state_hash() -> int:
 		data.put_32(tank.remote)
 		data.put_32(tank.ammo)
 		data.put_u8(1 if tank.frozen else 0)
+		data.put_32(tank.shield_ticks)
 	data.put_32(bullets.count)
 	for i in bullets.count:
 		data.put_double(bullets.x[i])

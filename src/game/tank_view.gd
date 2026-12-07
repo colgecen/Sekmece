@@ -33,11 +33,17 @@ var _since_fire: float = INF
 var _since_spawn: float = INF
 var _marker_left: float = 0.0
 var _marker_time: float = 0.0
+# Kalkan halkası: nabız süresi ve son kaç tick'te yanıp söneceği.
+var _shield_clock: float = 0.0
+var _blink_ticks: int = 0
 
 
 func setup(tank_color: Color, config: Config) -> void:
 	color = tank_color
 	_marker_time = config.get_float("effects.local_marker_time")
+	_blink_ticks = roundi(
+		config.get_float("weapons.shield.blink_last") * config.get_int("sim.tick_hz")
+	)
 	_build_hull()
 	_build_turret()
 	marker = Shapes.outline(Shapes.circle(Vector2.ZERO, 0.32), Tokens.TEXT, OUTLINE * 1.5)
@@ -90,6 +96,11 @@ func refresh(tank: TankState, alpha: float, delta: float) -> void:
 	var grown := clampf(_since_spawn / SPAWN_TIME, 0.0, 1.0)
 	scale = Vector2.ONE * lerpf(SPAWN_SCALE, 1.0, grown)
 	marker.visible = _marker_left > 0.0
+	_shield_clock += delta
+	# 2 Hz nabız; son saniyede yanıp söner (TANKS §4).
+	var blinking := tank.shield_ticks <= _blink_ticks and fmod(_shield_clock, 0.2) < 0.1
+	shield.visible = tank.shield_ticks > 0 and not blinking
+	shield.modulate.a = 0.75 + 0.25 * sin(_shield_clock * TAU * 2.0)
 
 
 func _scroll_marks() -> void:

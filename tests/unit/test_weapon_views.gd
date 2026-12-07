@@ -80,3 +80,23 @@ func test_bomb_is_drawn_while_flying_and_explosion_puffs() -> void:
 	board.refresh(sim, 1.0, 0.0)
 	assert_eq(board.arsenal.special_positions().size(), 0)
 	assert_gt(board.effects.active, 1, "patlama dumanı")
+
+
+func test_shield_ring_shows_blinks_and_disappears() -> void:
+	var sim := _sim()
+	var board := _board(sim)
+	var ring := board.tank_views[0].shield
+	board.refresh(sim, 1.0, 0.0)
+	assert_false(ring.visible)
+	sim.give_weapon(0, Weapon.Kind.SHIELD)
+	board.refresh(sim, 1.0, 0.0)
+	assert_true(ring.visible)
+	sim.tanks[0].shield_ticks = 60
+	var seen := {}
+	for frame in 20:
+		board.refresh(sim, 1.0, 0.03)
+		seen[ring.visible] = true
+	assert_eq(seen.size(), 2, "son saniyede yanıp söner")
+	sim.tanks[0].shield_ticks = 0
+	board.refresh(sim, 1.0, 0.0)
+	assert_false(ring.visible)

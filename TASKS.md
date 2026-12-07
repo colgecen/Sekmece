@@ -168,7 +168,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-065** `feat(weapons): add rc missile` ← T-060
   Kabul: §2.5; tank donar, yönlendirme, tekrar basınca patlama.
 
-- [ ] **T-066** `feat(weapons): add shield` ← T-060
+- [x] **T-066** `feat(weapons): add shield` ← T-060
   Kabul: §2.6; S-HIT-2 yeşil; görsel TANKS §4.
 
 - [ ] **T-067** `feat(config): add rule presets and weapon frequency setting` ← T-055, T-060

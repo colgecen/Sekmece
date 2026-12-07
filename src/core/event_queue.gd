@@ -12,7 +12,7 @@ var dropped: int = 0
 var type: PackedInt32Array = PackedInt32Array()
 var x: PackedFloat64Array = PackedFloat64Array()
 var y: PackedFloat64Array = PackedFloat64Array()
-## BOUNCE: duvar indeksi. FIRE / LASER: atan tank. DEATH: ölen tank. PICKUP: alan tank.
+## BOUNCE: duvar (kalkanda -1). FIRE / LASER: atan tank. DEATH: ölen tank. PICKUP: alan tank.
 var a: PackedInt32Array = PackedInt32Array()
 ## BOUNCE ve DEATH: merminin sahibi. PICKUP: silah (Weapon.Kind). EXPLOSION: Specials.Type
 ## (a sahibidir). Diğerlerinde -1.

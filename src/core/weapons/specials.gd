@@ -241,6 +241,14 @@ func _update_bomb(sim: Simulation, i: int) -> void:
 	var wall := pool.cast_walls(sim.walls, x[i], y[i], dx, dy)
 	var limit := pool.hit_t if wall else 1.0
 	var spared := owner[i] if age[i] <= _grace else -1
+	var shield := pool.cast_shields(sim.tanks, x[i], y[i], dx, dy, limit, spared)
+	if shield >= 0:
+		# Kalkan bombayı patlatmaz, geri yollar.
+		x[i] += dx * pool.hit_t
+		y[i] += dy * pool.hit_t
+		_reflect(i, pool.hit_nx, pool.hit_ny)
+		pool.radius = normal_radius
+		return
 	var victim := pool.cast_resting_tanks(sim.tanks, spared, x[i], y[i], dx, dy, limit)
 	pool.radius = normal_radius
 	x[i] += dx * limit
@@ -347,6 +355,8 @@ func _fly(sim: Simulation, i: int, spared_ticks: int, radius: float) -> void:
 	pool.radius = radius
 	var time_left := sim.dt
 	var spared := owner[i] if age[i] <= spared_ticks else -1
+	# Mermideki gibi tick başına tek kalkan yansıması (BulletPool._deflected).
+	var deflected := false
 	for bounce in MAX_BOUNCES:
 		var dx := vx[i] * time_left
 		var dy := vy[i] * time_left
@@ -354,6 +364,16 @@ func _fly(sim: Simulation, i: int, spared_ticks: int, radius: float) -> void:
 		var limit := pool.hit_t if wall else 1.0
 		var nx := pool.hit_nx
 		var ny := pool.hit_ny
+		var shield := -1
+		if not deflected:
+			shield = pool.cast_shields(sim.tanks, x[i], y[i], dx, dy, limit, spared)
+		if shield >= 0:
+			deflected = true
+			x[i] += dx * pool.hit_t
+			y[i] += dy * pool.hit_t
+			_reflect(i, pool.hit_nx, pool.hit_ny)
+			time_left *= 1.0 - pool.hit_t
+			continue
 		var victim := pool.cast_resting_tanks(sim.tanks, spared, x[i], y[i], dx, dy, limit)
 		x[i] += dx * limit
 		y[i] += dy * limit
