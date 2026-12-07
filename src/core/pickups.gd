@@ -38,6 +38,9 @@ func _init(config: Config) -> void:
 	_min_tank = config.get_float("pickups.min_dist_from_tank_cells")
 	_min_pickup = config.get_float("pickups.min_dist_from_pickup_cells")
 	_retry = hz
+	interval_scale = config.get_float(
+		"pickups.frequency_scale." + config.get_string("pickups.frequency")
+	)
 	radius = config.get_float("pickups.radius")
 	_hull_half_length = config.get_float("tank.hull_length") / 2.0
 	_hull_half_width = config.get_float("tank.hull_width") / 2.0

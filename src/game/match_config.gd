@@ -5,7 +5,7 @@ extends RefCounted
 
 const MAX_HUMANS: int = 4
 const DIFFICULTIES: PackedStringArray = ["easy", "normal", "hard"]
-const PRESETS: PackedStringArray = ["classic", "chaos", "bullets_only", "fast"]
+const PRESETS: PackedStringArray = ["classic", "chaos", "bullets_only", "fast", "custom"]
 const SIZES: PackedStringArray = ["small", "medium", "large", "huge", "custom"]
 
 var humans: int = 2
@@ -13,8 +13,9 @@ var bots: int = 0
 var target: int = 10
 var size: String = "medium"
 var custom_size: Vector2i = Vector2i(12, 7)
-## Botlar (Faz 7) ve kural setleri (T-067) bunları kullanacak.
+## Botlar (Faz 7) kullanacak.
 var difficulty: String = "normal"
+## Kural seti (MatchRules).
 var preset: String = "classic"
 ## 8 karakterlik harita kodu; boşsa rastgele.
 var seed_code: String = ""

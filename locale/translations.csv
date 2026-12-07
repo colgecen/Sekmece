@@ -30,7 +30,7 @@ setup.back,Back,Geri
 setup.too_few,At least 2 tanks are needed,En az 2 tank gerekli
 setup.seed_invalid,Map code is 8 characters,Harita kodu 8 karakter olmalı
 setup.bots_idle,Bots are stationary targets for now,Botlar şimdilik hareketsiz hedef
-setup.preset_later,Rule sets arrive with the weapons,Kural setleri silahlarla birlikte gelecek
+setup.custom_hint,Edit in Settings > Advanced Match,Ayarlar > Gelişmiş Maç'tan düzenlenir
 setup.width,Width,Genişlik
 setup.height,Height,Yükseklik
 setup.color_changed,Similar colors: Player %d was recolored,Benzer renk: Oyuncu %d yeniden renklendirildi
@@ -43,6 +43,16 @@ preset.classic,Classic,Klasik
 preset.chaos,Chaos,Kaos
 preset.bullets_only,Bullets Only,Sadece Mermi
 preset.fast,Fast,Hızlı
+preset.custom,Custom,Özel
+rules.max_bullets,Bullets per tank,Tank başına mermi
+rules.lifetime,Bullet lifetime (s),Mermi ömrü (sn)
+rules.tank_speed,Tank speed,Tank hızı
+rules.bullet_speed,Bullet speed,Mermi hızı
+rules.frequency,Weapon crates,Silah kutuları
+rules.frequency_rare,Rare,Seyrek
+rules.frequency_normal,Normal,Normal
+rules.frequency_often,Often,Sık
+rules.hint,These values are the Custom rule set and apply to the next match,Bu değerler Özel kural setidir ve sonraki maçta geçerli olur
 hud.round,Round %d,Tur %d
 hud.goal,First to %d,Hedef %d
 debug.tick,Tick %.2f ms,Adım %.2f ms

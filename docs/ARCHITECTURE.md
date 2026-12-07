@@ -35,6 +35,7 @@ src/core/
   gun.gd                ateş kuralları, namlu doğuşu
   weapons/              weapon.gd (türler), weapon_system.gd, laser.gd, specials.gd (bomba/füzeler)
   pickups.gd            silah kutuları
+  match_rules.gd        kural setlerini temel ayarın üstüne uygular
   flow_field.gd         hücre ızgarasında BFS yol alanı (füze, botlar, sağ tıkla git)
   round_state.gd        tur bitiş kuralı
   match_state.gd        hedef tur sayısı, skor

@@ -60,6 +60,8 @@ const SCHEMA: Dictionary = {
 	},
 	"pickups":
 	{
+		"enabled": "bool",
+		"frequency": "str",
 		"interval_mean": "num+",
 		"interval_jitter": "num",
 		"max_on_map": "int",
@@ -113,6 +115,8 @@ const SCHEMA: Dictionary = {
 		},
 		"shield": {"duration": "num+", "blink_last": "num", "radius": "num+"},
 	},
+	"custom_rules":
+	{"max_per_tank": "pair_int+", "lifetime": "pair_int+", "speed_percent": "pair_int+"},
 	"presets": {"*": "preset"},
 	"bots":
 	{
@@ -151,11 +155,9 @@ const REQUIRED_ENTRIES: Dictionary = {
 	"bots.difficulties": ["easy", "normal", "hard"],
 }
 
-# Kural setleri, bölümdeki var olan alanları geçersiz kılabilir ve şu ek anahtarları taşıyabilir.
+# Kural setleri, bölümdeki var olan alanları geçersiz kılabilir ve şu ek anahtarı taşıyabilir.
 const PRESET_EXTRA_KEYS: Dictionary = {
 	"speed_scale": "num+",
-	"frequency": "str",
-	"enabled": "bool",
 }
 
 var errors: PackedStringArray = PackedStringArray()
@@ -239,6 +241,11 @@ func get_int_array(path: String) -> Array[int]:
 	for item: Variant in _require(path) as Array:
 		result.append(int(item))
 	return result
+
+
+## Ayar verisinin derin kopyası (kural seti uygulamak için).
+func snapshot() -> Dictionary:
+	return _data.duplicate(true)
 
 
 ## Kural seti (preset) adlarını döndürür.
@@ -413,6 +420,12 @@ func _check_relations() -> void:
 		if target < low or target > high:
 			_err("round.target_presets", "[%d, %d] dışında değer: %d" % [low, high, target])
 
+	_check_frequency(get_string("pickups.frequency"), "pickups.frequency")
+	for key: String in ["max_per_tank", "lifetime", "speed_percent"]:
+		var limits := get_int_pair("custom_rules." + key)
+		if limits.x > limits.y:
+			_err("custom_rules." + key, "alt sınır üstten büyük: %s" % limits)
+
 	var difficulty := get_string("bots.default_difficulty")
 	if not (_lookup("bots.difficulties") as Dictionary).has(difficulty):
 		_err("bots.default_difficulty", "difficulties içinde yok: %s" % difficulty)
@@ -442,13 +455,17 @@ func _check_preset_section(overrides: Dictionary, section_name: String, path: St
 		var schema_kind: Variant = _schema_of(section_name + "." + key)
 		if PRESET_EXTRA_KEYS.has(key) and schema_kind == null:
 			_check_leaf(overrides[key], PRESET_EXTRA_KEYS[key], field_path)
-			if key == "frequency" and typeof(overrides[key]) == TYPE_STRING:
-				if not (_lookup("pickups.frequency_scale") as Dictionary).has(overrides[key]):
-					_err(field_path, "frequency_scale içinde yok: %s" % overrides[key])
 		elif schema_kind is String and schema_kind != "preset":
 			_check_leaf(overrides[key], schema_kind, field_path)
+			if section_name == "pickups" and key == "frequency":
+				_check_frequency(overrides[key], field_path)
 		else:
 			_err(field_path, "şema dışı alan")
+
+
+func _check_frequency(value: Variant, path: String) -> void:
+	if value is String and not (_lookup("pickups.frequency_scale") as Dictionary).has(value):
+		_err(path, "frequency_scale içinde yok: %s" % value)
 
 
 ## Şemadaki bir yaprağın tür kodunu döndürür; yoksa ya da yaprak değilse null.

@@ -40,7 +40,8 @@ func _init(config: Config, map: MazeWalls, seed_value: int) -> void:
 	physics = TankPhysics.from_config(config)
 	gun = Gun.from_config(config)
 	pickups = Pickups.new(config)
-	pickups.kinds = Weapon.available()
+	if config.get_bool("pickups.enabled"):
+		pickups.kinds = Weapon.available()
 	laser = Laser.new(config)
 	specials = Specials.new(config)
 	weapons = WeaponSystem.new(config)

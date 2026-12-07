@@ -18,6 +18,7 @@ const MODE_KEYS: Array[String] = ["mode.classic", "mode.direction", "mode.mouse"
 var setup: MatchConfig
 var dial: NumberDial
 var target_presets: Segmented
+var rules_choice: Segmented
 var size_choice: Segmented
 var custom_row: HBoxContainer
 var width_stepper: Stepper
@@ -279,12 +280,20 @@ func _build_rules(form: VBoxContainer) -> void:
 	)
 	_field(form, "setup.difficulty").add_child(difficulty)
 	difficulty.changed.connect(func(i: int) -> void: setup.difficulty = MatchConfig.DIFFICULTIES[i])
-	var rules := Segmented.new(
-		_translated(["preset.classic", "preset.chaos", "preset.bullets_only", "preset.fast"]),
+	rules_choice = Segmented.new(
+		_translated(
+			[
+				"preset.classic",
+				"preset.chaos",
+				"preset.bullets_only",
+				"preset.fast",
+				"preset.custom"
+			]
+		),
 		MatchConfig.PRESETS.find(setup.preset)
 	)
-	_field(form, "setup.preset").add_child(rules)
-	rules.changed.connect(
+	_field(form, "setup.preset").add_child(rules_choice)
+	rules_choice.changed.connect(
 		func(i: int) -> void:
 			setup.preset = MatchConfig.PRESETS[i]
 			_refresh()
@@ -388,7 +397,7 @@ func _refresh() -> void:
 	var notes: Array[String] = []
 	if setup.bots > 0:
 		notes.append(tr("setup.bots_idle"))
-	if setup.preset != "classic":
-		notes.append(tr("setup.preset_later"))
+	if setup.preset == MatchRules.CUSTOM:
+		notes.append(tr("setup.custom_hint"))
 	_notes.text = "\n".join(notes)
 	preview.show_map(app.config, setup.map_size(app.config), setup.seed_value(_random_seed))

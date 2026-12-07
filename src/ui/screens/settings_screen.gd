@@ -23,6 +23,8 @@ var mode_choice: Segmented
 var turn_choice: Segmented
 var mouse_choice: Segmented
 var language_choice: Segmented
+var frequency_choice: Segmented
+var steppers: Dictionary = {}
 var reset_button: Button
 var conflict_panel: VBoxContainer
 var toggles: Dictionary = {}
@@ -243,6 +245,8 @@ func _fill_tab() -> void:
 	_bindings.clear()
 	toggles.clear()
 	sliders.clear()
+	steppers.clear()
+	frequency_choice = null
 	turn_choice = null
 	mouse_choice = null
 	language_choice = null
@@ -272,7 +276,7 @@ func _fill_tab() -> void:
 		4:
 			_language_tab()
 		5:
-			_note("setup.preset_later")
+			_match_tab()
 
 
 func _line(key: String) -> HBoxContainer:
@@ -346,6 +350,71 @@ func _language_tab() -> void:
 			_rebuild.call_deferred()
 	)
 	_line("settings.language").add_child(language_choice)
+
+
+## "Özel" kural setinin değerleri. Bir değeri değiştirmek o seti seçer.
+func _match_tab() -> void:
+	var values := MatchRules.custom_values(app.config, app.settings.match_rules)
+	_rule_stepper("rules.max_bullets", "max_bullets", "max_per_tank", values)
+	_rule_stepper("rules.lifetime", "lifetime", "lifetime", values)
+	_rule_slider("rules.tank_speed", "tank_speed", values)
+	_rule_slider("rules.bullet_speed", "bullet_speed", values)
+	var order: Array[String] = ["rare", "normal", "often"]
+	var texts: Array[String] = []
+	for each in order:
+		texts.append(tr("rules.frequency_" + each))
+	frequency_choice = Segmented.new(texts, order.find(values["frequency"]))
+	frequency_choice.changed.connect(func(i: int) -> void: _set_rule("frequency", order[i]))
+	_line("rules.frequency").add_child(frequency_choice)
+	_note("rules.hint")
+	var reset := button(tr("settings.reset"))
+	reset.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	reset.pressed.connect(_reset_rules)
+	_content.add_child(reset)
+
+
+func _rule_stepper(key: String, rule: String, limit: String, values: Dictionary) -> void:
+	var bounds := app.config.get_int_pair("custom_rules." + limit)
+	var stepper := Stepper.new(bounds.x, bounds.y, values[rule])
+	stepper.changed.connect(func(value: int) -> void: _set_rule(rule, value))
+	_line(key).add_child(stepper)
+	steppers[key] = stepper
+
+
+func _rule_slider(key: String, rule: String, values: Dictionary) -> void:
+	var bounds := app.config.get_int_pair("custom_rules.speed_percent")
+	var line := _line(key)
+	var slider := HSlider.new()
+	slider.min_value = bounds.x
+	slider.max_value = bounds.y
+	slider.step = 10
+	slider.value = values[rule]
+	slider.custom_minimum_size = Vector2(280, 24)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var readout := label("%d%%" % slider.value)
+	readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	slider.value_changed.connect(
+		func(value: float) -> void:
+			readout.text = "%d%%" % value
+			_set_rule(rule, int(value))
+	)
+	line.add_child(slider)
+	line.add_child(readout)
+	sliders[key] = slider
+
+
+func _set_rule(rule: String, value: Variant) -> void:
+	app.settings.match_rules[rule] = value
+	app.settings.last_match["preset"] = MatchRules.CUSTOM
+	app.save_settings()
+
+
+## Değerleri varsayılana döndürür; seçili kural setine dokunmaz.
+func _reset_rules() -> void:
+	app.settings.match_rules = {}
+	app.save_settings()
+	_fill_tab()
+	tabs.button(tab).grab_focus.call_deferred()
 
 
 ## Dil değişince tüm metinler yeniden kurulur.

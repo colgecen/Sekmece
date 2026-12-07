@@ -12,6 +12,8 @@ signal match_finished(winner: int)
 const NOTICE_SECONDS: float = 2.5
 
 var config: Config
+## Maçın kuralları: temel ayarın üstüne seçilen kural seti; maç boyunca sabittir.
+var rules: Config
 var settings: Settings
 ## Maç ayarı; verilmezse komut satırı seçeneklerinden kurulur.
 var match_config: MatchConfig
@@ -116,7 +118,8 @@ func _slow_scale() -> float:
 
 ## Skorları sıfırlar ve ilk turu kurar.
 func start_match() -> void:
-	match_state = MatchState.new(config, match_config.tank_count(), match_config.target)
+	rules = MatchRules.apply(config, match_config.preset, settings.match_rules)
+	match_state = MatchState.new(rules, match_config.tank_count(), match_config.target)
 	tally = MatchTally.new(match_config.tank_count())
 	round_number = 0
 	_colors = match_config.tank_colors()
@@ -226,7 +229,7 @@ func apply_settings() -> void:
 	I18n.apply(settings.language)
 	# Yönlendirici korunur: tak-çıkarla yapılan kol dağılımı, nişan ve hedef kaybolmaz.
 	router.set_players(options.controls(settings))
-	round_state.set_time_scale(config, _slow_scale())
+	round_state.set_time_scale(rules, _slow_scale())
 	time_scale = _slow_scale() if round_state.is_ending() else 1.0
 	_collect_inputs()
 	for i in match_config.humans:
@@ -341,13 +344,13 @@ func _start_round() -> void:
 	var maze := Maze.from_seed(size, round_seed, config.get_float_pair("grid.wall_removal_ratio"))
 	var thickness := config.get_float("grid.wall_thickness")
 	var walls := MazeWalls.build(maze, thickness)
-	sim = Simulation.new(config, walls, round_seed)
-	Spawner.place_tanks(sim, match_config.tank_count(), config)
+	sim = Simulation.new(rules, walls, round_seed)
+	Spawner.place_tanks(sim, match_config.tank_count(), rules)
 	for i in match_config.humans:
 		sim.tanks[i].instant_turn = router.players[i].instant_turn
-	round_state = RoundState.new(config, sim.tanks.size(), _slow_scale())
+	round_state = RoundState.new(rules, sim.tanks.size(), _slow_scale())
 	_maze = maze
 	router.set_maze(maze)
 	maze_view.show_walls(walls, thickness)
-	board.setup_round(sim, config, 0, _colors)
+	board.setup_round(sim, rules, 0, _colors)
 	hud.show_round(round_number)

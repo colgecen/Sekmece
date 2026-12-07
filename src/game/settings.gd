@@ -30,6 +30,8 @@ var bounce_sparks: bool = true
 var players: Array[PlayerControls] = []
 ## Maç ayarları ekranının hatırladıkları (T-055).
 var last_match: Dictionary = {}
+## "Özel" kural setinin değerleri (MatchRules); boşsa varsayılanlar.
+var match_rules: Dictionary = {}
 ## Yükleme sırasında bir şey okunamayıp varsayılana dönüldü mü.
 var recovered: bool = false
 
@@ -85,6 +87,7 @@ func to_dict() -> Dictionary:
 		},
 		"controls": {"players": list},
 		"last_match": last_match.duplicate(true),
+		"match_rules": match_rules.duplicate(true),
 	}
 
 
@@ -118,6 +121,7 @@ static func from_dict(data: Dictionary) -> Settings:
 		else:
 			s.recovered = true
 	s.last_match = _whole_numbers(s._read(data, "last_match", {}))
+	s.match_rules = _whole_numbers(s._read(data, "match_rules", {}))
 	return s
 
 

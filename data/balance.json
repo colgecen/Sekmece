@@ -46,6 +46,8 @@
     "target_default": 10
   },
   "pickups": {
+    "enabled": true,
+    "frequency": "normal",
     "interval_mean": 8.0,
     "interval_jitter": 3.0,
     "max_on_map": 2,
@@ -92,6 +94,11 @@
       "blast_radius": 0.15
     },
     "shield": { "duration": 4.0, "blink_last": 1.0, "radius": 0.30 }
+  },
+  "custom_rules": {
+    "max_per_tank": [1, 12],
+    "lifetime": [3, 30],
+    "speed_percent": [50, 150]
   },
   "presets": {
     "classic": {},
