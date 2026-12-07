@@ -136,15 +136,28 @@ func _draw() -> void:
 				)
 
 
+## Çizilecek iz: kayıtlı noktalar ve merminin ara değerlenmiş konumu.
+func drawn_trail(i: int) -> PackedVector2Array:
+	var pool := _sim.bullets
+	var points := trail(pool.id[i]).duplicate()
+	var at := Interp.position(pool.prev_x[i], pool.prev_y[i], pool.x[i], pool.y[i], _alpha)
+	# Örnekleme tick'inde son nokta şimdiki konumdur ve çizim bir adım geride olduğundan
+	# yerini `at` alır; diğer tick'lerde son nokta (belki sekme noktası) korunur.
+	if not points.is_empty() and _sim.tick % TRAIL_EVERY == 0:
+		points[points.size() - 1] = at
+	else:
+		points.append(at)
+	return points
+
+
 func _draw_bullet(pool: BulletPool, i: int) -> void:
 	var at := Interp.position(pool.prev_x[i], pool.prev_y[i], pool.x[i], pool.y[i], _alpha)
 	var tint := owner_color(pool.owner[i])
-	var points := trail(pool.id[i])
-	# Son nokta şimdiki tick'tendir; çizim bir adım geride olduğundan onun yerine `at` gelir.
+	var points := drawn_trail(i)
 	var size := points.size()
 	for k in size - 1:
-		var to := points[k + 1] if k + 2 < size else at
-		draw_line(points[k], to, Color(tint, TRAIL_ALPHA * (k + 1) / size), radius, true)
+		var fade := TRAIL_ALPHA * (k + 1) / size
+		draw_line(points[k], points[k + 1], Color(tint, fade), radius, true)
 	var r := drawn_radius()
 	draw_circle(at, r, fill_color(pool.owner[i]), true, -1.0, true)
 	var ring := tint if high_contrast else tint.darkened(0.45)

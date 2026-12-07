@@ -87,3 +87,25 @@ func test_spark_lasts_two_frames_and_can_be_disabled() -> void:
 	view.sparks_enabled = false
 	view.spark(1.0, 1.0)
 	assert_eq(view.sparks_alive(), 0)
+
+
+func test_drawn_trail_passes_through_the_bounce_point_on_every_tick() -> void:
+	var rng := Pcg32.new(8)
+	var missing := 0
+	var bounces := 0
+	for map_seed in 20:
+		var view := _view()
+		var sim := _sim(map_seed)
+		var angle := rng.next_float() * TAU
+		sim.bullets.spawn(2.5, 2.5, cos(angle) * 5.0, sin(angle) * 5.0, 0)
+		for tick in 240:
+			sim.step([] as Array[InputFrame])
+			view.on_tick(sim)
+			view.refresh(sim, 1.0, 0.0)
+			var drawn := view.drawn_trail(0)
+			for e in sim.events.count:
+				bounces += 1
+				if not drawn.has(Vector2(sim.events.x[e], sim.events.y[e])):
+					missing += 1
+	assert_gt(bounces, 50)
+	assert_eq(missing, 0)
