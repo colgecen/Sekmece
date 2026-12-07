@@ -27,6 +27,8 @@ var stepper: FixedStepper
 var router: InputRouter
 var maze_view: MazeView
 var board: BoardView
+## Bu turun botları.
+var squad: BotSquad
 ## Pencere odağı yok.
 var paused: bool = false
 ## Kullanılan bir kol çıkarıldı.
@@ -49,7 +51,7 @@ var debug_overlay: DebugOverlay
 var last_step_usec: int = -1
 
 var _crosshair: Crosshair
-# İnsanların (yönlendiriciden) ve botların (şimdilik boş) girdileri.
+# İnsanların (yönlendiriciden) ve botların girdileri.
 var _inputs: Array[InputFrame] = []
 var _colors: Array[Color] = []
 var _maze: Maze
@@ -73,6 +75,8 @@ func _ready() -> void:
 	if match_config == null:
 		match_config = MatchConfig.defaults(config)
 		match_config.humans = options.players
+		# Tek oyuncuya bir bot; birden çok insan birbirine karşı.
+		match_config.bots = 1 if options.players == 1 else 0
 		match_config.target = options.target
 	if random_seed >= 0:
 		options.seed_value = random_seed
@@ -184,6 +188,7 @@ func advance(delta: float) -> void:
 		return
 	for step in stepper.advance(delta, time_scale):
 		router.sample(sim.tanks)
+		squad.update(sim, _inputs)
 		if debug_overlay == null:
 			sim.step(_inputs)
 		else:
@@ -241,7 +246,7 @@ func apply_settings() -> void:
 	hud.show_round(round_number)
 
 
-## İnsanlar yönlendiriciden, botlar (şimdilik) boş girdiyle.
+## İnsanlar yönlendiriciden; botların çerçevelerini takım doldurur.
 func _collect_inputs() -> void:
 	_inputs = router.frames.duplicate()
 	for bot in match_config.bots:
@@ -348,9 +353,19 @@ func _start_round() -> void:
 	Spawner.place_tanks(sim, match_config.tank_count(), rules)
 	for i in match_config.humans:
 		sim.tanks[i].instant_turn = router.players[i].instant_turn
+	squad = _make_squad(walls)
 	round_state = RoundState.new(rules, sim.tanks.size(), _slow_scale())
 	_maze = maze
 	router.set_maze(maze)
 	maze_view.show_walls(walls, thickness)
 	board.setup_round(sim, rules, 0, _colors)
 	hud.show_round(round_number)
+
+
+func _make_squad(walls: MazeWalls) -> BotSquad:
+	var seats := PackedInt32Array()
+	var levels := PackedStringArray()
+	for i in match_config.bots:
+		seats.append(match_config.humans + i)
+		levels.append(match_config.difficulty)
+	return BotSquad.new(rules, walls, round_seed, seats, levels)

@@ -182,7 +182,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-071** `feat(bots): add bullet tracer matching the core solver` ← T-021
   Kabul: 1000 rastgele atışta çekirdekle **birebir** aynı bitiş/sekme sayısı.
 
-- [ ] **T-072** `feat(bots): add bot controller with difficulty profiles` ← T-070, T-071
+- [x] **T-072** `feat(bots): add bot controller with difficulty profiles` ← T-070, T-071
   Kabul: BOTS §1-2 (tehdit, saldırı, konumlanma); aynı `InputFrame` arayüzü; deterministik.
 
 - [ ] **T-073** `feat(bots): add bullet dodging` ← T-072

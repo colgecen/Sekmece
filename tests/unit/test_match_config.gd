@@ -8,7 +8,7 @@ func _config() -> Config:
 
 func test_defaults() -> void:
 	var setup := MatchConfig.defaults(_config())
-	assert_eq([setup.humans, setup.bots], [2, 0], "botlar gelene kadar iki insan")
+	assert_eq([setup.humans, setup.bots], [1, 1], "SPEC §3: bir oyuncu, bir bot")
 	assert_eq(setup.target, 10)
 	assert_eq(setup.size, "medium")
 	assert_eq([setup.difficulty, setup.preset, setup.seed_code], ["normal", "classic", ""])

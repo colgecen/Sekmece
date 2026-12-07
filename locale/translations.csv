@@ -29,7 +29,6 @@ setup.start,Start,Başlat
 setup.back,Back,Geri
 setup.too_few,At least 2 tanks are needed,En az 2 tank gerekli
 setup.seed_invalid,Map code is 8 characters,Harita kodu 8 karakter olmalı
-setup.bots_idle,Bots are stationary targets for now,Botlar şimdilik hareketsiz hedef
 setup.custom_hint,Edit in Settings > Advanced Match,Ayarlar > Gelişmiş Maç'tan düzenlenir
 setup.width,Width,Genişlik
 setup.height,Height,Yükseklik

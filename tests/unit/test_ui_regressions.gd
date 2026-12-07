@@ -128,6 +128,7 @@ func test_focus_survives_closing_the_dialog_and_rebuilding_the_tab() -> void:
 
 func test_removing_a_player_keeps_focus() -> void:
 	var app := _real_app()
+	app.settings.last_match = _two_humans(app).to_dict()
 	app.show_screen(&"setup")
 	await wait_process_frames(3)
 	var setup := app.screen as MatchSetup
@@ -137,7 +138,7 @@ func test_removing_a_player_keeps_focus() -> void:
 
 
 func _paused(app: App) -> GameRoot:
-	app.start_match(MatchConfig.defaults(app.config), 5)
+	app.start_match(_two_humans(app), 5)
 	await wait_process_frames(2)
 	var game := app.screen as GameRoot
 	await _tap(KEY_ESCAPE)
@@ -179,7 +180,7 @@ func test_hostile_custom_size_does_not_break_setup() -> void:
 
 func test_switching_slow_motion_mid_match_keeps_the_ending_one_second() -> void:
 	var app := _real_app()
-	app.start_match(MatchConfig.defaults(app.config), 5)
+	app.start_match(_two_humans(app), 5)
 	await wait_process_frames(2)
 	var game := app.screen as GameRoot
 	game.set_process(false)
@@ -208,7 +209,7 @@ func test_scale_chosen_with_the_keyboard_is_applied() -> void:
 
 func test_resume_keeps_pad_assignments() -> void:
 	var app := _real_app()
-	app.start_match(MatchConfig.defaults(app.config), 5)
+	app.start_match(_two_humans(app), 5)
 	await wait_process_frames(2)
 	var game := app.screen as GameRoot
 	game.router.assign_pads(PackedInt32Array())
@@ -224,7 +225,7 @@ func test_resume_keeps_pad_assignments() -> void:
 
 func test_stays_paused_until_every_lost_pad_is_back() -> void:
 	var app := _real_app()
-	app.start_match(MatchConfig.defaults(app.config), 5)
+	app.start_match(_two_humans(app), 5)
 	await wait_process_frames(2)
 	var game := app.screen as GameRoot
 	game.router.assign_pads(PackedInt32Array())
@@ -250,6 +251,7 @@ func test_pad_start_cannot_be_bound_and_cancels_capture() -> void:
 
 func test_only_one_player_can_be_in_mouse_mode() -> void:
 	var app := _real_app()
+	app.settings.last_match = _two_humans(app).to_dict()
 	app.show_screen(&"setup")
 	await wait_process_frames(3)
 	var setup := app.screen as MatchSetup

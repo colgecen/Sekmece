@@ -43,7 +43,10 @@ src/core/
   input_frame.gd        girdi yapısı
   event_queue.gd        olay türleri ve kuyruk
 src/bots/
-  bot_controller.gd, bullet_tracer.gd, profiles.gd
+  bot_squad.gd          turun botları, paylaşılan yol alanları
+  bot_controller.gd     tek botun kararları
+  shot_finder.gd        "bu açıyla ateş edersem ne olur"
+  bullet_tracer.gd, profiles.gd
 src/game/
   game_root.gd          sabit adım sürücüsü (accumulator), sahne yönetimi
   input_router.gd       klavye/fare/gamepad -> InputFrame

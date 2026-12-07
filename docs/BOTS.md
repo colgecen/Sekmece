@@ -2,6 +2,8 @@
 
 Konum: `src/bots/`. Botlar insanlarla **aynı** `InputFrame` arayüzünü kullanır. Hile yok: çekirdeğin gizli durumuna değil, insanın görebileceği duruma (tüm harita, tüm tank/mermi konumları) bakar. Şans/hata, zorluk profiliyle verilir.
 
+Botlar **klasik kontrolü** kullanır (dön, ileri, geri, ateş): kule gövdeye bağlıdır, nişan almak için dönmek zorundadır.
+
 ## 1. Zorluk profilleri (`data/balance.json` → `bots`)
 
 | Parametre | Kolay | Normal | Zor |
@@ -11,13 +13,17 @@ Konum: `src/bots/`. Botlar insanlarla **aynı** `InputFrame` arayüzünü kullan
 | Atış simülasyonu sekme sayısı | 1 | 2 | 3 |
 | Kaçınma ufku (sn) | 0.5 | 1.0 | 1.5 |
 | Düşünme hızı (Hz) | 10 | 20 | 30 |
+| Havada en çok kendi mermisi | 2 | 3 | 3 |
+| Hedefin önüne nişan (0-1) | 0 | 0.5 | 1 |
+| Kendine dönüş denetimi (sn) | 0.6 | 2.0 | 2.5 |
+| Kesişimde duraksama olasılığı | 0.4 | 0.2 | 0.1 |
 | Silah kullanımı | basit | normal | gelişmiş |
 
 ## 2. Karar döngüsü (her düşünme tick'inde)
 
 1. **Tehdit değerlendirme:** yakındaki her mermiyi (sahibi fark etmez, kendi mermisi dahil) kaçınma ufku boyunca, **çekirdeğin sekme çözücüsünü** kullanarak ileri simüle et. Botun gövde kutusunu keserse tehdit.
 2. **Kaçınma:** tehdit varsa, 8 yönden hangisinin (ve bekleme) en az tehditle sonuçlandığını bul (kısa ileri simülasyon, tank hareketi dahil). En güvenli yöne git. Tehdit yoksa 3'e geç.
-3. **Saldırı:** en yakın rakibi seç (yol uzaklığı). Doğrudan ya da 1-3 sekmeli bir atış yolu var mı, her açıyı tara (örn. 5°'lik adımlarla, yalnız yönelebildiği açılar), yol rakibi vuruyorsa **ve botu vurmuyorsa** nişan al ve ateş et (tepki süresi + hata uygulanır). Atış simülasyonu mermi ömrünü de hesaba katar.
+3. **Saldırı:** en yakın rakibi seç (yol uzaklığı). Doğrudan ya da 1-3 sekmeli bir atış yolu var mı, her açıyı tara (örn. 5°'lik adımlarla, yalnız yönelebildiği açılar), yol rakibi vuruyorsa **ve botu vurmuyorsa** nişan al (her düşünmede eldeki çözüm, doğrudan açı ve taramadan `rays_per_think` açı denenir: tarama tick'lere yayılır) ve ateş et (tepki süresi + hata uygulanır). Atış simülasyonu mermi ömrünü de hesaba katar.
 4. **Konumlanma:** atış yoksa rakibe yaklaş: akış alanı (BFS) ile bir sonraki hücreye git, ama **koridor kesişimlerinde** durup köşe kolla: rastgele küçük duraksama.
 5. **Silah:** `WEAPONS.md` kullanımı: Kalkan tehdit varsa, Güdümlü her zaman, Frag rakip yakın duvarın yanındaysa, Lazer atış yolu varsa, Makineli yakın mesafede, RC yalnız Zor'da ve güvenli ise.
 6. **Kendini vurma kontrolü:** her atıştan önce, simüle edilen mermi yolu botun kendini vurma süresi dolmadan botun gövdesine dönüyorsa atış iptal (Kolay'da bu kontrol gevşek, hata yapabilir).

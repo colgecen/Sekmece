@@ -4,6 +4,7 @@ extends UiTestBase
 
 func _setup_screen() -> Array:
 	var app := _app()
+	app.settings.last_match = _two_humans(app).to_dict()
 	app.show_screen(&"setup")
 	await wait_process_frames(2)
 	return [app, app.screen as MatchSetup]
@@ -94,10 +95,24 @@ func test_start_saves_choices_and_runs_that_match() -> void:
 	assert_eq(game.board.tank_views[0].color, TankPalette.COLORS[9])
 	assert_eq(app.settings.last_match.target, 3)
 	assert_eq(app.settings.players[1].mode, PlayerControls.Mode.DIRECTION)
-	var bot := game.sim.tanks[2]
-	var at := Vector2(bot.x, bot.y)
-	game.advance(0.5)
-	assert_eq(Vector2(bot.x, bot.y), at, "bot şimdilik hareketsiz")
+	# Harita rastgele: bot dönebilir, yürüyebilir ya da ateş edebilir; birkaç saniyede biri olur.
+	game.set_process(false)
+	var acted := false
+	for frame in 180:
+		game.advance(1.0 / 60.0)
+		var input: InputFrame = game._inputs[2]
+		acted = acted or input.turn != 0 or input.thrust != 0 or input.fire
+	assert_true(acted, "botlar oynar")
+
+
+func test_first_visit_offers_one_player_against_one_bot() -> void:
+	var app := _app()
+	app.show_screen(&"setup")
+	await wait_process_frames(2)
+	var screen := app.screen as MatchSetup
+	assert_eq(screen.player_rows(), 1)
+	assert_eq(screen.bot_stepper.value, 1)
+	assert_false(screen.start_button.disabled)
 
 
 func test_escape_goes_back_to_the_menu() -> void:

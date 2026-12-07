@@ -11,6 +11,14 @@ func _app() -> App:
 	return app
 
 
+## İki insan, botsuz maç: iki oyunculu davranışları sınayan testler için.
+func _two_humans(app: App) -> MatchConfig:
+	var setup := MatchConfig.defaults(app.config)
+	setup.humans = 2
+	setup.bots = 0
+	return setup
+
+
 ## Klavye / kol eylemini gerçek girdi hattından geçirir.
 func _press(action: String) -> void:
 	for down: bool in [true, false]:

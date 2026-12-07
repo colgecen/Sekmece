@@ -1,0 +1,234 @@
+class_name BotController
+extends RefCounted
+## Tek botun beyni (BOTS §2): düşünme tick'lerinde hedef, atış ve yol seçer; her tick klasik
+## kontrolle (dön, ileri, geri, ateş) bunu uygular. Kule gövdeye bağlıdır: nişan için döner.
+
+## Aradığı atışı bu sürede tutturamazsa vazgeçer (tick).
+const AIM_PATIENCE: int = 180
+## Bundan yakın rakibe daha fazla sokulmaz (hücre).
+const PERSONAL_SPACE: float = 0.7
+## Yol noktasına bu kadar yaklaşınca varmış sayılır.
+const ARRIVE: float = 0.08
+## Bu açıdan küçük sapmada yürür, büyükse önce döner (radyan).
+const DRIVE_CONE: float = 0.6
+## Takılma denetimi penceresi (tick) ve bu pencerede en az yol (hücre).
+const STUCK_WINDOW: int = 90
+const STUCK_DISTANCE: float = 0.12
+## Takılınca geri çekilme süresi (tick).
+const UNSTICK_TICKS: int = 45
+
+var index: int = 0
+var profile: BotProfile
+## Kovalanan rakip; yoksa -1.
+var target: int = -1
+
+var _rng: Pcg32
+# Atış çözümü (hatasız açı); NAN yok. Hata çözüm ilk bulunduğunda bir kez çekilir.
+var _aim: float = NAN
+var _aim_error: float = 0.0
+var _aim_since: int = 0
+var _scan: int = 0
+var _wait_to_fire: int = 0
+var _goal_x: float = NAN
+var _goal_y: float = NAN
+var _cell: Vector2i = Vector2i(-1, -1)
+var _pause: int = 0
+var _unstick: int = 0
+var _unstick_turn: int = 1
+var _drive_ticks: int = 0
+var _window_x: float = 0.0
+var _window_y: float = 0.0
+
+
+func _init(tank_index: int, bot_profile: BotProfile, rng: Pcg32) -> void:
+	index = tank_index
+	profile = bot_profile
+	_rng = rng
+	_unstick_turn = 1 if rng.next_bounded(2) == 0 else -1
+
+
+## Bu tick'in girdisini `frame` içine yazar.
+func update(sim: Simulation, squad: BotSquad, frame: InputFrame) -> void:
+	_clear(frame)
+	var tank := sim.tanks[index]
+	if not tank.alive:
+		return
+	# Botlar aynı tick'te düşünmesin diye sıraları kaydırılır.
+	if (sim.tick + index) % profile.think_period == 0:
+		_think(sim, squad)
+	if _wait_to_fire > 0:
+		_wait_to_fire -= 1
+	_watch_for_stuck(sim, tank)
+	if _unstick > 0:
+		_unstick -= 1
+		frame.thrust = -1
+		frame.turn = _unstick_turn
+	elif not is_nan(_aim):
+		_aim_and_fire(sim, squad, tank, frame)
+	elif _pause > 0:
+		_pause -= 1
+	else:
+		_drive(sim, tank, frame)
+	if frame.thrust != 0:
+		_drive_ticks += 1
+
+
+static func _clear(frame: InputFrame) -> void:
+	frame.move_x = 0
+	frame.move_y = 0
+	frame.turn = 0
+	frame.thrust = 0
+	frame.fire = false
+	frame.fire_pressed = false
+	frame.aim_angle = NAN
+	frame.cancel = false
+
+
+func _think(sim: Simulation, squad: BotSquad) -> void:
+	target = _nearest_opponent(sim, squad)
+	if target < 0:
+		_aim = NAN
+		_goal_x = NAN
+		return
+	_find_shot(sim, squad)
+	_plan_move(sim, squad)
+
+
+## Labirent yoluyla en yakın canlı rakip.
+func _nearest_opponent(sim: Simulation, squad: BotSquad) -> int:
+	var me := sim.tanks[index]
+	var from := BotSquad.cell_of(sim, me.x, me.y)
+	var best := -1
+	var best_distance := 0
+	for other in sim.tanks.size():
+		if other == index or not sim.tanks[other].alive:
+			continue
+		var steps := squad.field_to(sim, other).distance(from)
+		if best < 0 or steps < best_distance:
+			best = other
+			best_distance = steps
+	return best
+
+
+## Önce eldeki çözümü, sonra doğrudan açıyı, sonra taramadan birkaç açıyı dener.
+func _find_shot(sim: Simulation, squad: BotSquad) -> void:
+	if sim.bullets.owned_by(index) >= profile.bullets_out:
+		_aim = NAN
+		return
+	var me := sim.tanks[index]
+	var other := sim.tanks[target]
+	var direct := atan2(other.y - me.y, other.x - me.x)
+	if not is_nan(_aim) and _hits(squad, me, other, _aim):
+		return
+	if _hits(squad, me, other, direct):
+		_take_aim(sim, direct)
+		return
+	var angles := roundi(TAU / squad.scan_step)
+	for i in squad.rays_per_think:
+		_scan = (_scan + 1) % angles
+		# 1, -1, 2, -2, ...: doğrudan açıya yakın olanlar önce (az dönmek yeter).
+		@warning_ignore("integer_division")
+		var steps := (_scan + 1) / 2
+		var offset := steps * squad.scan_step * (1 if _scan % 2 == 1 else -1)
+		if _hits(squad, me, other, direct + offset):
+			_take_aim(sim, direct + offset)
+			return
+	_aim = NAN
+
+
+func _hits(squad: BotSquad, me: TankState, other: TankState, angle: float) -> bool:
+	return squad.finder.reaches(
+		me, other, angle, profile.predict_bounces, squad.shot_time, profile.lead
+	)
+
+
+func _take_aim(sim: Simulation, angle: float) -> void:
+	if is_nan(_aim):
+		_aim_since = sim.tick
+		_aim_error = _gaussian() * profile.aim_error
+	_aim = angle
+	_pause = 0
+
+
+## Çözüme döner; tepki süresi dolup hizalanınca ve atış kendine dönmüyorsa ateş eder.
+func _aim_and_fire(sim: Simulation, squad: BotSquad, tank: TankState, frame: InputFrame) -> void:
+	var off := angle_difference(tank.angle, _aim + _aim_error)
+	if absf(off) > squad.turn_step * 0.5:
+		frame.turn = 1 if off > 0.0 else -1
+	if sim.tick - _aim_since > AIM_PATIENCE:
+		_aim = NAN
+		return
+	var aligned := absf(off) <= maxf(squad.aim_tolerance, squad.turn_step)
+	if not aligned or sim.tick - _aim_since < profile.reaction_ticks:
+		return
+	if _wait_to_fire > 0 or tank.cooldown > 0 or sim.bullets.owned_by(index) >= profile.bullets_out:
+		return
+	# Hata payıyla birlikte, gerçekten atılacak açı denetlenir.
+	if squad.finder.is_safe(tank, tank.angle, profile.self_check_time):
+		frame.fire = true
+		frame.fire_pressed = true
+		_wait_to_fire = sim.gun.interval_ticks + profile.reaction_ticks
+	_aim = NAN
+
+
+## Rakibe giden yolda bir sonraki hücre; kesişimlerde bazen durup kollar.
+func _plan_move(sim: Simulation, squad: BotSquad) -> void:
+	var me := sim.tanks[index]
+	var other := sim.tanks[target]
+	var cell := BotSquad.cell_of(sim, me.x, me.y)
+	var field := squad.field_to(sim, target)
+	if field.distance(cell) <= 0:
+		_goal_x = other.x
+		_goal_y = other.y
+	else:
+		var next := field.next_cell(cell)
+		_goal_x = next.x + 0.5
+		_goal_y = next.y + 0.5
+	if cell != _cell:
+		_cell = cell
+		var open := sim.walls.maze.links()[cell.y * sim.walls.width + cell.x]
+		var ways := (open & 1) + ((open >> 1) & 1) + ((open >> 2) & 1) + ((open >> 3) & 1)
+		if ways >= 3 and _rng.next_float() < profile.pause_chance:
+			_pause = 24 + _rng.next_bounded(36)
+
+
+func _drive(sim: Simulation, tank: TankState, frame: InputFrame) -> void:
+	if is_nan(_goal_x) or target < 0:
+		return
+	var dx := _goal_x - tank.x
+	var dy := _goal_y - tank.y
+	var length := sqrt(dx * dx + dy * dy)
+	var other := sim.tanks[target]
+	var gap_x := other.x - tank.x
+	var gap_y := other.y - tank.y
+	if length < ARRIVE:
+		return
+	var off := angle_difference(tank.angle, atan2(dy, dx))
+	if absf(off) > 0.05:
+		frame.turn = 1 if off > 0.0 else -1
+	var crowded := gap_x * gap_x + gap_y * gap_y < PERSONAL_SPACE * PERSONAL_SPACE
+	if absf(off) < DRIVE_CONE and not crowded:
+		frame.thrust = 1
+
+
+## İlerlemeye çalışıp yerinde sayıyorsa kısa süre geri çekilir.
+func _watch_for_stuck(sim: Simulation, tank: TankState) -> void:
+	if sim.tick % STUCK_WINDOW != 0:
+		return
+	var dx := tank.x - _window_x
+	var dy := tank.y - _window_y
+	@warning_ignore("integer_division")
+	var tried := _drive_ticks > STUCK_WINDOW / 2
+	if tried and dx * dx + dy * dy < STUCK_DISTANCE * STUCK_DISTANCE:
+		_unstick = UNSTICK_TICKS
+		_unstick_turn = 1 if _rng.next_bounded(2) == 0 else -1
+		_pause = 0
+	_window_x = tank.x
+	_window_y = tank.y
+	_drive_ticks = 0
+
+
+## Box-Muller: ortalama 0, sapma 1.
+func _gaussian() -> float:
+	var u := maxf(_rng.next_float(), 1e-12)
+	return sqrt(-2.0 * log(u)) * cos(TAU * _rng.next_float())

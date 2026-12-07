@@ -395,8 +395,6 @@ func _refresh() -> void:
 	_warning.text = "" if problem.is_empty() else tr(problem)
 	start_button.disabled = not problem.is_empty()
 	var notes: Array[String] = []
-	if setup.bots > 0:
-		notes.append(tr("setup.bots_idle"))
 	if setup.preset == MatchRules.CUSTOM:
 		notes.append(tr("setup.custom_hint"))
 	_notes.text = "\n".join(notes)

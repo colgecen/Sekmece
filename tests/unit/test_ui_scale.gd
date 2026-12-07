@@ -65,7 +65,7 @@ func test_crowded_match_setup_fits() -> void:
 func test_pause_and_eight_tank_result_fit() -> void:
 	var app := _small_app()
 	await wait_process_frames(1)
-	var config := MatchConfig.defaults(app.config)
+	var config := _two_humans(app)
 	config.bots = 6
 	config.target = 1
 	app.start_match(config, 3)

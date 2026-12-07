@@ -130,10 +130,17 @@ const SCHEMA: Dictionary = {
 				"predict_bounces": "int",
 				"dodge_horizon": "num",
 				"think_hz": "int+",
+				"bullets_out": "int+",
+				"lead": "num",
+				"self_check_time": "num",
+				"pause_chance": "num",
 			},
 		},
 		"default_difficulty": "str",
 		"angle_scan_step_deg": "num+",
+		"rays_per_think": "int+",
+		"aim_tolerance_deg": "num+",
+		"shot_time": "num+",
 	},
 	"effects":
 	{

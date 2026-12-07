@@ -4,7 +4,7 @@ extends UiTestBase
 
 func _playing(target: int, bots: int = 0) -> Array:
 	var app := _app()
-	var setup := MatchConfig.defaults(app.config)
+	var setup := _two_humans(app)
 	setup.target = target
 	setup.bots = bots
 	app.start_match(setup, 5)
