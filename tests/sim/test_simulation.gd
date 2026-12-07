@@ -129,7 +129,10 @@ func test_result_does_not_depend_on_the_frame_rate() -> void:
 		var stepper := FixedStepper.new(
 			_config().get_int("sim.tick_hz"), _config().get_int("sim.max_steps_per_frame")
 		)
-		while sim.tick < 1800:
+		var frame_count := 0
+		# Üst sınır: adım ilerlemeyi bırakırsa test sonsuza dek dönmesin, düşsün.
+		while sim.tick < 1800 and frame_count < 3600:
+			frame_count += 1
 			for s in stepper.advance(1.0 / hz):
 				if sim.tick >= 1800:
 					break
