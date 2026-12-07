@@ -5,6 +5,8 @@ extends Node
 
 ## Oyuncu Esc / Start ile duraklattı.
 signal pause_requested
+## Maç bitti; `winner` kazanan tankın sırası.
+signal match_finished(winner: int)
 
 ## Kısa bildirimlerin ekranda kalma süresi.
 const NOTICE_SECONDS: float = 2.5
@@ -120,6 +122,10 @@ func start_match() -> void:
 	_start_round()
 
 
+func tank_color(index: int) -> Color:
+	return _colors[index]
+
+
 ## Tankın görünen adı: önce insanlar, sonra botlar.
 func tank_name(index: int) -> String:
 	if index < match_config.humans:
@@ -162,7 +168,11 @@ func advance(delta: float) -> void:
 	if user_paused:
 		return
 	hud.refresh(delta)
-	if paused or pad_paused or match_state.is_over():
+	if match_state.is_over():
+		# Sonuç ekranının arkasında animasyonlar sürer, oyun ilerlemez.
+		board.refresh(sim, 1.0, delta)
+		return
+	if paused or pad_paused:
 		return
 	for step in stepper.advance(delta, time_scale):
 		router.sample(sim.tanks)
@@ -174,7 +184,12 @@ func advance(delta: float) -> void:
 			last_step_usec = Time.get_ticks_usec() - started
 		board.on_events(sim)
 		if round_state.update(sim):
-			_finish_round()
+			_finish_round(round_state.winner)
+			break
+		var decider := _match_decider()
+		if decider >= 0:
+			# Maçı belirleyen vuruş: sonuç ekranı beklemeden açılır (SPEC §5).
+			_finish_round(decider)
 			break
 		if round_state.is_ending() and time_scale > _slow_scale():
 			# Ağır çekim ölüm anında başlar: karenin kalan normal hızlı adımları bırakılır.
@@ -254,11 +269,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if user_paused:
 		return
 	if match_state.is_over():
-		var key := event as InputEventKey
-		if key != null and key.pressed and key.physical_keycode == KEY_ENTER:
-			# Yeni maç yeni haritalarla başlar.
-			options.seed_value = randi() & SeedCode.MAX_VALUE
-			start_match()
 		return
 	if pad_paused and hotkey != null and hotkey.pressed and hotkey.physical_keycode == KEY_ENTER:
 		pad_paused = false
@@ -286,11 +296,22 @@ func _track_mouse(screen: Vector2) -> void:
 	_crosshair.position = screen
 
 
-func _finish_round() -> void:
-	match_state.record_round(round_state.winner)
+## Tek tank kaldıysa ve bu turun puanı onu hedefe ulaştırıyorsa o tank; yoksa -1.
+func _match_decider() -> int:
+	if not round_state.is_ending() or sim.alive_count() != 1:
+		return -1
+	for i in sim.tanks.size():
+		if sim.tanks[i].alive and match_state.scores[i] + 1 >= match_state.target:
+			return i
+	return -1
+
+
+func _finish_round(winner: int) -> void:
+	match_state.record_round(winner)
 	hud.show_scores(match_state.scores)
 	if match_state.is_over():
-		hud.show_winner(tank_name(match_state.winner))
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		match_finished.emit(match_state.winner)
 		return
 	# Yükleme yok: yeni harita aynı karede hazırdır.
 	_start_round()

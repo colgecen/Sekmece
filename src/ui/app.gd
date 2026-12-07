@@ -95,6 +95,7 @@ func start_game(setup: MatchConfig = null, random_seed: int = -1) -> void:
 	_replace(game)
 	add_child(game)
 	game.pause_requested.connect(_show_pause, CONNECT_DEFERRED)
+	game.match_finished.connect(_show_match_end)
 
 
 ## Otomatik -> Türkçe -> English; ekran yeni dille yeniden kurulur.
@@ -152,6 +153,20 @@ func _load_files() -> void:
 			settings.save_to(settings_path)
 	if stats == null:
 		stats = Stats.new() if stats_path.is_empty() else Stats.load_from(stats_path)
+
+
+func _show_match_end(_winner: int) -> void:
+	var game := screen as GameRoot
+	var end := MatchEnd.new(self, game)
+	end.again_requested.connect(_play_again, CONNECT_DEFERRED)
+	end.menu_requested.connect(show_screen.bind(&"menu"), CONNECT_DEFERRED)
+	_set_overlay(end)
+
+
+## Aynı ayarlarla yeni maç; harita kodu verilmediyse yeni haritalar.
+func _play_again() -> void:
+	var game := screen as GameRoot
+	start_game(game.match_config, randi() & SeedCode.MAX_VALUE)
 
 
 func _show_pause() -> void:

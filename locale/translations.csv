@@ -45,14 +45,12 @@ preset.bullets_only,Bullets Only,Sadece Mermi
 preset.fast,Fast,Hızlı
 hud.round,Round %d,Tur %d
 hud.goal,First to %d,Hedef %d
-hud.match_won,%s wins the match,Maçı %s kazandı
 debug.tick,Tick %.2f ms,Adım %.2f ms
 debug.bullets,Bullets %d,Mermi %d
 debug.seed,Map %s,Harita %s
 debug.fps,FPS %d,FPS %d
 pad.connected,Gamepad connected: Player %d,Oyun kolu bağlandı: Oyuncu %d
 pad.disconnected,Player %d gamepad disconnected. Reconnect or press Enter,Oyuncu %d oyun kolu çıktı. Geri tak ya da Enter'a bas
-hud.restart_hint,Press Enter for a new match,Yeni maç için Enter'a bas
 pause.title,Paused,Duraklatıldı
 pause.resume,Resume,Devam
 pause.menu,Main Menu,Ana Menü

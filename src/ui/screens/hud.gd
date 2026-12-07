@@ -1,13 +1,11 @@
 class_name Hud
 extends CanvasLayer
 ## Üstte ince skor şeridi (UI §4.4): renk kutusu + skor, ortada tur ve hedef.
-## Maç sonu ekranı T-058'de gelir; şimdilik tek satırlık sonuç gösterir.
 
 var _scores: Array[Label] = []
 var _row: HBoxContainer
 var _round: Label
 var _goal: Label
-var _banner: Label
 var _notice: Label
 var _notice_left: float = 0.0
 
@@ -33,12 +31,6 @@ func _init() -> void:
 	centre.add_child(_round)
 	_goal = _label(14, Tokens.TEXT_MUTED)
 	centre.add_child(_goal)
-	_banner = _label(32, Tokens.TEXT)
-	_banner.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_banner.visible = false
-	add_child(_banner)
 	_notice = _label(16, Tokens.TEXT)
 	_notice.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_notice.offset_top = -Tokens.HUD_HEIGHT
@@ -84,8 +76,6 @@ func setup(colors: Array[Color], target: int) -> void:
 		_row.add_child(score)
 		_scores.append(score)
 	_goal.text = tr("hud.goal") % target
-	_banner.text = ""
-	_banner.visible = false
 
 
 func show_round(number: int) -> void:
@@ -95,12 +85,6 @@ func show_round(number: int) -> void:
 func show_scores(scores: PackedInt32Array) -> void:
 	for i in _scores.size():
 		_scores[i].text = str(scores[i])
-
-
-func show_winner(name_text: String) -> void:
-	_banner.text = tr("hud.match_won") % name_text
-	_banner.visible = true
-	_goal.text = tr("hud.restart_hint")
 
 
 func score_text(player_index: int) -> String:
@@ -113,10 +97,6 @@ func round_text() -> String:
 
 func goal_text() -> String:
 	return _goal.text
-
-
-func banner_text() -> String:
-	return _banner.text
 
 
 func _label(size: int, color: Color) -> Label:

@@ -142,7 +142,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-057** `feat(ui): add in-game hud and pause menu` ← T-037, T-050
   Kabul: skor şeridi, Esc duraklatma (oyun gerçekten durur), TR/EN.
 
-- [ ] **T-058** `feat(ui): add match end overlay` ← T-037, T-057
+- [x] **T-058** `feat(ui): add match end overlay` ← T-037, T-057
   Kabul: `SPEC` §5 ve `UI` §4.5: ≤ 100 ms kararma, **bekleme yok**, sol sütun hep "Sen", ZAFER/YENİLGİ renkleri, sağ sütun azalan sıralı, 3 düğme.
 
 - [ ] **T-059** `feat(stats): persist match stats and show fun titles` ← T-058, T-043
