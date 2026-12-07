@@ -4,13 +4,13 @@ Faz 3 sonu elle deneme. **"Senin notun" sütunu boşsa o madde henüz denenmemi�
 
 ## Nasıl açılır
 
-Depo klasöründe:
+Depo klasöründe `godot --path .` ana menüyü açar: **Oyna** → maç ayarları → **Başlat**. Oyunda **Esc** duraklatır, **F3** bilgi ekranı, **F11** tam ekran. Tuş atama, oyun kolu, dil ve görüntü ayarları **Ayarlar** ekranındadır.
+
+Menüyü atlayıp doğrudan maça girmek için:
 
 ```bash
-godot --path .                                                   # 2 oyuncu, klasik
-godot --path . -- --modes=direction,direction                    # yön modu
-godot --path . -- --modes=mouse,classic                          # 1. oyuncu fare + WASD
-godot --path . -- --players=4 --target=5 --seed=7K3M9QX2
+godot --path . -- --players=2 --modes=direction,direction
+godot --path . -- --modes=mouse,classic --seed=7K3M9QX2 --target=5
 ```
 
 | Oyuncu | Hareket | Ateş |
@@ -20,11 +20,7 @@ godot --path . -- --players=4 --target=5 --seed=7K3M9QX2
 | 3 | I J K L | O |
 | 4 | Numpad 8 4 5 6 | Numpad 0 |
 
-F3: FPS, adım süresi, mermi sayısı, harita kodu. Maç bitince Enter: yeni maç.
-
-**Oyun kolu:** takınca kendiliğinden atanır (2 oyuncu 1 kol: 2. oyuncuya). Sol çubuk / D-pad hareket, A ya da sağ tetik ateş, fare modunda sağ çubuk nişan.
-
-**Ayar dosyası** (ayar ekranı Faz 5'te): ilk açılışta `~/.local/share/godot/app_userdata/TankTrouble/settings.json` yazılır. Tuşlar, mod (`classic`/`direction`/`mouse`), `turn_style` (`instant`/`smooth`) ve `gamepad` (`auto`/`none`/numara) elle düzenlenebilir.
+**Oyun kolu:** takınca kendiliğinden atanır (2 oyuncu 1 kol: 2. oyuncuya). Sol çubuk / D-pad hareket, A ya da sağ tetik ateş, fare modunda sağ çubuk nişan, Start duraklatır; menülerde D-pad, A, B.
 
 ## Bakılacaklar
 
@@ -38,8 +34,9 @@ F3: FPS, adım süresi, mermi sayısı, harita kodu. Maç bitince Enter: yeni ma
 | Sekme | Beklediğin gibi sekiyor mu, tuhaf bir an oldu mu? | |
 | Duvar ucu | Uca burun burnuna çarpınca durması kötü hissettiriyor mu? | |
 | Tur sonu | 1 sn ağır çekim uzun mu, kısa mı? | |
-| Akıcılık | Takılma görüyor musun? Pencerede ve tam ekranda (F11 henüz yok) | |
+| Akıcılık | Takılma görüyor musun? Pencerede ve tam ekranda (F11) | |
 | 4 oyuncu tek klavye | Hangi tuşlar birlikte algılanmıyor? | |
+| Menüler | Kaybolduğun ya da ne yapacağını bilemediğin bir an oldu mu? | |
 | Oyun kolu | Takınca algılandı mı? Çıkarınca durdu mu? 3 modda eşleme doğru mu? (gerçek kolla hiç denenmedi) | |
 
 Sayı değişikliği isteği `data/balance.json` üzerinden ayrı `fix(config)` commit'i olur.
