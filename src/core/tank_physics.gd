@@ -1,9 +1,13 @@
 class_name TankPhysics
 extends RefCounted
-## Tank hareketi ve tank - duvar çözümü (PHYSICS §5). Motor fiziği kullanılmaz.
+## Tank hareketi, tank - duvar ve tank - tank çözümü (PHYSICS §5-§6). Motor fiziği kullanılmaz.
 
 ## Bir tick'te duvarlardan itme turu sayısı.
 const ITERATIONS: int = 4
+## Tank - tank ayrıştırma tur sınırı: zincirde her tur bindirmeyi yalnız bir kesir azaltır.
+const TANK_ITERATIONS: int = 64
+## Tanklar arası bu derinliğin altındaki bindirme temas sayılır (hücre).
+const CONTACT_TOLERANCE: float = 1e-6
 
 var half_length: float = 0.0
 var half_width: float = 0.0
@@ -17,6 +21,7 @@ var reverts: int = 0
 var _geom: Geom = Geom.new()
 var _push_x: float = 0.0
 var _push_y: float = 0.0
+var _reverted: PackedByteArray = PackedByteArray()
 
 
 static func from_config(config: Config) -> TankPhysics:
@@ -50,6 +55,31 @@ func move(tank: TankState, input: InputFrame, walls: MazeWalls, dt: float) -> vo
 	tank.vy = (tank.y - tank.prev_y) / dt
 
 
+## Canlı tankları birbirinden ayırır; herkes hareket ettikten sonra çağrılır.
+## İtme yarı yarıya paylaşılır; duvara dayalı tankın payı diğerine geçer. Çözülemeyen
+## sıkışmada ilgili tanklar tick başı pozuna döner: kimse duvara ya da başkasına gömülmez.
+func resolve_tanks(tanks: Array[TankState], walls: MazeWalls, dt: float) -> void:
+	var count := tanks.size()
+	var touched := false
+	for iteration in TANK_ITERATIONS:
+		var any := false
+		for i in count:
+			for j in range(i + 1, count):
+				if _overlap_pair(tanks[i], tanks[j]):
+					any = true
+					touched = true
+					_separate(tanks[i], tanks[j], walls)
+		if not any:
+			break
+	if not touched:
+		return
+	_revert_unresolved(tanks, walls)
+	for tank in tanks:
+		if tank.alive:
+			tank.vx = (tank.x - tank.prev_x) / dt
+			tank.vy = (tank.y - tank.prev_y) / dt
+
+
 ## Tankı çakıştığı duvarlardan iter. Tur sınırı içinde kurtulamazsa false döner.
 ## Her turda yalnız en derin çakışma çözülür: hizalı iç kenarlara takılmayı önler (PHYSICS §5).
 func resolve_walls(tank: TankState, walls: MazeWalls) -> bool:
@@ -64,6 +94,89 @@ func resolve_walls(tank: TankState, walls: MazeWalls) -> bool:
 ## Tank şu anki pozunda herhangi bir duvarla çakışıyor mu?
 func overlaps_walls(tank: TankState, walls: MazeWalls) -> bool:
 	return _find_deepest_overlap(tank, walls)
+
+
+## Çakışıyorlarsa true döner ve itmeyi (a için) _geom'da bırakır.
+func _overlap_pair(a: TankState, b: TankState) -> bool:
+	if not a.alive or not b.alive:
+		return false
+	var dx := a.x - b.x
+	var dy := a.y - b.y
+	# Çevrel çemberler değmiyorsa SAT'a gerek yok.
+	if dx * dx + dy * dy >= 4.0 * (half_length * half_length + half_width * half_width):
+		return false
+	if not _geom.overlap_obb_obb(
+		a.x,
+		a.y,
+		cos(a.angle),
+		sin(a.angle),
+		b.x,
+		b.y,
+		cos(b.angle),
+		sin(b.angle),
+		half_length,
+		half_width
+	):
+		return false
+	var depth_squared := _geom.push_x * _geom.push_x + _geom.push_y * _geom.push_y
+	return depth_squared > CONTACT_TOLERANCE * CONTACT_TOLERANCE
+
+
+func _separate(a: TankState, b: TankState, walls: MazeWalls) -> void:
+	var push_x := _geom.push_x
+	var push_y := _geom.push_y
+	var a_blocked := _blocked(a, push_x * 0.5, push_y * 0.5, walls)
+	var b_blocked := _blocked(b, -push_x * 0.5, -push_y * 0.5, walls)
+	var a_share := 0.5
+	if a_blocked and not b_blocked:
+		a_share = 0.0
+	elif b_blocked and not a_blocked:
+		a_share = 1.0
+	a.x += push_x * a_share
+	a.y += push_y * a_share
+	b.x -= push_x * (1.0 - a_share)
+	b.y -= push_y * (1.0 - a_share)
+	resolve_walls(a, walls)
+	resolve_walls(b, walls)
+
+
+## Tank (dx, dy) kadar itilse duvara girer mi?
+func _blocked(tank: TankState, dx: float, dy: float, walls: MazeWalls) -> bool:
+	var x := tank.x
+	var y := tank.y
+	tank.x += dx
+	tank.y += dy
+	var result := overlaps_walls(tank, walls)
+	tank.x = x
+	tank.y = y
+	return result
+
+
+## Hâlâ çakışanları tick başı pozuna döndürür. Her tur en az bir yeni tank döndürür;
+## en kötü durumda herkes tick başındaki (geçerli) yerleşime döner.
+func _revert_unresolved(tanks: Array[TankState], walls: MazeWalls) -> void:
+	var count := tanks.size()
+	_reverted.resize(count)
+	_reverted.fill(0)
+	var changed := true
+	while changed:
+		changed = false
+		for i in count:
+			if tanks[i].alive and overlaps_walls(tanks[i], walls):
+				changed = _revert(tanks[i], i) or changed
+			for j in range(i + 1, count):
+				if _overlap_pair(tanks[i], tanks[j]):
+					changed = _revert(tanks[i], i) or changed
+					changed = _revert(tanks[j], j) or changed
+
+
+func _revert(tank: TankState, index: int) -> bool:
+	if _reverted[index] != 0:
+		return false
+	_reverted[index] = 1
+	tank.revert_pose()
+	reverts += 1
+	return true
 
 
 ## Çakışan duvar varsa true döner ve en uzun itmeyi _push_x/_push_y'ye yazar.
