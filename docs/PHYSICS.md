@@ -110,7 +110,8 @@ Neden "en büyük": dik bir duvarın kare ucu, düz duvarın yüzüyle aynı hiz
 ## 6. Tank - tank
 
 - İki OBB için SAT. Çakışmada MTV **yarı yarıya** paylaştırılır (kütleler eşit). Bir tank duvara bitişikse tüm itme diğerine gider (duvar çözümü sonra tekrar çalışır).
-- Tanklar birbirinden geçemez. Sıkışma durumunda (iki tank + duvar) 4 iterasyon sonunda çözülemezse ikisi de o tick hareketsiz kalır, kimse duvara gömülmez.
+- Tanklar birbirinden geçemez. Sıkışma durumunda (iki tank + duvar) tur sınırında çözülemezse ilgili tanklar o tick hareketsiz kalır, kimse duvara gömülmez.
+- Tur sınırı **64**'tür, ayrışınca erken çıkılır. Zincirde (bir tank iki tankı iterken) her tur bindirme yalnız bir kesir azalır; 4 tur yetmez ve zincir donar. `1e-6 c` altındaki bindirme temas sayılır.
 
 ## 7. Mermi - tank
 
