@@ -129,7 +129,7 @@ Tank, mermi süpürmesinde **dinamik hedeftir**:
 - `max_per_tank = 5`: sahibi olarak yaşayan mermi sayısı. Dolu ise ateş yok (ses/efekt yok).
 - `fire_interval = 0.25 sn`: iki atış arası en az. Tuş basılı tutulursa `auto_fire` ayarı kapalıysa tek atış (kenar tetikli).
 - Mermi doğuşu: namlu ucu `muzzle = tank.pos + R(turret_angle) * (0.30, 0)`.
-- **Duvar içinde doğuş koruması:** merkezden `muzzle`'a bir ışın at. Işın bir duvara çarparsa mermi **çarpma noktasında** doğar ve o duvardan hemen yansır (tank duvara dayalıyken ateş edince mermi duvarın ötesine geçmez). Işın bir tanka çarparsa o tank vurulur.
+- **Duvar içinde doğuş koruması:** merkezden `muzzle`'a mermi yarıçaplı daire süpürülür (nokta ışını merkezi duvar yüzeyine koyardı). Duvara çarparsa mermi **temas noktasında** doğar ve o duvardan hemen yansır (tank duvara dayalıyken ateş edince mermi duvarın ötesine geçmez). Önce bir tanka (sahibi hariç) çarparsa o tank vurulur, mermi oluşmaz ama atış sayılır.
 - Mermi ömrü `lifetime = 10 sn`; dolunca sessizce kaybolur ve slot boşalır.
 
 ## 9. Silahlar ve füzeler
