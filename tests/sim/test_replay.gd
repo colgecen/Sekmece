@@ -197,3 +197,42 @@ func test_store_keeps_the_last_three_rounds() -> void:
 	reopened.save(_record(9, "classic", 5)[0])
 	assert_eq(reopened.load_latest().seed_value, 9)
 	assert_eq(reopened.files().size(), 3)
+
+
+## Sağlaması doğru ama içeriği saçma dosyalar (elle düzenlenmiş / paylaşılmış kayıt).
+func test_forged_files_are_refused() -> void:
+	var make := func() -> Replay: return _record(2, "classic", 50)[0]
+	var forged: Array[Replay] = []
+	var huge: Replay = make.call()
+	huge.size = Vector2i(65535, 65535)
+	forged.append(huge)
+	var tiny: Replay = make.call()
+	tiny.size = Vector2i(1, 1)
+	forged.append(tiny)
+	var small: Replay = make.call()
+	small.size = Vector2i(5, 3)
+	assert_false(small.compatible(VERSION, _config()), "oyunda olmayan boyut oynatılmaz")
+	var colour: Replay = make.call()
+	colour.colors[0] = "zzz"
+	forged.append(colour)
+	var rules: Replay = make.call()
+	rules.preset = "nope"
+	forged.append(rules)
+	var bot: Replay = make.call()
+	bot.bots[1] = "god"
+	forged.append(bot)
+	for i in forged.size():
+		assert_null(Replay.from_bytes(forged[i].to_bytes()), "sahte %d" % i)
+
+
+func test_forged_lengths_do_not_crash_the_reader() -> void:
+	var replay: Replay = _record(2, "classic", 50)[0]
+	var packed := replay.inputs.compress(FileAccess.COMPRESSION_ZSTD)
+	var bytes := replay.to_bytes()
+	# Sıkıştırılmış uzunluk, verinin hemen önündedir; sürüm metninin uzunluğu başlıktan sonra.
+	for at: int in [bytes.size() - packed.size() - 4, 12]:
+		for length: int in [0x7FFFFFFF, 0x00FFFFFF]:
+			var broken := bytes.duplicate()
+			broken.encode_u32(at, length)
+			broken.encode_s64(4, Simulation.fnv1a(broken.slice(12)))
+			assert_null(Replay.from_bytes(broken), "konum=%d uzunluk=%d" % [at, length])

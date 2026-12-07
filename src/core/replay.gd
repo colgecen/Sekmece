@@ -12,6 +12,10 @@ const MOST_TANKS: int = 8
 ## Bozuk dosyanın belleği şişirmesini önleyen üst sınır (yaklaşık 9 saatlik 8 tanklık tur).
 const MOST_BYTES: int = 64 * 1024 * 1024
 const AIM_STEPS: int = 65536
+## Kayıtta geçebilecek kural setleri, bot zorlukları ve en büyük harita kenarı.
+const PRESETS: PackedStringArray = ["classic", "chaos", "bullets_only", "fast", "custom"]
+const LEVELS: PackedStringArray = ["", "easy", "normal", "hard"]
+const MOST_SIDE: int = 256
 const FIRE: int = 1
 const PRESSED: int = 2
 const CANCEL: int = 4
@@ -61,7 +65,11 @@ static func hash_of(rules: Config) -> int:
 
 ## Bu derleme ve bu denge sayıları kaydı aslına uygun oynatabilir mi.
 func compatible(build_version: String, base: Config) -> bool:
-	return build_version == version and hash_of(rules_from(base)) == config_hash
+	if build_version != version or hash_of(rules_from(base)) != config_hash:
+		return false
+	var least := base.get_int_pair("grid.min_size")
+	var most := base.get_int_pair("grid.max_size")
+	return size.x >= least.x and size.y >= least.y and size.x <= most.x and size.y <= most.y
 
 
 func rules_from(base: Config) -> Config:
@@ -162,7 +170,8 @@ func to_bytes() -> PackedByteArray:
 	return file.data_array
 
 
-## Okunamayan, kesik ya da bozuk veride null döner.
+## Okunamayan, kesik, bozuk ya da saçma içerikli veride null döner. Dosya paylaşılabilir:
+## sağlama doğru olsa da hiçbir uzunluk ve değer doğrulanmadan kullanılmaz.
 static func from_bytes(bytes: PackedByteArray) -> Replay:
 	var header := MAGIC.length() + 8
 	if bytes.size() <= header or bytes.slice(0, MAGIC.length()) != MAGIC.to_ascii_buffer():
@@ -173,34 +182,88 @@ static func from_bytes(bytes: PackedByteArray) -> Replay:
 	var body := StreamPeerBuffer.new()
 	body.data_array = data
 	var replay := Replay.new()
-	replay.version = body.get_utf8_string()
-	replay.seed_value = body.get_64()
-	replay.size = Vector2i(body.get_u16(), body.get_u16())
-	replay.preset = body.get_utf8_string()
-	var values: Variant = JSON.parse_string(body.get_utf8_string())
-	if not (values is Dictionary):
+	if not replay._read_header(body):
 		return null
-	replay.custom = _whole_numbers(values)
-	replay.config_hash = body.get_64()
-	var tanks := body.get_u8()
-	if tanks < 1 or tanks > MOST_TANKS or replay.size.x < 1 or replay.size.y < 1:
-		return null
-	for i in tanks:
-		replay.colors.append(body.get_utf8_string())
-		replay.bots.append(body.get_utf8_string())
-	replay.ticks = body.get_u32()
-	replay.final_hash = body.get_64()
 	var length := body.get_u32()
 	if length > MOST_BYTES:
 		return null
 	if length > 0:
-		var packed: Array = body.get_data(body.get_u32())
-		if packed[0] != OK:
+		var stored := body.get_u32()
+		if stored == 0 or stored > body.get_available_bytes():
 			return null
-		replay.inputs = (packed[1] as PackedByteArray).decompress(
-			length, FileAccess.COMPRESSION_ZSTD
-		)
+		var packed: PackedByteArray = body.get_data(stored)[1]
+		replay.inputs = packed.decompress(length, FileAccess.COMPRESSION_ZSTD)
 	return replay if replay._consistent() else null
+
+
+func _read_header(body: StreamPeerBuffer) -> bool:
+	return _read_round(body) and _read_tanks(body) and _read_totals(body)
+
+
+## Sürüm, tohum, boyut, kurallar.
+func _read_round(body: StreamPeerBuffer) -> bool:
+	var build: Variant = _read_text(body)
+	if build == null or body.get_available_bytes() < 12:
+		return false
+	version = build
+	seed_value = body.get_64()
+	size = Vector2i(body.get_u16(), body.get_u16())
+	var rule_set: Variant = _read_text(body)
+	var values_text: Variant = _read_text(body)
+	if rule_set == null or values_text == null or not PRESETS.has(rule_set):
+		return false
+	preset = rule_set
+	var values: Variant = JSON.parse_string(values_text)
+	if not (values is Dictionary) or body.get_available_bytes() < 8:
+		return false
+	custom = _whole_numbers(values)
+	config_hash = body.get_64()
+	return true
+
+
+func _read_tanks(body: StreamPeerBuffer) -> bool:
+	var tanks := body.get_u8() if body.get_available_bytes() > 0 else 0
+	if tanks < 1 or tanks > MOST_TANKS or not _size_fits(tanks):
+		return false
+	for i in tanks:
+		var color: Variant = _read_text(body)
+		var level: Variant = _read_text(body)
+		if color == null or level == null:
+			return false
+		if not Color.html_is_valid(color) or not LEVELS.has(level):
+			return false
+		colors.append(color)
+		bots.append(level)
+	return true
+
+
+func _read_totals(body: StreamPeerBuffer) -> bool:
+	if body.get_available_bytes() < 16:
+		return false
+	ticks = body.get_u32()
+	final_hash = body.get_64()
+	return true
+
+
+func _size_fits(tanks: int) -> bool:
+	return (
+		size.x >= 1
+		and size.y >= 1
+		and size.x <= MOST_SIDE
+		and size.y <= MOST_SIDE
+		and size.x * size.y >= tanks
+	)
+
+
+## Uzunluğu veriyi aşan metinde null (motor okuyucusu böyle bir uzunlukta çöker).
+static func _read_text(body: StreamPeerBuffer) -> Variant:
+	if body.get_available_bytes() < 4:
+		return null
+	var length := body.get_u32()
+	if length > body.get_available_bytes():
+		return null
+	var bytes: PackedByteArray = body.get_data(length)[1] if length > 0 else PackedByteArray()
+	return bytes.get_string_from_utf8()
 
 
 ## Girdi akışı tam olarak `ticks` tick tutuyor mu (oynatma sınır dışına taşmasın).
