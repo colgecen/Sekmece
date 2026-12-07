@@ -155,9 +155,15 @@ func _load_files() -> void:
 		stats = Stats.new() if stats_path.is_empty() else Stats.load_from(stats_path)
 
 
-func _show_match_end(_winner: int) -> void:
+## Biten maç sayılır (terk edilen sayılmaz) ve sonuç ekranı açılır.
+func _show_match_end(winner: int) -> void:
 	var game := screen as GameRoot
+	stats.record_match(winner == 0)
+	if not stats_path.is_empty():
+		stats.save_to(stats_path)
 	var end := MatchEnd.new(self, game)
+	for title: Array in game.tally.titles():
+		end.add_line(tr("title.line") % [tr(title[0]), game.tank_name(title[1]), title[2]])
 	end.again_requested.connect(_play_again, CONNECT_DEFERRED)
 	end.menu_requested.connect(show_screen.bind(&"menu"), CONNECT_DEFERRED)
 	_set_overlay(end)

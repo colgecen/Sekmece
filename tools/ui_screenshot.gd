@@ -38,8 +38,27 @@ func _build(screen: String, language: String, target: SubViewport) -> void:
 	app.stats.wins = 627
 	app.stats.losses = 415
 	target.add_child(app)
-	if screen != "menu":
+	if screen == "end":
+		_finish_a_match(app)
+	elif screen != "menu":
 		app.show_screen(screen)
+
+
+## Dört tanklı bir maçı elle bitirip sonuç ekranını açar.
+func _finish_a_match(app: App) -> void:
+	var setup := MatchConfig.defaults(app.config)
+	setup.bots = 2
+	setup.target = 10
+	app.start_match(setup, 12345)
+	var game := app.screen as GameRoot
+	game.set_process(false)
+	game.match_state.scores = PackedInt32Array([9, 4, 7, 2])
+	game.tally.shots = PackedInt32Array([41, 63, 22, 18])
+	game.tally.kills = PackedInt32Array([9, 4, 7, 2])
+	game.tally.self_hits = PackedInt32Array([1, 3, 0, 0])
+	for i in game.sim.tanks.size():
+		game.sim.tanks[i].alive = i == 0
+	game.advance(1.0 / 60.0)
 
 
 func _font_sample(target: SubViewport) -> void:

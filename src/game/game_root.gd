@@ -36,6 +36,8 @@ var round_number: int = 0
 ## 1 normal; tur biterken ağır çekim.
 var time_scale: float = 1.0
 var match_state: MatchState
+## Maç sonu unvanları için sayaçlar.
+var tally: MatchTally
 var hud: Hud
 ## Şu anki turun harita tohumu.
 var round_seed: int = 0
@@ -115,6 +117,7 @@ func _slow_scale() -> float:
 ## Skorları sıfırlar ve ilk turu kurar.
 func start_match() -> void:
 	match_state = MatchState.new(config, match_config.tank_count(), match_config.target)
+	tally = MatchTally.new(match_config.tank_count())
 	round_number = 0
 	_colors = match_config.tank_colors()
 	_collect_inputs()
@@ -182,6 +185,7 @@ func advance(delta: float) -> void:
 			var started := Time.get_ticks_usec()
 			sim.step(_inputs)
 			last_step_usec = Time.get_ticks_usec() - started
+		tally.record(sim.events)
 		board.on_events(sim)
 		if round_state.update(sim):
 			_finish_round(round_state.winner)

@@ -60,6 +60,7 @@ end.you,You,Sen
 end.again,Play Again,Tekrar Oyna
 end.menu,Main Menu,Ana Menü
 end.watch,Watch Last Round,Son Turu İzle
+title.line,%s: %s (%s),%s: %s (%s)
 title.self,Most Self-Hits,En Çok Kendini Vuran
 title.sharp,Sharpshooter,Keskin Nişancı
 title.shots,Most Shots,En Çok Sıkan
