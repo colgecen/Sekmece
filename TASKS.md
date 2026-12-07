@@ -133,7 +133,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-054** `feat(ui): add color picker with palette and custom color` ← T-050
   Kabul: 12 renk + özel (V ≥ 0.35 sıkıştırma); çakışma kuralı (ΔE < 12 otomatik değişim).
 
-- [ ] **T-055** `feat(ui): add match setup screen` ← T-052, T-053, T-054, T-013
+- [x] **T-055** `feat(ui): add match setup screen` ← T-052, T-053, T-054, T-013
   Kabul: `UI.md` §4.2; tur çarkı + 5/10/20; boyut; bot sayısı 0-7 (toplam ≤ 8); zorluk; kural seti; seed; oyuncular; canlı harita önizlemesi; ayarlar kaydediliyor.
 
 - [ ] **T-056** `feat(ui): add settings screen with rebinding` ← T-041, T-042, T-043, T-051

@@ -15,6 +15,8 @@ var radius: float = 0.045
 ## Beyaz dolgu, sahibinin renginde halka, %25 büyük (erişilebilirlik).
 var high_contrast: bool = false
 var sparks_enabled: bool = true
+## Tank renkleri; boşsa varsayılan palet.
+var colors: Array[Color] = []
 
 var _sim: Simulation
 var _alpha: float = 0.0
@@ -45,7 +47,13 @@ func clear() -> void:
 func fill_color(owner_index: int) -> Color:
 	if high_contrast:
 		return Color.WHITE
-	return TankPalette.default_for(owner_index).lightened(0.1)
+	return owner_color(owner_index).lightened(0.1)
+
+
+func owner_color(owner_index: int) -> Color:
+	if owner_index < colors.size():
+		return colors[owner_index]
+	return TankPalette.default_for(owner_index)
 
 
 func drawn_radius() -> float:
@@ -130,14 +138,14 @@ func _draw() -> void:
 
 func _draw_bullet(pool: BulletPool, i: int) -> void:
 	var at := Interp.position(pool.prev_x[i], pool.prev_y[i], pool.x[i], pool.y[i], _alpha)
-	var owner_color := TankPalette.default_for(pool.owner[i])
+	var tint := owner_color(pool.owner[i])
 	var points := trail(pool.id[i])
 	# Son nokta şimdiki tick'tendir; çizim bir adım geride olduğundan onun yerine `at` gelir.
 	var size := points.size()
 	for k in size - 1:
 		var to := points[k + 1] if k + 2 < size else at
-		draw_line(points[k], to, Color(owner_color, TRAIL_ALPHA * (k + 1) / size), radius, true)
+		draw_line(points[k], to, Color(tint, TRAIL_ALPHA * (k + 1) / size), radius, true)
 	var r := drawn_radius()
 	draw_circle(at, r, fill_color(pool.owner[i]), true, -1.0, true)
-	var ring := owner_color if high_contrast else owner_color.darkened(0.45)
+	var ring := tint if high_contrast else tint.darkened(0.45)
 	draw_arc(at, r, 0.0, TAU, 20, ring, 0.014 if high_contrast else 0.008, true)

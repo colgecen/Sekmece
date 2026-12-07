@@ -66,14 +66,15 @@ func notice_text() -> String:
 	return _notice.text
 
 
-func setup(player_count: int, target: int) -> void:
+## `colors`: tank sırasıyla renkler.
+func setup(colors: Array[Color], target: int) -> void:
 	for child in _row.get_children():
 		_row.remove_child(child)
 		child.queue_free()
 	_scores.clear()
-	for i in player_count:
+	for tank_color in colors:
 		var box := ColorRect.new()
-		box.color = TankPalette.default_for(i)
+		box.color = tank_color
 		box.custom_minimum_size = Vector2(12, 12)
 		box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_row.add_child(box)
@@ -96,8 +97,7 @@ func show_scores(scores: PackedInt32Array) -> void:
 		_scores[i].text = str(scores[i])
 
 
-func show_winner(player_index: int) -> void:
-	var name_text := tr("setup.player") % (player_index + 1)
+func show_winner(name_text: String) -> void:
 	_banner.text = tr("hud.match_won") % name_text
 	_banner.visible = true
 	_goal.text = tr("hud.restart_hint")

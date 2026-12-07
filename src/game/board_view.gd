@@ -13,7 +13,9 @@ func _init() -> void:
 
 
 ## Yeni turun tankları; `local_index` oyuncu 1'in tankıdır (halkayla işaretlenir).
-func setup_round(sim: Simulation, config: Config, local_index: int = 0) -> void:
+func setup_round(
+	sim: Simulation, config: Config, local_index: int = 0, colors: Array[Color] = []
+) -> void:
 	for view in tank_views:
 		remove_child(view)
 		view.queue_free()
@@ -21,9 +23,10 @@ func setup_round(sim: Simulation, config: Config, local_index: int = 0) -> void:
 	effects.clear()
 	bullets.clear()
 	bullets.radius = sim.bullets.radius
+	bullets.colors = colors
 	for i in sim.tanks.size():
 		var view := TankView.new()
-		view.setup(TankPalette.default_for(i), config)
+		view.setup(colors[i] if i < colors.size() else TankPalette.default_for(i), config)
 		add_child(view)
 		view.spawn(i == local_index)
 		view.refresh(sim.tanks[i], 1.0, 0.0)

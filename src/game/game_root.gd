@@ -8,6 +8,10 @@ const NOTICE_SECONDS: float = 2.5
 
 var config: Config
 var settings: Settings
+## Maç ayarı; verilmezse komut satırı seçeneklerinden kurulur.
+var match_config: MatchConfig
+## Harita kodu yoksa kullanılacak tohum (-1: yeni rastgele).
+var random_seed: int = -1
 ## Boşsa ayarlar yalnız bellektedir (testler gerçek dosyaya dokunmasın).
 var settings_path: String = Settings.DEFAULT_PATH
 var options: LaunchOptions
@@ -34,6 +38,9 @@ var debug_overlay: DebugOverlay
 var last_step_usec: int = -1
 
 var _crosshair: Crosshair
+# İnsanların (yönlendiriciden) ve botların (şimdilik boş) girdileri.
+var _inputs: Array[InputFrame] = []
+var _colors: Array[Color] = []
 
 
 func _ready() -> void:
@@ -51,6 +58,13 @@ func _ready() -> void:
 	stepper = FixedStepper.new(
 		config.get_int("sim.tick_hz"), config.get_int("sim.max_steps_per_frame")
 	)
+	if match_config == null:
+		match_config = MatchConfig.defaults(config)
+		match_config.humans = options.players
+		match_config.target = options.target
+	if random_seed >= 0:
+		options.seed_value = random_seed
+	options.players = match_config.humans
 	router = InputRouter.new(options.controls(settings))
 	maze_view = MazeView.new()
 	maze_view.name = "MazeView"
@@ -92,10 +106,21 @@ func _slow_scale() -> float:
 
 ## Skorları sıfırlar ve ilk turu kurar.
 func start_match() -> void:
-	match_state = MatchState.new(config, options.players, options.target)
+	match_state = MatchState.new(config, match_config.tank_count(), match_config.target)
 	round_number = 0
-	hud.setup(options.players, match_state.target)
+	_colors = match_config.tank_colors()
+	_inputs = router.frames.duplicate()
+	for bot in match_config.bots:
+		_inputs.append(InputFrame.new())
+	hud.setup(_colors, match_state.target)
 	_start_round()
+
+
+## Tankın görünen adı: önce insanlar, sonra botlar.
+func tank_name(index: int) -> String:
+	if index < match_config.humans:
+		return tr("setup.player") % (index + 1)
+	return tr("bot.name") % (index - match_config.humans + 1)
 
 
 func _exit_tree() -> void:
@@ -134,12 +159,12 @@ func advance(delta: float) -> void:
 	if paused or pad_paused or match_state.is_over():
 		return
 	for step in stepper.advance(delta, time_scale):
-		var inputs := router.sample(sim.tanks)
+		router.sample(sim.tanks)
 		if debug_overlay == null:
-			sim.step(inputs)
+			sim.step(_inputs)
 		else:
 			var started := Time.get_ticks_usec()
-			sim.step(inputs)
+			sim.step(_inputs)
 			last_step_usec = Time.get_ticks_usec() - started
 		board.on_events(sim)
 		if round_state.update(sim):
@@ -208,7 +233,7 @@ func _finish_round() -> void:
 	match_state.record_round(round_state.winner)
 	hud.show_scores(match_state.scores)
 	if match_state.is_over():
-		hud.show_winner(match_state.winner)
+		hud.show_winner(tank_name(match_state.winner))
 		return
 	# Yükleme yok: yeni harita aynı karede hazırdır.
 	_start_round()
@@ -216,25 +241,26 @@ func _finish_round() -> void:
 
 ## İlk tur verilen tohumu kullanır; sonrakiler ondan türetilir.
 func _next_seed() -> int:
+	var base := match_config.seed_value(options.seed_value)
 	if round_number == 1:
-		return options.seed_value
-	return Pcg32.new(options.seed_value, round_number).next_u32()
+		return base
+	return Pcg32.new(base, round_number).next_u32()
 
 
 func _start_round() -> void:
 	round_number += 1
 	time_scale = 1.0
-	var size := MazeSize.from_preset(config, config.get_string("grid.default_size"))
+	var size := match_config.map_size(config)
 	round_seed = _next_seed()
 	var maze := Maze.from_seed(size, round_seed, config.get_float_pair("grid.wall_removal_ratio"))
 	var thickness := config.get_float("grid.wall_thickness")
 	var walls := MazeWalls.build(maze, thickness)
 	sim = Simulation.new(config, walls, round_seed)
-	Spawner.place_tanks(sim, options.players, config)
-	for i in options.players:
+	Spawner.place_tanks(sim, match_config.tank_count(), config)
+	for i in match_config.humans:
 		sim.tanks[i].instant_turn = router.players[i].instant_turn
 	round_state = RoundState.new(config, sim.tanks.size(), _slow_scale())
 	router.set_maze(maze)
 	maze_view.show_walls(walls, thickness)
-	board.setup_round(sim, config)
+	board.setup_round(sim, config, 0, _colors)
 	hud.show_round(round_number)

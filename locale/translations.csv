@@ -27,6 +27,14 @@ setup.color,Color,Renk
 setup.color_washed,This color may be hard to see,Bu renk zor seçilebilir
 setup.start,Start,Başlat
 setup.back,Back,Geri
+setup.too_few,At least 2 tanks are needed,En az 2 tank gerekli
+setup.seed_invalid,Map code is 8 characters,Harita kodu 8 karakter olmalı
+setup.bots_idle,Bots are stationary targets for now,Botlar şimdilik hareketsiz hedef
+setup.preset_later,Rule sets arrive with the weapons,Kural setleri silahlarla birlikte gelecek
+setup.width,Width,Genişlik
+setup.height,Height,Yükseklik
+setup.color_changed,Similar colors: Player %d was recolored,Benzer renk: Oyuncu %d yeniden renklendirildi
+setup.remove,Remove,Çıkar
 setup.too_many,Total tanks cannot exceed 8,Toplam tank sayısı 8'i geçemez
 diff.easy,Easy,Kolay
 diff.normal,Normal,Normal

@@ -53,17 +53,27 @@ func show_screen(screen_name: StringName) -> void:
 	match screen_name:
 		&"menu":
 			next = MainMenu.new(self)
+		&"setup":
+			next = MatchSetup.new(self)
 		_:
-			# Henüz olmayan ekranlar: "Oyna" doğrudan maça girer (maç ayarları T-055'te).
-			start_game()
 			return
 	_replace(next)
 	next.navigate.connect(show_screen, CONNECT_DEFERRED)
 	_root.add_child(next)
 
 
-func start_game() -> void:
+## Maç ayarları ekranından: seçimler hatırlanır, önizlemedeki harita oynanır.
+func start_match(setup: MatchConfig, random_seed: int) -> void:
+	settings.last_match = setup.to_dict()
+	save_settings()
+	start_game(setup, random_seed)
+
+
+## `setup` yoksa oyun komut satırı seçeneklerinden kurulur.
+func start_game(setup: MatchConfig = null, random_seed: int = -1) -> void:
 	var game: GameRoot = load("res://src/game/main.tscn").instantiate()
+	game.match_config = setup
+	game.random_seed = random_seed
 	game.settings = settings
 	game.settings_path = settings_path
 	_replace(game)
