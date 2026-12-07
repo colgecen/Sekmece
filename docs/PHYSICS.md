@@ -122,6 +122,8 @@ Tank, mermi süpürmesinde **dinamik hedeftir**:
 - Aynı mermi için duvar ve tank çarpışmalarından **en erken `t`** olan işlenir.
 - **Kendini vurma gecikmesi:** mermi doğduktan `self_hit_grace = 0.1 sn` boyunca sahibine çarpmaz. Sonrasında sahibi dahil herkes vurulur.
 - Kalkan açıkken tank vurulmaz; mermi kalkandan **yansır** (normal = merkezden mermiye doğru).
+  - Halka yarıçapı `weapons.shield.radius`. Yalnız halkaya doğru giden mermi yansır; konumu itilmez.
+  - Mermi ya da füze **tick başına en çok bir kez** kalkandan yansır: halka duvara taşabildiği için aksi halde mermi ikisi arasında aynı noktada sıkışırdı.
 - Mermi-mermi çarpışması yoktur (orijinaldeki gibi iç içe geçerler).
 
 ## 8. Ateş kuralları
