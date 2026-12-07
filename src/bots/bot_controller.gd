@@ -16,6 +16,16 @@ const STUCK_WINDOW: int = 90
 const STUCK_DISTANCE: float = 0.12
 ## Takılınca geri çekilme süresi (tick).
 const UNSTICK_TICKS: int = 45
+## Makineli yalnız yolu bundan kısa rakibe boşaltılır (hücre adımı).
+const GATLING_RANGE: int = 4
+## Bomba rakibe bu kadar yaklaşınca, atana ise bundan uzaktaysa patlatılır (hücre).
+const FRAG_NEAR_TARGET: float = 0.9
+const FRAG_SAFE_SELF: float = 1.8
+## Uzaktan füze rakibe bu kadar yaklaşınca patlatılır; atana bundan yakınken patlatılmaz.
+const RC_NEAR_TARGET: float = 0.3
+const RC_SAFE_SELF: float = 0.8
+## Füzeyi yönetmeyen (Zor olmayan) bot onu bu kadar tick sonra patlatır.
+const RC_BLIND_TICKS: int = 60
 
 var index: int = 0
 var profile: BotProfile
@@ -44,6 +54,8 @@ var _dodge_turn: int = 0
 var _dodge_thrust: int = 0
 # Tehdidin ilk görüldüğü tick (-1: tehdit yok).
 var _threat_since: int = -1
+# Bu tick'te lazer bilerek bırakıldı (iptal sayılmasın).
+var _released: bool = false
 var _planned_turn: int = 0
 var _planned_thrust: int = 0
 
@@ -58,6 +70,7 @@ func _init(tank_index: int, bot_profile: BotProfile, rng: Pcg32) -> void:
 ## Bu tick'in girdisini `frame` içine yazar.
 func update(sim: Simulation, squad: BotSquad, frame: InputFrame) -> void:
 	_clear(frame)
+	_released = false
 	var tank := sim.tanks[index]
 	if not tank.alive:
 		return
@@ -67,6 +80,9 @@ func update(sim: Simulation, squad: BotSquad, frame: InputFrame) -> void:
 	if _wait_to_fire > 0:
 		_wait_to_fire -= 1
 	_watch_for_stuck(sim, tank)
+	if tank.weapon == Weapon.Kind.RC and tank.remote >= 0:
+		_pilot_missile(sim, squad, tank, frame)
+		return
 	if _unstick > 0:
 		_unstick -= 1
 		frame.thrust = -1
@@ -79,10 +95,19 @@ func update(sim: Simulation, squad: BotSquad, frame: InputFrame) -> void:
 		_drive(sim, tank, frame)
 	_planned_turn = frame.turn
 	_planned_thrust = frame.thrust
-	if _dodge > 0:
+	if _released:
+		# Işın bu tick'in hareketinden sonra atılır: denetlenen poz bozulmasın.
+		frame.turn = 0
+		frame.thrust = 0
+	elif _dodge > 0:
 		_dodge -= 1
 		frame.turn = _dodge_turn
 		frame.thrust = _dodge_thrust
+	if tank.weapon == Weapon.Kind.FRAG and tank.remote >= 0:
+		_detonate_bomb(sim, tank, frame)
+	# Çözümü kaybolan lazer nişanı ateşlenmeden bırakılır.
+	if tank.charging and not frame.fire and is_nan(_aim) and not _released:
+		frame.cancel = true
 	if frame.thrust != 0:
 		_drive_ticks += 1
 
@@ -158,11 +183,16 @@ func _nearest_opponent(sim: Simulation, squad: BotSquad) -> int:
 
 ## Önce eldeki çözümü, sonra doğrudan açıyı, sonra taramadan birkaç açıyı dener.
 func _find_shot(sim: Simulation, squad: BotSquad) -> void:
-	if sim.bullets.owned_by(index) >= profile.bullets_out:
-		_aim = NAN
-		return
 	var me := sim.tanks[index]
 	var other := sim.tanks[target]
+	if not _wants_to_shoot(sim, squad, me):
+		_aim = NAN
+		return
+	# Güdümlü füze yolunu kendi bulur: nişan gerekmez.
+	if me.weapon == Weapon.Kind.HOMING or me.weapon == Weapon.Kind.RC:
+		_take_aim(sim, me.angle)
+		_aim_error = 0.0
+		return
 	var direct := atan2(other.y - me.y, other.x - me.x)
 	if not is_nan(_aim) and _hits(squad, me, other, _aim):
 		return
@@ -182,7 +212,25 @@ func _find_shot(sim: Simulation, squad: BotSquad) -> void:
 	_aim = NAN
 
 
+## Eldeki silaha göre şimdi atış aramaya değer mi.
+func _wants_to_shoot(sim: Simulation, squad: BotSquad, me: TankState) -> bool:
+	var from := BotSquad.cell_of(sim, me.x, me.y)
+	match me.weapon:
+		Weapon.Kind.NONE:
+			return sim.bullets.owned_by(index) < profile.bullets_out
+		Weapon.Kind.GATLING:
+			return squad.field_to(sim, target).distance(from) <= GATLING_RANGE
+		Weapon.Kind.FRAG:
+			return me.remote < 0
+		Weapon.Kind.RC:
+			# Donuk kalacağı için yalnız tehdit yokken.
+			return me.remote < 0 and _dodge == 0
+	return true
+
+
 func _hits(squad: BotSquad, me: TankState, other: TankState, angle: float) -> bool:
+	if me.weapon == Weapon.Kind.LASER:
+		return squad.finder.laser_reaches(me, other, angle)
 	return squad.finder.reaches(
 		me, other, angle, profile.predict_bounces, squad.shot_time, profile.lead
 	)
@@ -201,12 +249,33 @@ func _aim_and_fire(sim: Simulation, squad: BotSquad, tank: TankState, frame: Inp
 	var off := angle_difference(tank.angle, _aim + _aim_error)
 	if absf(off) > squad.turn_step * 0.5:
 		frame.turn = 1 if off > 0.0 else -1
+	var laser := tank.weapon == Weapon.Kind.LASER
+	if laser:
+		# Tuş basılı: nişan çizgisi açık, bırakınca ateşlenecek.
+		frame.fire = true
+		frame.fire_pressed = not tank.charging
 	if sim.tick - _aim_since > AIM_PATIENCE:
 		_aim = NAN
 		return
 	var aligned := absf(off) <= maxf(squad.aim_tolerance, squad.turn_step)
 	if not aligned or sim.tick - _aim_since < profile.reaction_ticks:
 		return
+	match tank.weapon:
+		Weapon.Kind.NONE:
+			_shoot_bullet(sim, squad, tank, frame)
+		Weapon.Kind.LASER:
+			_release_laser(sim, squad, tank, frame)
+		Weapon.Kind.GATLING:
+			# Basılı tutulur; çözüm sürdükçe nişan da sürer.
+			frame.fire = true
+			_aim_since = sim.tick - profile.reaction_ticks
+		_:
+			frame.fire = true
+			frame.fire_pressed = true
+			_aim = NAN
+
+
+func _shoot_bullet(sim: Simulation, squad: BotSquad, tank: TankState, frame: InputFrame) -> void:
 	if _wait_to_fire > 0 or tank.cooldown > 0 or sim.bullets.owned_by(index) >= profile.bullets_out:
 		return
 	# Hata payıyla birlikte, gerçekten atılacak açı denetlenir.
@@ -215,6 +284,67 @@ func _aim_and_fire(sim: Simulation, squad: BotSquad, tank: TankState, frame: Inp
 		frame.fire_pressed = true
 		_wait_to_fire = sim.gun.interval_ticks + profile.reaction_ticks
 	_aim = NAN
+
+
+## Gövdenin şu anki açısı hedefi buluyorsa tuşu bırakır (ışın atılır).
+func _release_laser(sim: Simulation, squad: BotSquad, tank: TankState, frame: InputFrame) -> void:
+	if not tank.charging:
+		return
+	# Easy gelişigüzel bırakır; diğerleri gerçekten atılacak ışını denetler.
+	var good := squad.finder.laser_reaches(tank, sim.tanks[target], tank.angle)
+	if good or profile.name == "easy":
+		frame.fire = false
+		frame.fire_pressed = false
+		_released = true
+		_aim = NAN
+
+
+## Uzaktan füze: Zor yol alanıyla sürer; diğerleri kör atıp patlatır. Tank bu sırada donuktur.
+func _pilot_missile(sim: Simulation, squad: BotSquad, tank: TankState, frame: InputFrame) -> void:
+	var slot := sim.specials.slot_of(tank.remote)
+	if slot < 0:
+		return
+	var at_x := sim.specials.x[slot]
+	var at_y := sim.specials.y[slot]
+	var from_self := Vector2(at_x - tank.x, at_y - tank.y).length()
+	if profile.name != "hard" or target < 0 or not sim.tanks[target].alive:
+		if sim.specials.age[slot] >= RC_BLIND_TICKS and from_self > RC_SAFE_SELF:
+			_press(frame)
+		return
+	var other := sim.tanks[target]
+	if Vector2(other.x - at_x, other.y - at_y).length() < RC_NEAR_TARGET:
+		if from_self > RC_SAFE_SELF:
+			_press(frame)
+			return
+	var cell := BotSquad.cell_of(sim, at_x, at_y)
+	var field := squad.field_to(sim, target)
+	var goal_x := other.x
+	var goal_y := other.y
+	if field.distance(cell) > 0:
+		var next := field.next_cell(cell)
+		goal_x = next.x + 0.5
+		goal_y = next.y + 0.5
+	var heading := atan2(sim.specials.vy[slot], sim.specials.vx[slot])
+	var off := angle_difference(heading, atan2(goal_y - at_y, goal_x - at_x))
+	if absf(off) > 0.05:
+		frame.turn = 1 if off > 0.0 else -1
+
+
+## Havadaki bomba rakibin yanındaysa ve kendinden uzaksa patlatılır.
+func _detonate_bomb(sim: Simulation, tank: TankState, frame: InputFrame) -> void:
+	var slot := sim.specials.slot_of(tank.remote)
+	if slot < 0 or target < 0:
+		return
+	var other := sim.tanks[target]
+	var at := Vector2(sim.specials.x[slot], sim.specials.y[slot])
+	var near := at.distance_to(Vector2(other.x, other.y)) < FRAG_NEAR_TARGET
+	if near and at.distance_to(Vector2(tank.x, tank.y)) > FRAG_SAFE_SELF:
+		_press(frame)
+
+
+static func _press(frame: InputFrame) -> void:
+	frame.fire = true
+	frame.fire_pressed = true
 
 
 ## Rakibe giden yolda bir sonraki hücre; kesişimlerde bazen durup kollar.

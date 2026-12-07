@@ -16,11 +16,16 @@ var tracer: BulletTracer
 var hit_time: float = 0.0
 
 var _grace: float = 0.0
+var _laser: BulletTracer
+var _laser_parts: int = 0
 
 
 func _init(config: Config, walls: MazeWalls) -> void:
 	tracer = BulletTracer.new(config, walls)
 	_grace = config.get_float("bullet.self_hit_grace")
+	_laser = BulletTracer.new(config, walls)
+	_laser.radius = config.get_float("weapons.laser.radius")
+	_laser_parts = config.get_int("weapons.laser.beam_parts")
 
 
 ## Karenin (ax, ay)-(bx, by) doğru parçasına uzaklığı.
@@ -66,6 +71,29 @@ func reaches(
 			return false
 		time += used
 	return false
+
+
+## `angle` yönündeki lazer ışını hedefi bulur ve atana hiç uğramaz mı. Işın hedefte durmaz:
+## bütün parçalar izlenir.
+func laser_reaches(shooter: TankState, target: TankState, angle: float) -> bool:
+	# Işın tankın merkezinden çıkar; hız 1 olduğundan süre = yol uzunluğu.
+	_laser.start(shooter.x, shooter.y, cos(angle), sin(angle))
+	var found := false
+	var legs := 0
+	while _laser.bounces < _laser_parts and legs < MAX_LEGS:
+		legs += 1
+		var from_x := _laser.x
+		var from_y := _laser.y
+		var first := _laser.bounces == 0
+		_laser.leg(BulletTracer.SEGMENT)
+		var near := distance_squared(target.x, target.y, from_x, from_y, _laser.x, _laser.y)
+		found = found or near < HIT_RADIUS * HIT_RADIUS
+		if first:
+			continue
+		near = distance_squared(shooter.x, shooter.y, from_x, from_y, _laser.x, _laser.y)
+		if near < SELF_RADIUS * SELF_RADIUS:
+			return false
+	return found
 
 
 ## Mermi `window` saniye içinde atana geri dönmüyorsa true.

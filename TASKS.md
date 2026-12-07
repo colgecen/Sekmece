@@ -188,7 +188,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-073** `feat(bots): add bullet dodging` ← T-072
   Kabul: kaçınma ufku profile göre; Zor kendi mermisiyle ölme < %2.
 
-- [ ] **T-074** `feat(bots): add weapon usage` ← T-072, T-066
+- [x] **T-074** `feat(bots): add weapon usage` ← T-072, T-066
   Kabul: BOTS §2 adım 5; silahlar testte kullanılıyor.
 
 - [ ] **T-075** `test(bots): add bot tournament and stuck detector` ← T-073, T-074
