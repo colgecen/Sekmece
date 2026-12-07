@@ -108,3 +108,21 @@ func test_match_end_shows_the_titles() -> void:
 	assert_true(
 		end.lines().has(tr("title.line") % [tr("title.shots"), shooter, "1"]), "%s" % [end.lines()]
 	)
+
+
+func test_laser_counts_as_a_shot_and_accuracy_never_exceeds_100() -> void:
+	var tally := MatchTally.new(4)
+	var rows: Array = [
+		[EventQueue.Type.FIRE, 0, -1],
+		[EventQueue.Type.FIRE, 0, -1],
+		[EventQueue.Type.LASER, 0, -1],
+		[EventQueue.Type.DEATH, 1, 0],
+		[EventQueue.Type.DEATH, 2, 0],
+		[EventQueue.Type.DEATH, 3, 0],
+		[EventQueue.Type.DEATH, 1, 0],
+	]
+	tally.record(_events(rows))
+	assert_eq(tally.shots[0], 3)
+	for title: Array in tally.titles():
+		if title[0] == "title.sharp":
+			assert_eq(title[2], "100%")

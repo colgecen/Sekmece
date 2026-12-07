@@ -19,7 +19,8 @@ func _init(tank_count: int) -> void:
 ## Her sim adımından sonra çağrılır.
 func record(events: EventQueue) -> void:
 	for e in events.count:
-		if events.type[e] == EventQueue.Type.FIRE:
+		# Lazer mermi doğurmaz, kendi olayı vardır.
+		if events.type[e] == EventQueue.Type.FIRE or events.type[e] == EventQueue.Type.LASER:
 			shots[events.a[e]] += 1
 		elif events.type[e] == EventQueue.Type.DEATH:
 			if events.a[e] == events.b[e]:
@@ -38,8 +39,10 @@ func titles() -> Array[Array]:
 	var sharp := -1
 	var best := 0.0
 	for i in shots.size():
-		if shots[i] >= SHARP_MINIMUM_SHOTS and float(kills[i]) / shots[i] > best:
-			best = float(kills[i]) / shots[i]
+		# Tek atış birden çok tank vurabilir (lazer, frag): isabet %100'de kalır.
+		var accuracy := minf(float(kills[i]) / maxi(shots[i], 1), 1.0)
+		if shots[i] >= SHARP_MINIMUM_SHOTS and accuracy > best:
+			best = accuracy
 			sharp = i
 	if sharp >= 0:
 		list.append(["title.sharp", sharp, "%d%%" % roundi(best * 100.0)])
