@@ -164,3 +164,11 @@ func test_bombs_and_shards_never_enter_walls_and_stay_deterministic() -> void:
 		hashes.append(last)
 	assert_eq(inside, 0)
 	assert_eq(hashes[0], hashes[1])
+
+
+func test_state_hash_sees_the_difference_between_a_bullet_and_a_shard() -> void:
+	var a := _arena()
+	var b := _arena()
+	a.bullets.spawn(5.0, 5.0, 1.0, 0.0, 0)
+	b.bullets.spawn_fragment(5.0, 5.0, 1.0, 0.0, 0, 0.03, 300)
+	assert_ne(a.state_hash(), b.state_hash())

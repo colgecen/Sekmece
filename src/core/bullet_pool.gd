@@ -157,6 +157,15 @@ func radius_of(i: int) -> float:
 	return _radius_of[i]
 
 
+## Ömrü (tick) ve 5 mermi sınırına sayılıp sayılmadığı: durum özeti için.
+func life_of(i: int) -> int:
+	return _life[i]
+
+
+func counted(i: int) -> bool:
+	return _counted[i] != 0
+
+
 func remove(i: int) -> void:
 	_owned[owner[i]] -= _counted[i]
 	var last := count - 1

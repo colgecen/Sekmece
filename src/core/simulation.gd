@@ -156,12 +156,17 @@ func state_hash() -> int:
 		data.put_double(bullets.vy[i])
 		data.put_32(bullets.age[i])
 		data.put_32(bullets.owner[i])
+		data.put_double(bullets.radius_of(i))
+		data.put_32(bullets.life_of(i))
+		data.put_u8(1 if bullets.counted(i) else 0)
 	for i in Specials.CAPACITY:
 		if specials.active[i] != 0:
 			data.put_32(i)
 			data.put_32(specials.type[i])
 			data.put_32(specials.owner[i])
 			data.put_32(specials.age[i])
+			data.put_32(specials.serial[i])
+			data.put_32(specials.target_of(i))
 			data.put_double(specials.x[i])
 			data.put_double(specials.y[i])
 			data.put_double(specials.vx[i])
