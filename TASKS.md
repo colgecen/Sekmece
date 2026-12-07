@@ -92,7 +92,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-036** `feat(game): add round flow with spawn, last-alive and draw` ← T-034, T-035
   Kabul: S-ROUND-1, S-ROUND-3 yeşil; son ölümde 1.0 sn ağır çekim sonra anında yeni tur, yükleme yok.
 
-- [ ] **T-037** `feat(game): add match flow with target rounds and scoring` ← T-036
+- [x] **T-037** `feat(game): add match flow with target rounds and scoring` ← T-036
   Kabul: S-ROUND-2 yeşil; 1-1000 tur; skor şeridi (HUD) basit sürüm.
 
 - [ ] **T-038** `feat(game): add debug overlay on f3` ← T-033

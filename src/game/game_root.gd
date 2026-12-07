@@ -15,6 +15,8 @@ var round_state: RoundState
 var round_number: int = 0
 ## 1 normal; tur biterken ağır çekim.
 var time_scale: float = 1.0
+var match_state: MatchState
+var hud: Hud
 
 var _crosshair: Crosshair
 
@@ -35,6 +37,7 @@ func _ready() -> void:
 	router = InputRouter.new(options.controls())
 	maze_view = MazeView.new()
 	maze_view.name = "MazeView"
+	maze_view.top_inset = Tokens.HUD_HEIGHT
 	add_child(maze_view)
 	board = BoardView.new()
 	maze_view.add_child(board)
@@ -42,6 +45,16 @@ func _ready() -> void:
 		_crosshair = Crosshair.new()
 		add_child(_crosshair)
 		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	hud = Hud.new()
+	add_child(hud)
+	start_match()
+
+
+## Skorları sıfırlar ve ilk turu kurar.
+func start_match() -> void:
+	match_state = MatchState.new(config, options.players, options.target)
+	round_number = 0
+	hud.setup(options.players, match_state.target)
 	_start_round()
 
 
@@ -55,7 +68,7 @@ func _process(delta: float) -> void:
 
 ## Bir kare: gereken sayıda sabit adım atar, sonra görünümü günceller.
 func advance(delta: float) -> void:
-	if paused:
+	if paused or match_state.is_over():
 		return
 	for step in stepper.advance(delta, time_scale):
 		sim.step(router.sample(sim.tanks))
@@ -71,6 +84,13 @@ func advance(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if match_state.is_over():
+		var key := event as InputEventKey
+		if key != null and key.pressed and key.physical_keycode == KEY_ENTER:
+			# Yeni maç yeni haritalarla başlar.
+			options.seed_value = randi() & SeedCode.MAX_VALUE
+			start_match()
+		return
 	var pointer := event as InputEventMouse
 	if pointer != null:
 		_track_mouse(pointer.position)
@@ -95,6 +115,11 @@ func _track_mouse(screen: Vector2) -> void:
 
 
 func _finish_round() -> void:
+	match_state.record_round(round_state.winner)
+	hud.show_scores(match_state.scores)
+	if match_state.is_over():
+		hud.show_winner(match_state.winner)
+		return
 	# Yükleme yok: yeni harita aynı karede hazırdır.
 	_start_round()
 
@@ -122,3 +147,4 @@ func _start_round() -> void:
 	router.set_maze(maze)
 	maze_view.show_walls(walls, thickness)
 	board.setup_round(sim, config)
+	hud.show_round(round_number)

@@ -23,6 +23,10 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://locale/translations.en.translation", "res://locale/translations.tr.translation")
+
 [physics]
 
 ; Motor fiziği kullanılmıyor (docs/PHYSICS.md). Sürücü _process'tir, bu değer

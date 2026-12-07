@@ -35,6 +35,8 @@ preset.bullets_only,Bullets Only,Sadece Mermi
 preset.fast,Fast,Hızlı
 hud.round,Round %d,Tur %d
 hud.goal,First to %d,Hedef %d
+hud.match_won,%s wins the match,Maçı %s kazandı
+hud.restart_hint,Press Enter for a new match,Yeni maç için Enter'a bas
 pause.title,Paused,Duraklatıldı
 pause.resume,Resume,Devam
 pause.menu,Main Menu,Ana Menü

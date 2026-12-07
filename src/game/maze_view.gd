@@ -3,6 +3,8 @@ extends Node2D
 ## Duvarları hücre biriminde çizer; ekrana sığdırma düğümün konum ve ölçeğiyle yapılır.
 
 var walls: MazeWalls
+## Üstte arayüze ayrılan boşluk (px).
+var top_inset: float = 0.0
 
 var _thickness: float = 0.0
 
@@ -32,8 +34,8 @@ func _draw() -> void:
 func _fit_to_viewport() -> void:
 	if walls == null:
 		return
-	var fit := MazeFit.compute(
-		Vector2i(walls.width, walls.height), _thickness, get_viewport_rect().size, Tokens.SPACE_L
-	)
-	position = fit.origin
+	var area := get_viewport_rect().size - Vector2(0.0, top_inset)
+	var margin := Tokens.SPACE_L if top_inset == 0.0 else Tokens.SPACE_M
+	var fit := MazeFit.compute(Vector2i(walls.width, walls.height), _thickness, area, margin)
+	position = fit.origin + Vector2(0.0, top_inset)
 	scale = Vector2(fit.scale, fit.scale)
