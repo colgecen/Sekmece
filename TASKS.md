@@ -107,7 +107,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-040** `feat(input): add bindings model with defaults for four players` ← T-031
   Kabul: `CONTROLS.md` §3 varsayılanları; `physical_keycode`; mod başına ayrı atama saklanır.
 
-- [ ] **T-041** `feat(input): detect binding conflicts and support swapping` ← T-040
+- [x] **T-041** `feat(input): detect binding conflicts and support swapping` ← T-040
   Kabul: U-CTL-1 yeşil; sessiz üstüne yazma yok.
 
 - [ ] **T-042** `feat(input): add gamepad support with hotplug` ← T-040
