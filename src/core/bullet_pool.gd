@@ -8,6 +8,8 @@ extends RefCounted
 
 ## Bir tick'te mermi başına en çok sekme; aşılırsa mermi o tick durur ve `diag` artar.
 const MAX_BOUNCES_PER_TICK: int = 8
+## Sahip (tank) indeksi 0 .. MAX_OWNERS-1.
+const MAX_OWNERS: int = 32
 ## Temas sonrası yüzeyden itme payı (hücre).
 const SKIN: float = 1e-6
 ## Bundan kısa kalan süre yok sayılır (sonsuz döngü koruması).
@@ -41,6 +43,7 @@ var hit_wall: int = -1
 
 var _geom: Geom = Geom.new()
 var _next_id: int = 0
+var _owned: PackedInt32Array = PackedInt32Array()
 
 # İsabet kuralları (set_hit_rules).
 var _hull_half_length: float = 0.0
@@ -76,6 +79,7 @@ func _init(max_bullets: int, bullet_radius: float, lifetime_in_ticks: int) -> vo
 	age.resize(capacity)
 	owner.resize(capacity)
 	id.resize(capacity)
+	_owned.resize(MAX_OWNERS)
 
 
 ## Tank gövdesi yarı boyları ve merminin sahibine çarpmadığı tick sayısı.
@@ -101,10 +105,12 @@ func spawn(at_x: float, at_y: float, velocity_x: float, velocity_y: float, owner
 	id[i] = _next_id
 	_next_id += 1
 	count += 1
+	_owned[owner_index] += 1
 	return i
 
 
 func remove(i: int) -> void:
+	_owned[owner[i]] -= 1
 	var last := count - 1
 	if i != last:
 		x[i] = x[last]
@@ -117,6 +123,49 @@ func remove(i: int) -> void:
 		owner[i] = owner[last]
 		id[i] = id[last]
 	count = last
+
+
+## Bu tankın havada kaç mermisi var.
+func owned_by(owner_index: int) -> int:
+	return _owned[owner_index]
+
+
+## Duran tanklara karşı anlık süpürme (namlu doğuşu): `limit` kesrinden önce vurulan,
+## `shooter` olmayan ilk canlı tankın indeksini döner; yoksa -1.
+func cast_resting_tanks(
+	tanks: Array[TankState], shooter: int, px: float, py: float, dx: float, dy: float, limit: float
+) -> int:
+	var best := -1
+	var best_t := limit
+	for index in tanks.size():
+		var tank := tanks[index]
+		if index == shooter or not tank.alive:
+			continue
+		var cos_a := cos(tank.angle)
+		var sin_a := sin(tank.angle)
+		var local_x := (px - tank.x) * cos_a + (py - tank.y) * sin_a
+		var local_y := (py - tank.y) * cos_a - (px - tank.x) * sin_a
+		var out_x := maxf(absf(local_x) - _hull_half_length, 0.0)
+		var out_y := maxf(absf(local_y) - _hull_half_width, 0.0)
+		var t := 0.0
+		if out_x * out_x + out_y * out_y >= radius * radius:
+			if not _geom.sweep_circle_aabb(
+				local_x,
+				local_y,
+				dx * cos_a + dy * sin_a,
+				dy * cos_a - dx * sin_a,
+				radius,
+				-_hull_half_length,
+				-_hull_half_width,
+				_hull_half_length,
+				_hull_half_width
+			):
+				continue
+			t = _geom.t
+		if t <= best_t:
+			best_t = t
+			best = index
+	return best
 
 
 ## Tüm mermileri bir sabit adım ilerletir. `tanks` bu tick'te çoktan hareket etmiş olmalı:

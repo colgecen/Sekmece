@@ -60,7 +60,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-024** `feat(physics): add bullet vs tank hit with self-hit grace` ← T-021, T-022
   Kabul: S-HIT-1 (hareketli tank, yüksek hız), S-FIRE-4 yeşil.
 
-- [ ] **T-025** `feat(physics): add muzzle spawn ray and fire rules` ← T-024
+- [x] **T-025** `feat(physics): add muzzle spawn ray and fire rules` ← T-024
   Kabul: S-FIRE-1, S-FIRE-2, S-FIRE-3 (duvar dibinde ateş), S-BUL-7 yeşil; 5 mermi / 0.25 sn / 10 sn `balance.json`'dan.
 
 - [ ] **T-026** `feat(core): add fixed step simulation driver with state hash` ← T-025

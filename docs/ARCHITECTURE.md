@@ -30,7 +30,8 @@ src/core/
   simulation.gd         tick döngüsü, durum, state_hash
   tank_state.gd         tank durumu (havuzlu)
   tank_physics.gd       tank hareketi, tank-duvar çözümü
-  bullet_pool.gd        mermi havuzu (struct-of-arrays)
+  bullet_pool.gd        mermi havuzu (struct-of-arrays), sekme ve isabet
+  gun.gd                ateş kuralları, namlu doğuşu
   weapons/              laser.gd, frag.gd, gatling.gd, homing.gd, rc_missile.gd, shield.gd
   pickups.gd            silah kutuları
   round_state.gd        tur/maç kuralları, skor
