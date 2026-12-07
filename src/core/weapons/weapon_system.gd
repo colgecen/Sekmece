@@ -28,6 +28,7 @@ func _init(config: Config) -> void:
 func prepare(tank: TankState, input: InputFrame) -> void:
 	var spraying := tank.weapon == Weapon.Kind.GATLING and (input.fire or input.fire_pressed)
 	tank.speed_scale = _gatling_move_scale if spraying else 1.0
+	tank.frozen = tank.weapon == Weapon.Kind.RC and tank.remote >= 0
 
 
 ## `alive_at_tick_start`: aynı tick'te vurulan tank da ateşini yapabilsin.
@@ -52,6 +53,8 @@ func fire(sim: Simulation, index: int, input: InputFrame, alive_at_tick_start: b
 		Weapon.Kind.HOMING:
 			if input.fire_pressed and sim.specials.launch_homing(sim, index):
 				_spend(tank)
+		Weapon.Kind.RC:
+			_remote(sim, index, input)
 
 
 ## Basılı tutunca nişan, bırakınca atış.
@@ -96,6 +99,17 @@ func _gatling(sim: Simulation, index: int, input: InputFrame) -> void:
 	tank.ammo -= 1
 	if tank.ammo <= 0:
 		_spend(tank)
+
+
+## Bas: füze at (tank donar). Tekrar bas: patlat. Füze bitince silah da biter.
+static func _remote(sim: Simulation, index: int, input: InputFrame) -> void:
+	if not input.fire_pressed:
+		return
+	var slot := sim.specials.slot_of(sim.tanks[index].remote)
+	if slot >= 0:
+		sim.specials.detonate(sim, slot)
+	else:
+		sim.specials.launch_remote(sim, index)
 
 
 ## Silah tükendi: normal mermiye dönülür.

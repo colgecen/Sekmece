@@ -28,6 +28,8 @@ var charging: bool = false
 var ammo: int = 0
 ## Hareket hızı çarpanı (ateş ederken yavaşlayan silah).
 var speed_scale: float = 1.0
+## Uzaktan füze yönetirken tank donar: ne yürür ne döner.
+var frozen: bool = false
 ## Elde tutulan silahın havadaki nesnesi (ikinci basışla patlatılır); yoksa -1.
 var remote: int = -1
 

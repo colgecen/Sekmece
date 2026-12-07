@@ -38,6 +38,10 @@ static func from_config(config: Config) -> TankPhysics:
 ## move_x/move_y doluysa yön modu, değilse klasik (turn/thrust) uygulanır.
 func move(tank: TankState, input: InputFrame, walls: MazeWalls, dt: float) -> void:
 	tank.save_pose()
+	if tank.frozen:
+		tank.vx = 0.0
+		tank.vy = 0.0
+		return
 	var speed := 0.0
 	if input.move_x != 0 or input.move_y != 0:
 		speed = _steer(tank, atan2(input.move_y, input.move_x), dt)

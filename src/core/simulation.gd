@@ -84,7 +84,7 @@ func step(inputs: Array[InputFrame]) -> void:
 		_alive_before[i] = 1 if tanks[i].alive else 0
 	for i in count:
 		weapons.fire(self, i, inputs[i], _alive_before[i] != 0)
-	specials.update(self)
+	specials.update(self, inputs)
 	bullets.step(walls, dt, events, tanks)
 	pickups.update(self)
 	tick += 1
@@ -134,6 +134,7 @@ func state_hash() -> int:
 		data.put_u8(1 if tank.charging else 0)
 		data.put_32(tank.remote)
 		data.put_32(tank.ammo)
+		data.put_u8(1 if tank.frozen else 0)
 	data.put_32(bullets.count)
 	for i in bullets.count:
 		data.put_double(bullets.x[i])

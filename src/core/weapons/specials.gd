@@ -1,6 +1,6 @@
 class_name Specials
 extends RefCounted
-## Tek tek yönetilen özel mermiler (WEAPONS §2): frag bombası ve güdümlü füze.
+## Tek tek yönetilen özel mermiler (WEAPONS §2): frag bombası, güdümlü ve uzaktan füze.
 ## Sabit sayıda yuva; tick içinde bellek ayrılmaz. Tank başına aynı anda en çok 2 nesne.
 
 enum Type { BOMB, HOMING, REMOTE }
@@ -25,6 +25,7 @@ var vy: PackedFloat64Array = PackedFloat64Array()
 
 var bomb_radius: float = 0.0
 var missile_radius: float = 0.0
+var remote_radius: float = 0.0
 ## Güdümlü füzenin ömrü ve sahibine dokunmadığı süre (tick).
 var missile_life: int = 0
 var owner_grace: int = 0
@@ -37,6 +38,12 @@ var _reach: FlowField = FlowField.new()
 var _homing_speed: float = 0.0
 var _homing_turn: float = 0.0
 var _refresh_ticks: int = 1
+var _remote_speed: float = 0.0
+var _remote_turn: float = 0.0
+var _remote_life: int = 0
+var _blast: float = 0.0
+var _half_length: float = 0.0
+var _half_width: float = 0.0
 var _grace: int = 0
 var _bomb_speed: float = 0.0
 var _fuse: int = 0
@@ -66,6 +73,13 @@ func _init(config: Config) -> void:
 	_homing_speed = config.get_float("weapons.homing.speed")
 	_homing_turn = deg_to_rad(config.get_float("weapons.homing.turn_rate_deg"))
 	_refresh_ticks = config.get_int("weapons.homing.flow_refresh_ticks")
+	remote_radius = config.get_float("weapons.rc.radius")
+	_remote_speed = config.get_float("weapons.rc.speed")
+	_remote_turn = deg_to_rad(config.get_float("weapons.rc.turn_rate_deg"))
+	_remote_life = roundi(config.get_float("weapons.rc.life") * hz)
+	_blast = config.get_float("weapons.rc.blast_radius")
+	_half_length = config.get_float("tank.hull_length") / 2.0
+	_half_width = config.get_float("tank.hull_width") / 2.0
 	_target.resize(CAPACITY)
 	for i in CAPACITY:
 		_fields.append(FlowField.new())
@@ -134,29 +148,46 @@ func launch_bomb(sim: Simulation, tank_index: int) -> bool:
 
 ## Namludan güdümlü füze atar; atılamazsa false.
 func launch_homing(sim: Simulation, tank_index: int) -> bool:
+	var slot := _launch_missile(sim, tank_index, Type.HOMING, _homing_speed, missile_radius)
+	if slot >= 0:
+		_retarget(sim, slot)
+	return slot >= 0
+
+
+## Namludan uzaktan kumandalı füze atar; atılamazsa false.
+func launch_remote(sim: Simulation, tank_index: int) -> bool:
+	var slot := _launch_missile(sim, tank_index, Type.REMOTE, _remote_speed, remote_radius)
+	if slot >= 0:
+		sim.tanks[tank_index].remote = serial[slot]
+	return slot >= 0
+
+
+## Merkezden namluya süpürerek füze doğurur; duvara dayalıysa seker. Yuva ya da -1.
+func _launch_missile(
+	sim: Simulation, tank_index: int, kind: Type, speed: float, radius: float
+) -> int:
 	var slot := _free_slot(tank_index)
 	if slot < 0:
-		return false
+		return -1
 	var tank := sim.tanks[tank_index]
 	var dir_x := cos(tank.turret_angle)
 	var dir_y := sin(tank.turret_angle)
 	var reach := sim.gun.muzzle_offset
 	var pool := sim.bullets
 	var normal_radius := pool.radius
-	pool.radius = missile_radius
+	pool.radius = radius
 	var wall := pool.cast_walls(sim.walls, tank.x, tank.y, dir_x * reach, dir_y * reach)
 	pool.radius = normal_radius
 	var travel := reach * (pool.hit_t if wall else 1.0)
-	_start(slot, Type.HOMING, tank_index, tank.x + dir_x * travel, tank.y + dir_y * travel)
-	vx[slot] = dir_x * _homing_speed
-	vy[slot] = dir_y * _homing_speed
+	_start(slot, kind, tank_index, tank.x + dir_x * travel, tank.y + dir_y * travel)
+	vx[slot] = dir_x * speed
+	vy[slot] = dir_y * speed
 	if wall:
 		x[slot] += pool.hit_nx * BulletPool.SKIN
 		y[slot] += pool.hit_ny * BulletPool.SKIN
 		_reflect(slot, pool.hit_nx, pool.hit_ny)
-	_retarget(sim, slot)
 	sim.events.push(EventQueue.Type.FIRE, x[slot], y[slot], tank_index, -1)
-	return true
+	return slot
 
 
 ## Füzenin kovaladığı tank; yoksa -1.
@@ -164,8 +195,13 @@ func target_of(slot: int) -> int:
 	return _target[slot]
 
 
+## Bomba parçalanır; uzaktan füze yalnız yakınındakileri öldürür.
 func detonate(sim: Simulation, slot: int) -> void:
 	sim.events.push(EventQueue.Type.EXPLOSION, x[slot], y[slot], owner[slot], type[slot])
+	if type[slot] == Type.REMOTE:
+		_blast_nearby(sim, slot)
+		_remove(sim, slot)
+		return
 	for k in _shards:
 		var angle := TAU * k / _shards + (sim.rng.next_float() * 2.0 - 1.0) * _shard_jitter
 		sim.bullets.spawn_fragment(
@@ -180,14 +216,17 @@ func detonate(sim: Simulation, slot: int) -> void:
 	_remove(sim, slot)
 
 
-func update(sim: Simulation) -> void:
+## `inputs`: uzaktan füzeyi sahibinin tuşları yönlendirir.
+func update(sim: Simulation, inputs: Array[InputFrame]) -> void:
 	for i in CAPACITY:
 		if active[i] == 0:
 			continue
 		if type[i] == Type.BOMB:
 			_update_bomb(sim, i)
-		else:
+		elif type[i] == Type.HOMING:
 			_update_homing(sim, i)
+		else:
+			_update_remote(sim, i, inputs[owner[i]])
 
 
 func _update_bomb(sim: Simulation, i: int) -> void:
@@ -223,7 +262,39 @@ func _update_homing(sim: Simulation, i: int) -> void:
 	if age[i] % _refresh_ticks == 0:
 		_retarget(sim, i)
 	_steer(sim, i)
-	_fly(sim, i, owner_grace)
+	_fly(sim, i, owner_grace, missile_radius)
+
+
+func _update_remote(sim: Simulation, i: int, input: InputFrame) -> void:
+	age[i] += 1
+	if age[i] > _remote_life:
+		_remove(sim, i)
+		return
+	prev_x[i] = x[i]
+	prev_y[i] = y[i]
+	var pilot := sim.tanks[owner[i]]
+	# Pilot ölmüşse ya da bağ kopmuşsa füze düz uçar.
+	if pilot.alive and pilot.remote == serial[i]:
+		if input.move_x != 0 or input.move_y != 0:
+			_turn_toward(i, atan2(input.move_y, input.move_x), _remote_turn * sim.dt)
+		elif input.turn != 0:
+			var heading := atan2(vy[i], vx[i]) + input.turn * _remote_turn * sim.dt
+			_turn_toward(i, heading, _remote_turn * sim.dt)
+	_fly(sim, i, owner_grace, remote_radius)
+
+
+## Gövdesi patlama yarıçapına giren herkes ölür (sahibi dahil).
+func _blast_nearby(sim: Simulation, slot: int) -> void:
+	for index in sim.tanks.size():
+		var tank := sim.tanks[index]
+		var dx := x[slot] - tank.x
+		var dy := y[slot] - tank.y
+		var c := cos(tank.angle)
+		var s := sin(tank.angle)
+		var out_x := maxf(absf(dx * c + dy * s) - _half_length, 0.0)
+		var out_y := maxf(absf(dy * c - dx * s) - _half_width, 0.0)
+		if tank.alive and out_x * out_x + out_y * out_y <= _blast * _blast:
+			sim.kill(index, owner[slot], tank.x, tank.y)
 
 
 ## Sahibine labirent yoluyla en yakın canlı rakibi seçer ve ona yön alanı kurar.
@@ -270,10 +341,10 @@ func _turn_toward(i: int, desired: float, most: float) -> void:
 
 
 ## Füze uçuşu: duvarda seker, değdiği tankı öldürüp yok olur.
-func _fly(sim: Simulation, i: int, spared_ticks: int) -> void:
+func _fly(sim: Simulation, i: int, spared_ticks: int, radius: float) -> void:
 	var pool := sim.bullets
 	var normal_radius := pool.radius
-	pool.radius = missile_radius
+	pool.radius = radius
 	var time_left := sim.dt
 	var spared := owner[i] if age[i] <= spared_ticks else -1
 	for bounce in MAX_BOUNCES:

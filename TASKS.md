@@ -165,7 +165,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-064** `feat(weapons): add homing missile with flow field` ← T-060
   Kabul: §2.4; 200 haritada rakibe her zaman ulaşır; akış alanı tampon yeniden kullanır.
 
-- [ ] **T-065** `feat(weapons): add rc missile` ← T-060
+- [x] **T-065** `feat(weapons): add rc missile` ← T-060
   Kabul: §2.5; tank donar, yönlendirme, tekrar basınca patlama.
 
 - [ ] **T-066** `feat(weapons): add shield` ← T-060

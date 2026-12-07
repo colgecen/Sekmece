@@ -11,6 +11,7 @@ const POPUP_LIFT: float = 0.34
 const PREVIEW_ALPHA: float = 0.35
 const PREVIEW_WIDTH: float = 0.012
 const BEAM_WIDTH: float = 0.035
+const REMOTE_RING: float = 0.2
 
 ## Tank renkleri; boşsa varsayılan palet.
 var colors: Array[Color] = []
@@ -139,6 +140,9 @@ func _draw_specials() -> void:
 			draw_arc(at, r, 0.0, TAU, 24, tint, 0.018, true)
 		else:
 			_draw_missile(at, atan2(specials.vy[i], specials.vx[i]), tint)
+			if specials.type[i] == Specials.Type.REMOTE:
+				# Yönettiğin füze kaybolmasın: çevresinde soluk halka.
+				draw_arc(at, REMOTE_RING, 0.0, TAU, 32, Color(tint, 0.45), 0.015, true)
 
 
 func _draw_missile(at: Vector2, heading: float, tint: Color) -> void:
