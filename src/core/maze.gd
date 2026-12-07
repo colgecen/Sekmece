@@ -11,6 +11,8 @@ var height: int
 
 var _vertical: PackedByteArray = PackedByteArray()
 var _horizontal: PackedByteArray = PackedByteArray()
+# links() önbelleği; duvar değişince boşalır.
+var _links: PackedByteArray = PackedByteArray()
 
 
 ## Tüm duvarları dolu bir ızgara kurar.
@@ -94,6 +96,7 @@ func remove_interior_walls(ratio_low: float, ratio_high: float, rng: Pcg32) -> i
 
 	# Kısmi Fisher-Yates: yalnız ilk `count` aday karıştırılır.
 	for i in count:
+		_links.clear()
 		var j := i + rng.next_bounded(total - i)
 		var code := candidates[j]
 		candidates[j] = candidates[i]
@@ -116,10 +119,33 @@ func has_horizontal_wall(x: int, y: int) -> bool:
 
 func set_vertical_wall(x: int, y: int, present: bool) -> void:
 	_vertical[_vertical_index(x, y)] = 1 if present else 0
+	_links.clear()
 
 
 func set_horizontal_wall(x: int, y: int, present: bool) -> void:
 	_horizontal[_horizontal_index(x, y)] = 1 if present else 0
+	_links.clear()
+
+
+## Hücre başına (satır sıralı) açık komşular: 1 sol, 2 sağ, 4 yukarı, 8 aşağı.
+## Dış çerçeve hiçbir zaman açık sayılmaz. Yol aramanın hızlı yolu; bir kez hesaplanır.
+func links() -> PackedByteArray:
+	if not _links.is_empty():
+		return _links
+	_links.resize(width * height)
+	for y in height:
+		for x in width:
+			var open := 0
+			if x > 0 and not has_vertical_wall(x, y):
+				open |= 1
+			if x < width - 1 and not has_vertical_wall(x + 1, y):
+				open |= 2
+			if y > 0 and not has_horizontal_wall(x, y):
+				open |= 4
+			if y < height - 1 and not has_horizontal_wall(x, y + 1):
+				open |= 8
+			_links[y * width + x] = open
+	return _links
 
 
 ## Boyut dahil tam harita durumu: eşitlik denetimi ve özet (hash) için.

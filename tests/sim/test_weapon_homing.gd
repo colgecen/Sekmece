@@ -138,3 +138,26 @@ func test_launching_and_steering_creates_no_objects() -> void:
 	var before := Performance.get_monitor(Performance.OBJECT_COUNT)
 	_run(sim, frames, 200)
 	assert_eq(Performance.get_monitor(Performance.OBJECT_COUNT), before)
+
+
+func test_a_volley_on_the_largest_map_stays_cheap() -> void:
+	var sim := Simulation.new(_config(), _map(Vector2i(40, 22), 4), 4)
+	sim.pickups.kinds = PackedInt32Array()
+	Spawner.place_tanks(sim, 8, _config())
+	sim.specials.missile_life = 100000
+	sim.specials.owner_grace = 100000
+	var frames := _frames(sim)
+	for i in 8:
+		sim.give_weapon(i, Weapon.Kind.HOMING)
+		sim.give_weapon(i, Weapon.Kind.SHIELD)
+		sim.give_weapon(i, Weapon.Kind.HOMING)
+		_pull(frames, i)
+	_run(sim, frames, 1)
+	for tank in sim.tanks:
+		tank.shield_ticks = 100000
+	var started := Time.get_ticks_usec()
+	_run(sim, frames, 600)
+	var average := (Time.get_ticks_usec() - started) / 600.0 / 1000.0
+	gut.p("8 güdümlü füze, 40x22: tick ortalaması %.2f ms" % average)
+	# Gevşek sınır: yavaş CI makinesi de geçsin; asıl ölçüm raporda.
+	assert_lt(average, 4.0)

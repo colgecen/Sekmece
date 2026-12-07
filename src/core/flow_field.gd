@@ -7,35 +7,39 @@ extends RefCounted
 var _maze: Maze
 var _distance: PackedInt32Array = PackedInt32Array()
 var _queue: PackedInt32Array = PackedInt32Array()
-var _tail: int = 0
+# Komşuların indeks farkı (Maze.links bit sırasıyla).
+var _offsets: PackedInt32Array = PackedInt32Array([-1, 1, 0, 0])
 
 
 func build(maze: Maze, goal: Vector2i) -> void:
 	_maze = maze
-	var cells := maze.width * maze.height
+	var width := maze.width
+	var cells := width * maze.height
+	var links := maze.links()
 	_distance.resize(cells)
 	_distance.fill(-1)
 	_queue.resize(cells)
-	var start := goal.y * maze.width + goal.x
+	var start := goal.y * width + goal.x
 	_distance[start] = 0
 	_queue[0] = start
-	_tail = 1
+	var tail := 1
 	var head := 0
-	var width := maze.width
-	while head < _tail:
+	# Komşu ziyareti satır içi: fonksiyon çağrısı büyük haritada aramayı katlar.
+	_offsets[2] = -width
+	_offsets[3] = width
+	while head < tail:
 		var cell := _queue[head]
 		head += 1
-		var x := cell % width
-		@warning_ignore("integer_division")
-		var y := cell / width
-		if x > 0 and not maze.has_vertical_wall(x, y):
-			_visit(cell - 1, cell)
-		if x < width - 1 and not maze.has_vertical_wall(x + 1, y):
-			_visit(cell + 1, cell)
-		if y > 0 and not maze.has_horizontal_wall(x, y):
-			_visit(cell - width, cell)
-		if y < maze.height - 1 and not maze.has_horizontal_wall(x, y + 1):
-			_visit(cell + width, cell)
+		var open := links[cell]
+		var steps := _distance[cell] + 1
+		for side in 4:
+			if open & (1 << side) == 0:
+				continue
+			var next := cell + _offsets[side]
+			if _distance[next] < 0:
+				_distance[next] = steps
+				_queue[tail] = next
+				tail += 1
 
 
 ## Hedefe kalan adım sayısı; ulaşılamıyorsa -1.
@@ -65,10 +69,3 @@ func next_cell(cell: Vector2i) -> Vector2i:
 	):
 		return cell + Vector2i.DOWN
 	return cell
-
-
-func _visit(next: int, from: int) -> void:
-	if _distance[next] < 0:
-		_distance[next] = _distance[from] + 1
-		_queue[_tail] = next
-		_tail += 1

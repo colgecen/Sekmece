@@ -32,9 +32,10 @@ var owner_grace: int = 0
 
 var _next_serial: int = 0
 var _target: PackedInt32Array = PackedInt32Array()
-# Füze başına yön alanı ve hedef seçimi için ortak alan; hepsi kurulumda ayrılır.
+# Hedef tank başına yön alanı (füzeler paylaşır) ve kurulduğu hücre. Alan yalnız harita ve
+# hedef hücreye bağlıdır: önbellek olması sonucu değiştirmez.
 var _fields: Array[FlowField] = []
-var _reach: FlowField = FlowField.new()
+var _field_cell: PackedInt32Array = PackedInt32Array()
 var _homing_speed: float = 0.0
 var _homing_turn: float = 0.0
 var _refresh_ticks: int = 1
@@ -81,7 +82,9 @@ func _init(config: Config) -> void:
 	_half_length = config.get_float("tank.hull_length") / 2.0
 	_half_width = config.get_float("tank.hull_width") / 2.0
 	_target.resize(CAPACITY)
-	for i in CAPACITY:
+	_field_cell.resize(BulletPool.MAX_OWNERS)
+	_field_cell.fill(-1)
+	for i in BulletPool.MAX_OWNERS:
 		_fields.append(FlowField.new())
 	active.resize(CAPACITY)
 	type.resize(CAPACITY)
@@ -305,24 +308,32 @@ func _blast_nearby(sim: Simulation, slot: int) -> void:
 			sim.kill(index, owner[slot], tank.x, tank.y)
 
 
-## Sahibine labirent yoluyla en yakın canlı rakibi seçer ve ona yön alanı kurar.
+## Sahibine labirent yoluyla en yakın canlı rakibi seçer.
 func _retarget(sim: Simulation, i: int) -> void:
-	var maze := sim.walls.maze
 	var shooter := sim.tanks[owner[i]]
-	_reach.build(maze, _cell(sim, shooter.x, shooter.y))
+	var from := _cell(sim, shooter.x, shooter.y)
 	var best := -1
 	var best_distance := 0
 	for index in sim.tanks.size():
-		var tank := sim.tanks[index]
-		if index == owner[i] or not tank.alive:
+		if index == owner[i] or not sim.tanks[index].alive:
 			continue
-		var steps := _reach.distance(_cell(sim, tank.x, tank.y))
+		# Yol simetriktir: rakibe kurulan alanda sahibinin uzaklığı aranan uzaklıktır.
+		var steps := _field_to(sim, index).distance(from)
 		if best < 0 or steps < best_distance:
 			best = index
 			best_distance = steps
 	_target[i] = best
-	if best >= 0:
-		_fields[i].build(maze, _cell(sim, sim.tanks[best].x, sim.tanks[best].y))
+
+
+## Tankın şu anki hücresine giden alan; hücre değişmediyse yeniden aranmaz.
+func _field_to(sim: Simulation, index: int) -> FlowField:
+	var tank := sim.tanks[index]
+	var cell := _cell(sim, tank.x, tank.y)
+	var key := cell.y * sim.walls.width + cell.x
+	if _field_cell[index] != key:
+		_field_cell[index] = key
+		_fields[index].build(sim.walls.maze, cell)
+	return _fields[index]
 
 
 ## Hız yönünü sınırlı dönüşle bir sonraki hücre merkezine (hedef hücrede hedefe) çevirir.
@@ -333,8 +344,9 @@ func _steer(sim: Simulation, i: int) -> void:
 	var here := _cell(sim, x[i], y[i])
 	var aim_x := sim.tanks[target].x
 	var aim_y := sim.tanks[target].y
-	if _fields[i].distance(here) > 0:
-		var next := _fields[i].next_cell(here)
+	var field := _field_to(sim, target)
+	if field.distance(here) > 0:
+		var next := field.next_cell(here)
 		aim_x = next.x + 0.5
 		aim_y = next.y + 0.5
 	_turn_toward(i, atan2(aim_y - y[i], aim_x - x[i]), _homing_turn * sim.dt)
