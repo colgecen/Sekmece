@@ -20,7 +20,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-004** `feat(core): add seeded pcg32 random generator` ← T-002
   Kabul: U-RNG-1, U-RNG-2 yeşil; `randf/randi` çekirdekte kullanılmıyor (lint kuralı ya da grep testi).
 
-- [ ] **T-005** `feat(config): load and validate balance.json` ← T-002
+- [x] **T-005** `feat(config): load and validate balance.json` ← T-002
   Kabul: `Config` sınıfı `data/balance.json` okur, şema dışı/eksik/negatif değerde alan adıyla hata verir; U-CFG-1 yeşil; kodda oynanış sayısı sabiti yok.
 
 - [ ] **T-006** `docs(core): record pinned tool versions` ← T-001..T-003
