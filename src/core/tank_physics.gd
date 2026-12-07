@@ -51,10 +51,14 @@ func move(tank: TankState, input: InputFrame, walls: MazeWalls, dt: float) -> vo
 	if speed != 0.0:
 		tank.x += cos(tank.angle) * speed * dt
 		tank.y += sin(tank.angle) * speed * dt
-	tank.turret_angle = tank.angle
 	if not resolve_walls(tank, walls):
 		tank.revert_pose()
 		reverts += 1
+	# Fare modunda kule gövdeden bağımsız olarak nişana anında bakar.
+	if is_nan(input.aim_angle):
+		tank.turret_angle = tank.angle
+	else:
+		tank.turret_angle = wrapf(input.aim_angle, -PI, PI)
 	tank.vx = (tank.x - tank.prev_x) / dt
 	tank.vy = (tank.y - tank.prev_y) / dt
 

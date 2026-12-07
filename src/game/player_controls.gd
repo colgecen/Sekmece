@@ -9,12 +9,19 @@ enum Mode { CLASSIC, DIRECTION, MOUSE }
 var mode: Mode = Mode.CLASSIC
 ## Yön modunda anında (true) ya da akıcı dönüş.
 var instant_turn: bool = true
+## Fare modunda hareket: tuşlar yerine sağ tıkla git.
+var click_to_move: bool = false
 ## up/down: klasikte ileri/geri, yön modunda kuzey/güney.
 var up: int = 0
 var down: int = 0
 var left: int = 0
 var right: int = 0
 var fire: int = 0
+
+
+## Fare düğmesi kimliği (tuş kimlikleriyle çakışmaz).
+static func mouse_code(button: MouseButton) -> int:
+	return -int(button)
 
 
 ## Fiziksel tuş + konum (sağ/sol Shift ayrımı) için tek tam sayı kimliği.

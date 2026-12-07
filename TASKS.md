@@ -77,7 +77,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-031** `feat(input): add direction mode with instant and smooth turning` ← T-030
   Kabul: 8 yön eşlemesi, karşıt tuş iptali, anında modda aynı-tick dönüş+hareket, akıcı modda `cos` hız çarpanı, durunca yönü koruma; S-TNK-4 yeşil.
 
-- [ ] **T-032** `feat(input): add mouse mode with independent turret` ← T-031
+- [x] **T-032** `feat(input): add mouse mode with independent turret` ← T-031
   Kabul: kule `aim_angle`'a anında bakar, gövde hareket yönüne; mermi kule yönünden çıkar; "WASD + fare" ve "sağ tıkla git" çalışır; tek fare = tek oyuncu kuralı.
 
 - [ ] **T-033** `feat(game): drive simulation from the game loop with interpolation` ← T-026
