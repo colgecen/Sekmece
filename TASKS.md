@@ -176,7 +176,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 
 ## Faz 7: Botlar
 
-- [ ] **T-070** `feat(bots): add grid flow field pathfinding` ← T-012
+- [x] **T-070** `feat(bots): add grid flow field pathfinding` ← T-012
   Kabul: BFS akış alanı, tampon yeniden kullanımı, her hücreye yol bulunur (200 harita).
 
 - [ ] **T-071** `feat(bots): add bullet tracer matching the core solver` ← T-021
