@@ -100,6 +100,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 
 - [ ] **T-039** `docs(tasks): record phase 3 playtest notes` ← T-037
   Kabul: elle oynayıp "his" notları (hız, sekme, dönüş) `docs/PLAYTEST.md`'ye yazıldı; gerekirse `balance.json` ince ayarı ayrı `fix(config)` commit'leriyle. Etiket **v0.1.0**.
+  > SORU: elle oynama notları geliştiriciden bekleniyor (`docs/PLAYTEST.md` tablosu). `v0.1.0` etiketi onaydan sonra atılacak (yayın akışını tetikler).
 
 ## Faz 4: Girdi ve ayarlar
 
