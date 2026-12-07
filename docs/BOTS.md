@@ -27,6 +27,7 @@ Botlar **klasik kontrolü** kullanır (dön, ileri, geri, ateş): kule gövdeye 
 4. **Konumlanma:** atış yoksa rakibe yaklaş: akış alanı (BFS) ile bir sonraki hücreye git, ama **koridor kesişimlerinde** durup köşe kolla: rastgele küçük duraksama.
 5. **Silah:** Kalkan alınınca kendiliğinden başlar. Güdümlü hemen atılır. Frag atış yolu varsa atılır, rakibin yanındayken (ve kendinden uzakken) patlatılır. Lazerde nişan açılır, gövdenin açısı rakibi bulup kendine uğramayınca bırakılır. Makineli yolu yakın rakibe boşaltılır. RC'yi yalnız Zor yönetir (tehdit yokken); diğerleri kör atıp patlatır.
 6. **Kendini vurma kontrolü:** her atıştan önce, simüle edilen mermi yolu botun kendini vurma süresi dolmadan botun gövdesine dönüyorsa atış iptal (Kolay'da bu kontrol gevşek, hata yapabilir).
+7. **Donmama:** yalnız arada duvar yoksa rakibin dibinde beklenir; atılamayan ya da tutturulamayan nişandan sonra bir süre yürünür; yaklaşık 4 sn ne yürüyen ne ateş eden bot yer değiştirir. En az 2 sn'dir duran rakibe, vuracağı kesin atış geri dönüş denetimine takılmaz (mermi rakipte biter).
 
 ## 3. Performans
 

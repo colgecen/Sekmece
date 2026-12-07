@@ -120,3 +120,108 @@ func test_difficulty_profiles_follow_the_spec_table() -> void:
 	assert_eq([easy.predict_bounces, normal.predict_bounces, hard.predict_bounces], [1, 2, 3])
 	assert_eq([easy.think_period, normal.think_period, hard.think_period], [12, 6, 4])
 	assert_almost_eq(hard.aim_error, deg_to_rad(1.5), 1e-12)
+
+
+## Duran hedefe karşı oynar; botun yerinde sayıp ateş de etmediği en uzun süre (tick) ve
+## hedefin ölüp ölmediği.
+func _against_a_still_tank(sim: Simulation, difficulty: String, seed_value: int) -> Array:
+	var squad := _squad(sim, [0], [difficulty], seed_value)
+	var frames := _frames(sim)
+	var bot := sim.tanks[0]
+	var anchor := Vector2(bot.x, bot.y)
+	var idle := 0
+	var longest := 0
+	for tick in 120 * 90:
+		squad.update(sim, frames)
+		sim.step(frames)
+		idle += 1
+		var moved := anchor.distance_to(Vector2(bot.x, bot.y)) > 0.2
+		if moved or _count_events(sim, EventQueue.Type.FIRE) > 0:
+			anchor = Vector2(bot.x, bot.y)
+			idle = 0
+		longest = maxi(longest, idle)
+		if not bot.alive or not sim.tanks[1].alive:
+			break
+	return [longest, not sim.tanks[1].alive or not bot.alive]
+
+
+func test_bot_never_freezes_against_a_still_tank() -> void:
+	var frozen: Array[String] = []
+	for difficulty: String in ["easy", "normal", "hard"]:
+		for map_seed in 80:
+			var sim := _duel(Vector2i(12, 7), map_seed)
+			var result := _against_a_still_tank(sim, difficulty, map_seed)
+			if result[0] > 120 * 8 or not result[1]:
+				frozen.append(
+					"%s harita=%d boşta=%.1f sn" % [difficulty, map_seed, result[0] / 120.0]
+				)
+	gut.p("donan: %d %s" % [frozen.size(), frozen.slice(0, 6)])
+	assert_eq(frozen.size(), 0)
+
+
+func test_bot_walks_around_a_wall_to_a_tank_right_behind_it() -> void:
+	# İki tank bir duvarın iki yüzünde, yan yana: düz uzaklık küçük, yol uzun.
+	var frozen := 0
+	for case in 20:
+		var walls: Array = []
+		for y in 4:
+			walls.append(["v", 3, y])
+		var sim := _arena(Vector2i(6, 5), walls)
+		sim.add_tank(2.76, 0.5 + case * 0.05, PI / 2.0)
+		sim.add_tank(3.24, 0.5 + case * 0.05, PI / 2.0)
+		var result := _against_a_still_tank(sim, "normal", case)
+		if result[0] > 120 * 8 or not result[1]:
+			frozen += 1
+	assert_eq(frozen, 0)
+
+
+## İncelemede bulunan tur: bot atamayacağı bir atışa nişan alıp yerinde kalıyordu
+## (hedefi vurup sonra kendine dönecek yol).
+func test_bot_does_not_stand_aiming_at_a_shot_it_refuses_to_take() -> void:
+	var base := _config()
+	var recording := Replay.start(
+		"x",
+		base,
+		"bullets_only",
+		{},
+		Vector2i(12, 7),
+		7,
+		PackedStringArray(["ffffff", "ffffff"]),
+		PackedStringArray(["", "hard"])
+	)
+	var sim := recording.create_simulation(base)
+	var squad := BotSquad.new(
+		recording.rules_from(base), sim.walls, 7, PackedInt32Array([1]), PackedStringArray(["hard"])
+	)
+	var ticks := _play(
+		sim, squad, _frames(sim), 120 * 60, func() -> bool: return sim.alive_count() < 2
+	)
+	assert_lt(ticks, 120 * 60, "duran oyuncuya karşı tur biter")
+
+
+## İncelemede kalan turlar: bot rakibin yanında sonsuz kurtulma manevrasına giriyordu.
+func test_bot_does_not_loop_in_its_unstick_manoeuvre() -> void:
+	var base := _config()
+	for case: Array in [["easy", 107], ["easy", 235], ["normal", 235]]:
+		var recording := Replay.start(
+			"x",
+			base,
+			"bullets_only",
+			{},
+			Vector2i(12, 7),
+			case[1],
+			PackedStringArray(["ffffff", "ffffff"]),
+			PackedStringArray(["", case[0]])
+		)
+		var sim := recording.create_simulation(base)
+		var squad := BotSquad.new(
+			recording.rules_from(base),
+			sim.walls,
+			case[1],
+			PackedInt32Array([1]),
+			PackedStringArray([case[0]])
+		)
+		var ticks := _play(
+			sim, squad, _frames(sim), 120 * 90, func() -> bool: return sim.alive_count() < 2
+		)
+		assert_lt(ticks, 120 * 90, "%s tohum=%d" % case)

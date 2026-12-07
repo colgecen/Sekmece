@@ -16,6 +16,13 @@ const STUCK_WINDOW: int = 90
 const STUCK_DISTANCE: float = 0.12
 ## Takılınca geri çekilme süresi (tick).
 const UNSTICK_TICKS: int = 45
+## Bu kadar denetim penceresi boyunca ne yürüyen ne ateş eden bot yer değiştirir (yaklaşık 4 sn).
+const IDLE_WINDOWS: int = 5
+## Reddedilen ya da tutturulamayan atıştan sonra bu süre nişan aranmaz, yürünür (tick).
+const AIM_BACKOFF: int = 90
+## Bundan yavaş rakip kıpırdamıyor sayılır (hücre/sn); bu kadar tick öyle kalırsa "duruyor".
+const STILL_SPEED: float = 0.3
+const STILL_TICKS: int = 240
 ## Makineli yalnız yolu bundan kısa rakibe boşaltılır (hücre adımı).
 const GATLING_RANGE: int = 4
 ## Bomba rakibe bu kadar yaklaşınca, atana ise bundan uzaktaysa patlatılır (hücre).
@@ -39,6 +46,13 @@ var _aim_error: float = 0.0
 var _aim_since: int = 0
 var _scan: int = 0
 var _search_turn: bool = false
+var _no_aim_until: int = 0
+# Rakibe yol uzunluğu (hücre adımı) ve hiçbir şey yapılmadan geçen denetim penceresi sayısı.
+var _steps: int = 0
+var _idle_windows: int = 0
+# Rakibin kıpırdamaya en son ara verdiği tick ve hangi rakip.
+var _still_since: int = 0
+var _watched: int = -1
 var _wait_to_fire: int = 0
 var _goal_x: float = NAN
 var _goal_y: float = NAN
@@ -46,6 +60,8 @@ var _cell: Vector2i = Vector2i(-1, -1)
 var _pause: int = 0
 var _unstick: int = 0
 var _unstick_turn: int = 1
+# Kurtulma manevrasının yönü; her seferinde değişir (arkası duvarsa ileri dener).
+var _unstick_thrust: int = 1
 var _drive_ticks: int = 0
 var _window_x: float = 0.0
 var _window_y: float = 0.0
@@ -86,7 +102,7 @@ func update(sim: Simulation, squad: BotSquad, frame: InputFrame) -> void:
 		return
 	if _unstick > 0:
 		_unstick -= 1
-		frame.thrust = -1
+		frame.thrust = _unstick_thrust
 		frame.turn = _unstick_turn
 	elif not is_nan(_aim):
 		_aim_and_fire(sim, squad, tank, frame)
@@ -111,6 +127,8 @@ func update(sim: Simulation, squad: BotSquad, frame: InputFrame) -> void:
 		frame.cancel = true
 	if frame.thrust != 0:
 		_drive_ticks += 1
+	if frame.fire:
+		_idle_windows = 0
 
 
 static func _clear(frame: InputFrame) -> void:
@@ -131,6 +149,7 @@ func _think(sim: Simulation, squad: BotSquad) -> void:
 		_aim = NAN
 		_goal_x = NAN
 		return
+	_watch_target(sim)
 	_find_shot(sim, squad)
 	_plan_move(sim, squad)
 
@@ -184,7 +203,7 @@ func _nearest_opponent(sim: Simulation, squad: BotSquad) -> int:
 func _find_shot(sim: Simulation, squad: BotSquad) -> void:
 	var me := sim.tanks[index]
 	var other := sim.tanks[target]
-	if not _wants_to_shoot(sim, squad, me):
+	if sim.tick < _no_aim_until or not _wants_to_shoot(sim, squad, me):
 		_aim = NAN
 		return
 	# Güdümlü füze yolunu kendi bulur: nişan gerekmez.
@@ -259,7 +278,7 @@ func _aim_and_fire(sim: Simulation, squad: BotSquad, tank: TankState, frame: Inp
 		frame.fire = true
 		frame.fire_pressed = not tank.charging
 	if sim.tick - _aim_since > AIM_PATIENCE:
-		_aim = NAN
+		_give_up_aim(sim)
 		return
 	var aligned := absf(off) <= maxf(squad.aim_tolerance, squad.turn_step)
 	if not aligned or sim.tick - _aim_since < profile.reaction_ticks:
@@ -283,11 +302,39 @@ func _shoot_bullet(sim: Simulation, squad: BotSquad, tank: TankState, frame: Inp
 	if _wait_to_fire > 0 or tank.cooldown > 0 or sim.bullets.owned_by(index) >= profile.bullets_out:
 		return
 	# Hata payıyla birlikte, gerçekten atılacak açı denetlenir.
-	if squad.finder.is_safe(tank, tank.angle, profile.self_check_time):
+	if (
+		squad.finder.is_safe(tank, tank.angle, profile.self_check_time)
+		or _sure_hit(sim, squad, tank)
+	):
 		frame.fire = true
 		frame.fire_pressed = true
 		_wait_to_fire = sim.gun.interval_ticks + profile.reaction_ticks
+		_aim = NAN
+	else:
+		# Aynı yerden aynı çözüm yine bulunurdu: önce yer değiştir.
+		_give_up_aim(sim)
+
+
+## Epeydir duran rakibi bu açıyla vuracak mermi rakipte biter: sonrasında nereye döneceği
+## önemsizdir. Nişan almak için kısa süre duran rakip sayılmaz.
+func _sure_hit(sim: Simulation, squad: BotSquad, tank: TankState) -> bool:
+	if sim.tick - _still_since < STILL_TICKS:
+		return false
+	return squad.finder.reaches(
+		tank, sim.tanks[target], tank.angle, profile.predict_bounces, squad.shot_time, 0.0
+	)
+
+
+func _watch_target(sim: Simulation) -> void:
+	var other := sim.tanks[target]
+	if target != _watched or other.vx * other.vx + other.vy * other.vy > STILL_SPEED * STILL_SPEED:
+		_watched = target
+		_still_since = sim.tick
+
+
+func _give_up_aim(sim: Simulation) -> void:
 	_aim = NAN
+	_no_aim_until = sim.tick + AIM_BACKOFF
 
 
 ## Gövdenin şu anki açısı hedefi buluyorsa tuşu bırakır (ışın atılır).
@@ -357,7 +404,8 @@ func _plan_move(sim: Simulation, squad: BotSquad) -> void:
 	var other := sim.tanks[target]
 	var cell := BotSquad.cell_of(sim, me.x, me.y)
 	var field := squad.field_to(sim, target)
-	if field.distance(cell) <= 0:
+	_steps = field.distance(cell)
+	if _steps <= 0:
 		_goal_x = other.x
 		_goal_y = other.y
 	else:
@@ -386,7 +434,8 @@ func _drive(sim: Simulation, tank: TankState, frame: InputFrame) -> void:
 	var off := angle_difference(tank.angle, atan2(dy, dx))
 	if absf(off) > 0.05:
 		frame.turn = 1 if off > 0.0 else -1
-	var crowded := gap_x * gap_x + gap_y * gap_y < PERSONAL_SPACE * PERSONAL_SPACE
+	# Yalnız arada duvar yoksa: duvarın öbür yüzündeki rakibe yol uzundur, yürümek gerekir.
+	var crowded := _steps <= 1 and gap_x * gap_x + gap_y * gap_y < PERSONAL_SPACE * PERSONAL_SPACE
 	if absf(off) < DRIVE_CONE and not crowded:
 		frame.thrust = 1
 
@@ -399,10 +448,16 @@ func _watch_for_stuck(sim: Simulation, tank: TankState) -> void:
 	var dy := tank.y - _window_y
 	@warning_ignore("integer_division")
 	var tried := _drive_ticks > STUCK_WINDOW / 2
-	if tried and dx * dx + dy * dy < STUCK_DISTANCE * STUCK_DISTANCE:
+	var still := dx * dx + dy * dy < STUCK_DISTANCE * STUCK_DISTANCE
+	_idle_windows = _idle_windows + 1 if still and not tank.frozen else 0
+	if (tried and still) or _idle_windows >= IDLE_WINDOWS:
 		_unstick = UNSTICK_TICKS
 		_unstick_turn = 1 if _rng.next_bounded(2) == 0 else -1
 		_pause = 0
+		_idle_windows = 0
+		_unstick_thrust = -_unstick_thrust
+		# Nişan yasaklanmaz: manevradan sonra yeni yerden hemen aranabilsin.
+		_aim = NAN
 	_window_x = tank.x
 	_window_y = tank.y
 	_drive_ticks = 0
