@@ -63,3 +63,20 @@ func test_laser_aim_is_previewed_while_held_and_beam_drawn_after() -> void:
 	board.refresh(sim, 1.0, 0.0)
 	assert_eq(board.arsenal.preview_points(0).size(), 0)
 	assert_eq(board.arsenal.beam_points(0).size(), 10)
+
+
+func test_bomb_is_drawn_while_flying_and_explosion_puffs() -> void:
+	var sim := _sim()
+	var board := _board(sim)
+	sim.give_weapon(0, Weapon.Kind.FRAG)
+	var input := InputFrame.new()
+	input.fire_pressed = true
+	sim.step([input] as Array[InputFrame])
+	board.on_events(sim)
+	board.refresh(sim, 1.0, 0.0)
+	assert_eq(board.arsenal.special_positions().size(), 1)
+	sim.step([input] as Array[InputFrame])
+	board.on_events(sim)
+	board.refresh(sim, 1.0, 0.0)
+	assert_eq(board.arsenal.special_positions().size(), 0)
+	assert_gt(board.effects.active, 1, "patlama dumanı")

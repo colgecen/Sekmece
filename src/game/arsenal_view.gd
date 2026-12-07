@@ -1,6 +1,6 @@
 class_name ArsenalView
 extends Node2D
-## Silahlarla ilgili görünümler (hücre birimi): kutular, alınan silahın adı, lazer.
+## Silahlarla ilgili görünümler (hücre birimi): kutular, alınan silahın adı, lazer, bomba.
 ## Kutuda ikon yoktur (WEAPONS §1): ne çıktığı alınınca tankın üstünde yazar.
 
 const CRATE_HALF: float = 0.13
@@ -17,6 +17,7 @@ var colors: Array[Color] = []
 
 var _sim: Simulation
 var _previews: Array[PackedFloat64Array] = []
+var _alpha: float = 1.0
 var _popups: Array[Label] = []
 var _popup_left: PackedFloat64Array = PackedFloat64Array()
 
@@ -55,8 +56,9 @@ func on_events(sim: Simulation) -> void:
 			_popup_left[tank] = POPUP_TIME
 
 
-func refresh(sim: Simulation, delta: float) -> void:
+func refresh(sim: Simulation, delta: float, alpha: float = 1.0) -> void:
 	_sim = sim
+	_alpha = alpha
 	for i in _previews.size():
 		var tank := sim.tanks[i]
 		var aiming := tank.alive and tank.charging
@@ -104,6 +106,36 @@ func _draw_path(points: PackedFloat64Array, color: Color, width: float) -> void:
 		draw_line(from, to, color, width, true)
 
 
+## Havadaki özel mermilerin çizim konumları.
+func special_positions() -> Array[Vector2]:
+	var list: Array[Vector2] = []
+	if _sim == null:
+		return list
+	var specials := _sim.specials
+	for i in Specials.CAPACITY:
+		if specials.active[i] != 0:
+			list.append(_special_at(i))
+	return list
+
+
+func _special_at(i: int) -> Vector2:
+	var specials := _sim.specials
+	return Interp.position(
+		specials.prev_x[i], specials.prev_y[i], specials.x[i], specials.y[i], _alpha
+	)
+
+
+## Bomba: sahibinin renginde halkalı koyu top.
+func _draw_specials() -> void:
+	var specials := _sim.specials
+	for i in Specials.CAPACITY:
+		if specials.active[i] == 0:
+			continue
+		var at := _special_at(i)
+		draw_circle(at, specials.bomb_radius, Tokens.SURFACE_2, true, -1.0, true)
+		draw_arc(at, specials.bomb_radius, 0.0, TAU, 24, _color(specials.owner[i]), 0.018, true)
+
+
 func crate_count() -> int:
 	return 0 if _sim == null else _sim.pickups.count
 
@@ -123,3 +155,4 @@ func _draw() -> void:
 		var beam := beam_points(i)
 		if not beam.is_empty():
 			_draw_path(beam, _color(i), BEAM_WIDTH)
+	_draw_specials()

@@ -56,8 +56,10 @@ func owner_color(owner_index: int) -> Color:
 	return TankPalette.default_for(owner_index)
 
 
-func drawn_radius() -> float:
-	return radius * (1.25 if high_contrast else 1.0)
+## `base`: merminin gerçek yarıçapı (parçalar küçüktür); verilmezse normal mermi.
+func drawn_radius(base: float = -1.0) -> float:
+	var size := radius if base < 0.0 else base
+	return size * (1.25 if high_contrast else 1.0)
 
 
 ## Merminin iz noktaları, eskiden yeniye.
@@ -158,7 +160,7 @@ func _draw_bullet(pool: BulletPool, i: int) -> void:
 	for k in size - 1:
 		var fade := TRAIL_ALPHA * (k + 1) / size
 		draw_line(points[k], points[k + 1], Color(tint, fade), radius, true)
-	var r := drawn_radius()
+	var r := drawn_radius(pool.radius_of(i))
 	draw_circle(at, r, fill_color(pool.owner[i]), true, -1.0, true)
 	var ring := tint if high_contrast else tint.darkened(0.45)
 	draw_arc(at, r, 0.0, TAU, 20, ring, 0.014 if high_contrast else 0.008, true)

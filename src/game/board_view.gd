@@ -2,6 +2,8 @@ class_name BoardView
 extends Node2D
 ## Harita üzerindeki hareketli görünümler. Hücre birimindedir (MazeView'in çocuğu).
 
+const EXPLOSION_PUFFS: int = 8
+
 var tank_views: Array[TankView] = []
 var effects: Effects = Effects.new()
 var bullets: BulletsView = BulletsView.new()
@@ -47,6 +49,9 @@ func on_events(sim: Simulation) -> void:
 	for e in events.count:
 		if events.type[e] == EventQueue.Type.BOUNCE:
 			bullets.spark(events.x[e], events.y[e])
+		elif events.type[e] == EventQueue.Type.EXPLOSION:
+			for puff in EXPLOSION_PUFFS:
+				effects.smoke(events.x[e], events.y[e], TAU * puff / EXPLOSION_PUFFS)
 		elif events.type[e] == EventQueue.Type.FIRE:
 			var shooter := events.a[e]
 			tank_views[shooter].fire()
@@ -58,4 +63,4 @@ func refresh(sim: Simulation, alpha: float, delta: float) -> void:
 		tank_views[i].refresh(sim.tanks[i], alpha, delta)
 	bullets.refresh(sim, alpha, delta)
 	effects.refresh(delta)
-	arsenal.refresh(sim, delta)
+	arsenal.refresh(sim, delta, alpha)

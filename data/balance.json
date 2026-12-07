@@ -64,7 +64,8 @@
       "shards": 16,
       "shard_speed": 4.0,
       "shard_life": 2.5,
-      "shard_radius": 0.03
+      "shard_radius": 0.03,
+      "shard_jitter_deg": 4
     },
     "gatling": {
       "bullets": 24,

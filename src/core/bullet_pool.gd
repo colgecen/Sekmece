@@ -42,6 +42,11 @@ var hit_ny: float = 0.0
 var hit_wall: int = -1
 
 var _geom: Geom = Geom.new()
+# Mermi başına yarıçap ve ömür; parçalar (frag, makineli) normal mermiden farklıdır.
+var _radius_of: PackedFloat64Array = PackedFloat64Array()
+var _life: PackedInt32Array = PackedInt32Array()
+# 5 mermi sınırına sayılır mı.
+var _counted: PackedByteArray = PackedByteArray()
 var _next_id: int = 0
 var _owned: PackedInt32Array = PackedInt32Array()
 
@@ -79,6 +84,9 @@ func _init(max_bullets: int, bullet_radius: float, lifetime_in_ticks: int) -> vo
 	age.resize(capacity)
 	owner.resize(capacity)
 	id.resize(capacity)
+	_radius_of.resize(capacity)
+	_life.resize(capacity)
+	_counted.resize(capacity)
 	_owned.resize(MAX_OWNERS)
 
 
@@ -105,12 +113,38 @@ func spawn(at_x: float, at_y: float, velocity_x: float, velocity_y: float, owner
 	id[i] = _next_id
 	_next_id += 1
 	count += 1
+	_radius_of[i] = radius
+	_life[i] = lifetime_ticks
+	_counted[i] = 1
 	_owned[owner_index] += 1
 	return i
 
 
+## Silah parçası: kendi yarıçapı ve ömrü vardır, 5 mermi sınırına sayılmaz.
+func spawn_fragment(
+	at_x: float,
+	at_y: float,
+	velocity_x: float,
+	velocity_y: float,
+	owner_index: int,
+	fragment_radius: float,
+	fragment_life: int
+) -> int:
+	var i := spawn(at_x, at_y, velocity_x, velocity_y, owner_index)
+	if i >= 0:
+		_radius_of[i] = fragment_radius
+		_life[i] = fragment_life
+		_counted[i] = 0
+		_owned[owner_index] -= 1
+	return i
+
+
+func radius_of(i: int) -> float:
+	return _radius_of[i]
+
+
 func remove(i: int) -> void:
-	_owned[owner[i]] -= 1
+	_owned[owner[i]] -= _counted[i]
 	var last := count - 1
 	if i != last:
 		x[i] = x[last]
@@ -122,6 +156,9 @@ func remove(i: int) -> void:
 		age[i] = age[last]
 		owner[i] = owner[last]
 		id[i] = id[last]
+		_radius_of[i] = _radius_of[last]
+		_life[i] = _life[last]
+		_counted[i] = _counted[last]
 	count = last
 
 
@@ -174,13 +211,17 @@ func step(walls: MazeWalls, dt: float, events: EventQueue, tanks: Array[TankStat
 	_load_targets(tanks)
 	# Sondan başa: silinen yere taşınan mermi zaten işlenmiştir.
 	var i := count - 1
+	var normal_radius := radius
 	while i >= 0:
 		age[i] += 1
-		if age[i] > lifetime_ticks:
+		if age[i] > _life[i]:
 			remove(i)
 		else:
+			# Süpürme yardımcıları `radius` alanını okur: bu merminin yarıçapı geçerli olur.
+			radius = _radius_of[i]
 			_advance(i, walls, dt, events, tanks)
 		i -= 1
+	radius = normal_radius
 
 
 ## Mermi yarıçaplı daire (px, py) noktasından (dx, dy) giderken ilk çarpacağı duvarı bulur.

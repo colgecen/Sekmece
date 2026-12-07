@@ -24,6 +24,7 @@ var physics: TankPhysics
 var gun: Gun
 var pickups: Pickups
 var laser: Laser
+var specials: Specials
 
 var _alive_before: PackedByteArray = PackedByteArray()
 
@@ -38,6 +39,7 @@ func _init(config: Config, map: MazeWalls, seed_value: int) -> void:
 	pickups = Pickups.new(config)
 	pickups.kinds = Weapon.available()
 	laser = Laser.new(config)
+	specials = Specials.new(config)
 	bullets = BulletPool.new(
 		BULLET_CAPACITY,
 		config.get_float("bullet.radius"),
@@ -79,6 +81,7 @@ func step(inputs: Array[InputFrame]) -> void:
 		_alive_before[i] = 1 if tanks[i].alive else 0
 	for i in count:
 		WeaponSystem.fire(self, i, inputs[i], _alive_before[i] != 0)
+	specials.update(self)
 	bullets.step(walls, dt, events, tanks)
 	pickups.update(self)
 	tick += 1
@@ -88,6 +91,7 @@ func step(inputs: Array[InputFrame]) -> void:
 func give_weapon(index: int, kind: int) -> void:
 	tanks[index].weapon = kind
 	tanks[index].charging = false
+	tanks[index].remote = -1
 
 
 ## Tankı öldürür (zaten ölüyse bir şey yapmaz) ve olayı bildirir.
@@ -124,6 +128,7 @@ func state_hash() -> int:
 		data.put_32(tank.cooldown)
 		data.put_32(tank.weapon)
 		data.put_u8(1 if tank.charging else 0)
+		data.put_32(tank.remote)
 	data.put_32(bullets.count)
 	for i in bullets.count:
 		data.put_double(bullets.x[i])
@@ -132,6 +137,16 @@ func state_hash() -> int:
 		data.put_double(bullets.vy[i])
 		data.put_32(bullets.age[i])
 		data.put_32(bullets.owner[i])
+	for i in Specials.CAPACITY:
+		if specials.active[i] != 0:
+			data.put_32(i)
+			data.put_32(specials.type[i])
+			data.put_32(specials.owner[i])
+			data.put_32(specials.age[i])
+			data.put_double(specials.x[i])
+			data.put_double(specials.y[i])
+			data.put_double(specials.vx[i])
+			data.put_double(specials.vy[i])
 	data.put_32(pickups.count)
 	data.put_32(pickups.countdown)
 	data.put_32(pickups.last_kind)

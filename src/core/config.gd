@@ -82,6 +82,7 @@ const SCHEMA: Dictionary = {
 			"shard_speed": "num+",
 			"shard_life": "num+",
 			"shard_radius": "num+",
+			"shard_jitter_deg": "num",
 		},
 		"gatling":
 		{

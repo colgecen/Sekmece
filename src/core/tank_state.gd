@@ -24,6 +24,8 @@ var cooldown: int = 0
 var weapon: int = Weapon.Kind.NONE
 ## Lazer nişanı: tuş basılı, bırakınca ateşlenecek.
 var charging: bool = false
+## Elde tutulan silahın havadaki nesnesi (ikinci basışla patlatılır); yoksa -1.
+var remote: int = -1
 
 
 func place(at_x: float, at_y: float, facing: float) -> void:

@@ -156,7 +156,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-061** `feat(weapons): add laser with bounce preview` ← T-060
   Kabul: WEAPONS §2.1; S-WPN-laser yeşil.
 
-- [ ] **T-062** `feat(weapons): add frag bomb` ← T-060
+- [x] **T-062** `feat(weapons): add frag bomb` ← T-060
   Kabul: §2.2; 16 parça, seker; S-WPN-frag.
 
 - [ ] **T-063** `feat(weapons): add gatling gun` ← T-060
