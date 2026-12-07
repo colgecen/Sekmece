@@ -101,6 +101,8 @@ func goal_text() -> String:
 
 func _label(size: int, color: Color) -> Label:
 	var label := Label.new()
+	# CanvasLayer tema taşımaz: tek yazı tipi her etikete verilir.
+	label.add_theme_font_override("font", UiTheme.REGULAR)
 	# Metinler koddan tr() ile gelir; otomatik çeviri ikinci kez uygulanmasın.
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE

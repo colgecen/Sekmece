@@ -51,3 +51,11 @@ func test_maze_leaves_room_for_the_strip() -> void:
 	var game := _game()
 	var top := game.maze_view.position.y - 0.035 * game.maze_view.scale.y
 	assert_gte(top, Tokens.HUD_HEIGHT, "harita şeridin altında")
+
+
+func test_in_game_text_uses_the_one_font() -> void:
+	var game := _game()
+	game._unhandled_input(_key(KEY_F3, true))
+	for layer: Node in [game.hud, game.debug_overlay]:
+		for label: Label in layer.find_children("*", "Label", true, false):
+			assert_eq(label.get_theme_font("font"), UiTheme.REGULAR, label.text)

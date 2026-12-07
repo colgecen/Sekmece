@@ -8,6 +8,7 @@ var _label: Label = Label.new()
 func _init() -> void:
 	layer = 10
 	_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_label.add_theme_font_override("font", UiTheme.REGULAR)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.position = Vector2(Tokens.SPACE_M, Tokens.HUD_HEIGHT + Tokens.SPACE_S)
 	_label.add_theme_font_size_override("font_size", 14)
