@@ -46,19 +46,32 @@ func update(
 	if pool.owned_by(index) >= max_per_tank or pool.count >= pool.capacity:
 		return
 	tank.cooldown = interval_ticks
-	_shoot(index, tanks, walls, pool, events)
+	shoot_from_muzzle(
+		index, tanks, walls, pool, events, tank.turret_angle, bullet_speed, pool.radius, 0
+	)
 
 
-func _shoot(
-	index: int, tanks: Array[TankState], walls: MazeWalls, pool: BulletPool, events: EventQueue
+## Namludan `angle` yönünde atar. `fragment_life` > 0 ise sınıra sayılmayan silah mermisi olur.
+func shoot_from_muzzle(
+	index: int,
+	tanks: Array[TankState],
+	walls: MazeWalls,
+	pool: BulletPool,
+	events: EventQueue,
+	angle: float,
+	speed: float,
+	radius: float,
+	fragment_life: int
 ) -> void:
 	var tank := tanks[index]
-	var dir_x := cos(tank.turret_angle)
-	var dir_y := sin(tank.turret_angle)
+	var dir_x := cos(angle)
+	var dir_y := sin(angle)
 	var reach_x := dir_x * muzzle_offset
 	var reach_y := dir_y * muzzle_offset
-	var speed_x := dir_x * bullet_speed
-	var speed_y := dir_y * bullet_speed
+	var speed_x := dir_x * speed
+	var speed_y := dir_y * speed
+	var normal_radius := pool.radius
+	pool.radius = radius
 
 	# Merkezden namluya süpür: duvara dayalıyken mermi duvarın ötesinde doğmasın.
 	var wall := pool.cast_walls(walls, tank.x, tank.y, reach_x, reach_y)
@@ -70,6 +83,7 @@ func _shoot(
 	events.push(EventQueue.Type.FIRE, spawn_x, spawn_y, index, -1)
 
 	var victim := pool.cast_resting_tanks(tanks, index, tank.x, tank.y, reach_x, reach_y, limit)
+	pool.radius = normal_radius
 	if victim >= 0:
 		# Aynı tick'te zaten vurulmuş tank listede yoktur: ölüm bir kez bildirilir.
 		tanks[victim].alive = false
@@ -82,4 +96,7 @@ func _shoot(
 		var along := speed_x * wall_nx + speed_y * wall_ny
 		speed_x -= 2.0 * along * wall_nx
 		speed_y -= 2.0 * along * wall_ny
-	pool.spawn(spawn_x, spawn_y, speed_x, speed_y, index)
+	if fragment_life > 0:
+		pool.spawn_fragment(spawn_x, spawn_y, speed_x, speed_y, index, radius, fragment_life)
+	else:
+		pool.spawn(spawn_x, spawn_y, speed_x, speed_y, index)

@@ -25,6 +25,7 @@ var gun: Gun
 var pickups: Pickups
 var laser: Laser
 var specials: Specials
+var weapons: WeaponSystem
 
 var _alive_before: PackedByteArray = PackedByteArray()
 
@@ -40,6 +41,7 @@ func _init(config: Config, map: MazeWalls, seed_value: int) -> void:
 	pickups.kinds = Weapon.available()
 	laser = Laser.new(config)
 	specials = Specials.new(config)
+	weapons = WeaponSystem.new(config)
 	bullets = BulletPool.new(
 		BULLET_CAPACITY,
 		config.get_float("bullet.radius"),
@@ -70,6 +72,7 @@ func step(inputs: Array[InputFrame]) -> void:
 	for i in count:
 		var tank := tanks[i]
 		if tank.alive:
+			weapons.prepare(tank, inputs[i])
 			physics.move(tank, inputs[i], walls, dt)
 		else:
 			tank.save_pose()
@@ -80,7 +83,7 @@ func step(inputs: Array[InputFrame]) -> void:
 	for i in count:
 		_alive_before[i] = 1 if tanks[i].alive else 0
 	for i in count:
-		WeaponSystem.fire(self, i, inputs[i], _alive_before[i] != 0)
+		weapons.fire(self, i, inputs[i], _alive_before[i] != 0)
 	specials.update(self)
 	bullets.step(walls, dt, events, tanks)
 	pickups.update(self)
@@ -92,6 +95,7 @@ func give_weapon(index: int, kind: int) -> void:
 	tanks[index].weapon = kind
 	tanks[index].charging = false
 	tanks[index].remote = -1
+	tanks[index].ammo = weapons.gatling_bullets if kind == Weapon.Kind.GATLING else 0
 
 
 ## Tankı öldürür (zaten ölüyse bir şey yapmaz) ve olayı bildirir.
@@ -129,6 +133,7 @@ func state_hash() -> int:
 		data.put_32(tank.weapon)
 		data.put_u8(1 if tank.charging else 0)
 		data.put_32(tank.remote)
+		data.put_32(tank.ammo)
 	data.put_32(bullets.count)
 	for i in bullets.count:
 		data.put_double(bullets.x[i])

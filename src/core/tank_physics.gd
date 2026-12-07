@@ -48,6 +48,7 @@ func move(tank: TankState, input: InputFrame, walls: MazeWalls, dt: float) -> vo
 			speed = speed_forward
 		elif input.thrust < 0:
 			speed = -speed_backward
+	speed *= tank.speed_scale
 	if speed != 0.0:
 		tank.x += cos(tank.angle) * speed * dt
 		tank.y += sin(tank.angle) * speed * dt

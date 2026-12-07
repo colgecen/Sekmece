@@ -24,6 +24,10 @@ var cooldown: int = 0
 var weapon: int = Weapon.Kind.NONE
 ## Lazer nişanı: tuş basılı, bırakınca ateşlenecek.
 var charging: bool = false
+## Silahın kalan atışı (makineli tüfek).
+var ammo: int = 0
+## Hareket hızı çarpanı (ateş ederken yavaşlayan silah).
+var speed_scale: float = 1.0
 ## Elde tutulan silahın havadaki nesnesi (ikinci basışla patlatılır); yoksa -1.
 var remote: int = -1
 
