@@ -22,6 +22,10 @@ godot --path . -- --players=4 --target=5 --seed=7K3M9QX2
 
 F3: FPS, adım süresi, mermi sayısı, harita kodu. Maç bitince Enter: yeni maç.
 
+**Oyun kolu:** takınca kendiliğinden atanır (2 oyuncu 1 kol: 2. oyuncuya). Sol çubuk / D-pad hareket, A ya da sağ tetik ateş, fare modunda sağ çubuk nişan.
+
+**Ayar dosyası** (ayar ekranı Faz 5'te): ilk açılışta `~/.local/share/godot/app_userdata/TankTrouble/settings.json` yazılır. Tuşlar, mod (`classic`/`direction`/`mouse`), `turn_style` (`instant`/`smooth`) ve `gamepad` (`auto`/`none`/numara) elle düzenlenebilir.
+
 ## Bakılacaklar
 
 | Konu | Soru | Senin notun |
@@ -36,6 +40,7 @@ F3: FPS, adım süresi, mermi sayısı, harita kodu. Maç bitince Enter: yeni ma
 | Tur sonu | 1 sn ağır çekim uzun mu, kısa mı? | |
 | Akıcılık | Takılma görüyor musun? Pencerede ve tam ekranda (F11 henüz yok) | |
 | 4 oyuncu tek klavye | Hangi tuşlar birlikte algılanmıyor? | |
+| Oyun kolu | Takınca algılandı mı? Çıkarınca durdu mu? 3 modda eşleme doğru mu? (gerçek kolla hiç denenmedi) | |
 
 Sayı değişikliği isteği `data/balance.json` üzerinden ayrı `fix(config)` commit'i olur.
 
