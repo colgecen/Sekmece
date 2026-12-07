@@ -86,6 +86,14 @@ check_format_lint() {
   fi
 }
 
+# project.godot çeviri dosyalarını listeler ama onları içe aktarmanın kendisi üretir: temiz
+# kopyada ilk geçiş "dosya açılamadı" basar. O geçiş sessiz yapılır, asıl geçiş görünür kalır.
+prime_import() {
+  if [ ! -f locale/translations.en.translation ]; then
+    "$GODOT" --headless --path . --import >/dev/null 2>&1 || true
+  fi
+}
+
 run_gut() {
   local dirs="$1"
   need "$GODOT" "Godot 4.x; GODOT ortam değişkeniyle yol ver"
@@ -93,6 +101,7 @@ run_gut() {
 
   # Yeni class_name eklenince küresel sınıf önbelleği eskir; testler sınıfı bulamaz.
   local cache=".godot/global_script_class_cache.cfg"
+  prime_import
   if [ ! -f "$cache" ] || find src tests tools -name '*.gd' -newer "$cache" -print -quit 2>/dev/null | grep -q .; then
     "$GODOT" --headless --path . --import >/dev/null 2>&1 || true
   fi
@@ -176,6 +185,7 @@ case "$MODE" in
     check_format_lint
     step "godot içe aktarma"
     need "$GODOT" "Godot 4.x; GODOT ortam değişkeniyle yol ver"
+    prime_import
     "$GODOT" --headless --path . --import
     step "unit + sim testleri"
     run_gut "res://tests/unit,res://tests/sim"
