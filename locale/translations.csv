@@ -24,6 +24,7 @@ setup.players,Players,Oyuncular
 setup.player,Player %d,Oyuncu %d
 setup.add_player,Add Player,Oyuncu Ekle
 setup.color,Color,Renk
+setup.color_washed,This color may be hard to see,Bu renk zor seçilebilir
 setup.start,Start,Başlat
 setup.back,Back,Geri
 setup.too_many,Total tanks cannot exceed 8,Toplam tank sayısı 8'i geçemez

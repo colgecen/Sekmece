@@ -130,7 +130,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-053** `feat(ui): add number dial component` ← T-050
   Kabul: U-DIAL-1 yeşil; `UI.md` §5; fare/klavye/gamepad.
 
-- [ ] **T-054** `feat(ui): add color picker with palette and custom color` ← T-050
+- [x] **T-054** `feat(ui): add color picker with palette and custom color` ← T-050
   Kabul: 12 renk + özel (V ≥ 0.35 sıkıştırma); çakışma kuralı (ΔE < 12 otomatik değişim).
 
 - [ ] **T-055** `feat(ui): add match setup screen` ← T-052, T-053, T-054, T-013
