@@ -40,8 +40,8 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-013** `feat(maze): add seed codes and size presets` ← T-010
   Kabul: 8 karakter Crockford base32, gidiş-dönüş, geçersiz giriş reddi; boyut ön ayarları + özel (6x4 … 40x22) sınırları; U-SEED-1, U-MAZE-5 yeşil.
 
-- [ ] **T-014** `feat(game): draw maze and fit camera to screen` ← T-012
-  Kabul: duvarlar tema renginde çizilir; 8x5'ten 40x22'ye ekrana sığar, oran bozulmaz; 1280x720 ve 1920x1080 ekran görüntüsü PR'da.
+- [x] **T-014** `feat(game): draw maze and fit camera to screen` ← T-012
+  Kabul: duvarlar tema renginde çizilir; 8x5'ten 40x22'ye ekrana sığar, oran bozulmaz; 1280x720 ve 1920x1080 ekran görüntüsü `docs/screenshots/` altında.
 
 ## Faz 2: Fizik çekirdeği
 
