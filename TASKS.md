@@ -104,7 +104,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 
 ## Faz 4: Girdi ve ayarlar
 
-- [ ] **T-040** `feat(input): add bindings model with defaults for four players` ← T-031
+- [x] **T-040** `feat(input): add bindings model with defaults for four players` ← T-031
   Kabul: `CONTROLS.md` §3 varsayılanları; `physical_keycode`; mod başına ayrı atama saklanır.
 
 - [ ] **T-041** `feat(input): detect binding conflicts and support swapping` ← T-040

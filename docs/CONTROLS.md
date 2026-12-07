@@ -119,7 +119,7 @@ Sabit (değiştirilemez): `Esc` duraklat/geri, `F11` tam ekran, `F3` hata ayıkl
 }
 ```
 
-Bağlama biçimi: `key:<Godot keycode adı>`, `mouse:<düğme>`, `pad:<aygıt>:<düğme|eksen±>`. Fiziksel tuş konumu (`physical_keycode`) kullanılır, böylece Türkçe Q klavyede de WASD konumu bozulmaz.
+Bağlama biçimi: `key:<Godot keycode adı>` (sağ/sol ayrımı gereken tuşta `:right` / `:left` eki, ör. `key:Shift:right`), `mouse:<düğme>`, `pad:<aygıt>:<düğme|eksen±>`. Fiziksel tuş konumu (`physical_keycode`) kullanılır, böylece Türkçe Q klavyede de WASD konumu bozulmaz.
 
 ## 5. Silah kullanımı
 

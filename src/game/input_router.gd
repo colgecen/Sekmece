@@ -36,7 +36,6 @@ func _init(player_controls: Array[PlayerControls]) -> void:
 		# Tek fare = tek oyuncu; sonrakiler yön moduna düşer.
 		if mouse_player < 0:
 			mouse_player = i
-			players[i].fire = PlayerControls.mouse_code(MOUSE_BUTTON_LEFT)
 		else:
 			players[i].mode = PlayerControls.Mode.DIRECTION
 
@@ -57,7 +56,7 @@ func set_maze(maze: Maze) -> void:
 func handle_event(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null:
-		_set_code(PlayerControls.mouse_code(button.button_index), button.pressed)
+		_set_code(Binding.mouse(button.button_index), button.pressed)
 		if button.pressed and button.button_index == MOUSE_BUTTON_RIGHT:
 			_set_goal()
 		return
@@ -65,9 +64,9 @@ func handle_event(event: InputEvent) -> void:
 	if key == null or key.echo:
 		return
 	# Konum yalnız ayrım gereken tuşlarda (Shift vb.) doludur; iki biçimi de kaydet.
-	_set_code(PlayerControls.code(key.physical_keycode), key.pressed)
+	_set_code(Binding.key(key.physical_keycode), key.pressed)
 	if key.location != KEY_LOCATION_UNSPECIFIED:
-		_set_code(PlayerControls.code(key.physical_keycode, key.location), key.pressed)
+		_set_code(Binding.key(key.physical_keycode, key.location), key.pressed)
 
 
 ## Basılı her şeyi bırak (pencere odağı kaybında tuş takılı kalmasın).
@@ -95,24 +94,41 @@ func _set_code(code: int, pressed: bool) -> void:
 		_held.erase(code)
 
 
-func _is_down(code: int) -> bool:
-	return _held.has(code) or _tapped.has(code)
+## Eylemin iki yuvasından biri basılı mı (ya da bu tick'te basılıp bırakıldı mı).
+func _is_down(controls: PlayerControls, action: String) -> bool:
+	for slot in PlayerControls.SLOTS:
+		var id := controls.get_binding(controls.mode, action, slot)
+		if _held.has(id) or _tapped.has(id):
+			return true
+	return false
 
 
-func _axis(negative: int, positive: int) -> int:
-	return int(_is_down(positive)) - int(_is_down(negative))
+func _was_pressed(controls: PlayerControls, action: String) -> bool:
+	for slot in PlayerControls.SLOTS:
+		if _tapped.has(controls.get_binding(controls.mode, action, slot)):
+			return true
+	return false
+
+
+func _axis(controls: PlayerControls, negative: String, positive: String) -> int:
+	return int(_is_down(controls, positive)) - int(_is_down(controls, negative))
 
 
 func _fill(controls: PlayerControls, frame: InputFrame) -> void:
-	frame.fire = _is_down(controls.fire)
-	frame.fire_pressed = _tapped.has(controls.fire)
+	frame.fire = _is_down(controls, "fire")
+	frame.fire_pressed = _was_pressed(controls, "fire")
+	frame.turn = 0
+	frame.thrust = 0
+	frame.move_x = 0
+	frame.move_y = 0
+	frame.aim_angle = NAN
 	if controls.mode == PlayerControls.Mode.CLASSIC:
-		frame.thrust = _axis(controls.down, controls.up)
-		frame.turn = _axis(controls.left, controls.right)
+		frame.thrust = _axis(controls, "back", "forward")
+		frame.turn = _axis(controls, "left", "right")
 	else:
 		# Ekran koordinatı: doğu +x, güney +y. Karşıt tuşlar birbirini götürür.
-		frame.move_x = _axis(controls.left, controls.right)
-		frame.move_y = _axis(controls.up, controls.down)
+		frame.move_x = _axis(controls, "west", "east")
+		frame.move_y = _axis(controls, "north", "south")
 
 
 func _fill_mouse(controls: PlayerControls, frame: InputFrame, tank: TankState) -> void:
