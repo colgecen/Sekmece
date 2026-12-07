@@ -12,9 +12,15 @@ var parts: int = 0
 var _beam_time: int = 0
 var _reach: float = 0.0
 var _geom: Geom = Geom.new()
-# Tank başına son atışın noktaları ve ekranda kalacağı tick (görünüm için).
-var _beams: Array[PackedFloat64Array] = []
+# Tank başına son atışın noktaları (düz dizi, `_stride` aralıklı), sayısı ve ekranda kalacağı
+# tick (görünüm için). Atış tick içinde olduğundan hepsi kurulumda ayrılır.
+var _beams: PackedFloat64Array = PackedFloat64Array()
+var _beam_size: PackedInt32Array = PackedInt32Array()
 var _beam_left: PackedInt32Array = PackedInt32Array()
+var _stride: int = 0
+# Son iz sürmenin noktaları ve dolu eleman sayısı.
+var _path: PackedFloat64Array = PackedFloat64Array()
+var _path_size: int = 0
 var _half_length: float = 0.0
 var _half_width: float = 0.0
 
@@ -27,16 +33,29 @@ func _init(config: Config) -> void:
 	_reach = float(max_size.x + max_size.y)
 	_half_length = config.get_float("tank.hull_length") / 2.0
 	_half_width = config.get_float("tank.hull_width") / 2.0
+	_stride = (parts + 1) * 2
+	_path.resize(_stride)
+	_beams.resize(_stride * BulletPool.MAX_OWNERS)
+	_beam_size.resize(BulletPool.MAX_OWNERS)
+	_beam_left.resize(BulletPool.MAX_OWNERS)
 
 
 ## Işının köşe noktaları [x0, y0, x1, y1, ...]; ilk nokta tankın merkezidir.
 func trace(sim: Simulation, index: int) -> PackedFloat64Array:
+	_trace(sim, index)
+	return _path.slice(0, _path_size)
+
+
+## trace() gibi, ama noktaları `_path`'e yazar ve bellek ayırmaz.
+func _trace(sim: Simulation, index: int) -> void:
 	var tank := sim.tanks[index]
 	var px := tank.x
 	var py := tank.y
 	var dx := cos(tank.turret_angle)
 	var dy := sin(tank.turret_angle)
-	var points := PackedFloat64Array([px, py])
+	_path[0] = px
+	_path[1] = py
+	_path_size = 2
 	var pool := sim.bullets
 	var bullet_radius := pool.radius
 	pool.radius = radius
@@ -56,44 +75,44 @@ func trace(sim: Simulation, index: int) -> PackedFloat64Array:
 			var along := dx * pool.hit_nx + dy * pool.hit_ny
 			dx -= 2.0 * along * pool.hit_nx
 			dy -= 2.0 * along * pool.hit_ny
-			points.append(px)
-			points.append(py)
+			_path[_path_size] = px
+			_path[_path_size + 1] = py
+			_path_size += 2
 			made += 1
 		else:
 			px += dx * STEP
 			py += dy * STEP
 			travelled += STEP
 	pool.radius = bullet_radius
-	return points
 
 
 ## Atış: ışın boyunca herkes ölür. Sahibi ilk parçada güvendedir (namludan çıkar).
 func fire(sim: Simulation, index: int) -> void:
-	var points := trace(sim, index)
-	while _beams.size() <= index:
-		_beams.append(PackedFloat64Array())
-		_beam_left.append(0)
-	_beams[index] = points
+	_trace(sim, index)
+	for k in _path_size:
+		_beams[index * _stride + k] = _path[k]
+	_beam_size[index] = _path_size
 	_beam_left[index] = _beam_time
-	sim.events.push(EventQueue.Type.LASER, points[0], points[1], index, -1)
+	sim.events.push(EventQueue.Type.LASER, _path[0], _path[1], index, -1)
 	@warning_ignore("integer_division")
-	var segments := points.size() / 2 - 1
+	var segments := _path_size / 2 - 1
 	for segment in segments:
 		var at := segment * 2
 		for victim in sim.tanks.size():
 			if victim == index and segment == 0:
 				continue
 			var tank := sim.tanks[victim]
-			if tank.alive and _crosses(tank, points, at):
+			if tank.alive and _crosses(tank, at):
 				sim.kill(victim, index, tank.x, tank.y)
 
 
+## Son atışın noktaları (görünüm için).
 func beam(index: int) -> PackedFloat64Array:
-	return _beams[index] if index < _beams.size() else PackedFloat64Array()
+	return _beams.slice(index * _stride, index * _stride + _beam_size[index])
 
 
 func beam_ticks(index: int) -> int:
-	return _beam_left[index] if index < _beam_left.size() else 0
+	return _beam_left[index]
 
 
 func update() -> void:
@@ -102,19 +121,19 @@ func update() -> void:
 			_beam_left[i] -= 1
 
 
-func _crosses(tank: TankState, points: PackedFloat64Array, at: int) -> bool:
+func _crosses(tank: TankState, at: int) -> bool:
 	var c := cos(tank.angle)
 	var s := sin(tank.angle)
-	var rx := points[at] - tank.x
-	var ry := points[at + 1] - tank.y
+	var rx := _path[at] - tank.x
+	var ry := _path[at + 1] - tank.y
 	var local_x := rx * c + ry * s
 	var local_y := ry * c - rx * s
 	var out_x := maxf(absf(local_x) - _half_length, 0.0)
 	var out_y := maxf(absf(local_y) - _half_width, 0.0)
 	if out_x * out_x + out_y * out_y < radius * radius:
 		return true
-	var dx := points[at + 2] - points[at]
-	var dy := points[at + 3] - points[at + 1]
+	var dx := _path[at + 2] - _path[at]
+	var dy := _path[at + 3] - _path[at + 1]
 	return _geom.sweep_circle_aabb(
 		local_x,
 		local_y,
