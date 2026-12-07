@@ -23,7 +23,7 @@ Botlar **klasik kontrolü** kullanır (dön, ileri, geri, ateş): kule gövdeye 
 
 1. **Tehdit değerlendirme:** yakındaki her mermiyi (sahibi fark etmez, kendi mermisi dahil) kaçınma ufku boyunca, **çekirdeğin sekme çözücüsünü** kullanarak ileri simüle et. Botun gövde kutusunu keserse tehdit.
 2. **Kaçınma:** botun o an niyet ettiği hareket vurulacaksa, klasik kontrolün 9 hareketinden (bekle, ileri, geri, dönerek ileri/geri, yerinde dönüş) en geç vurulanı seç (kısa ileri benzetim, duvar dahil). Mermi yolları bir kez hesaplanıp botlar arasında paylaşılır (`BulletForecast`). Başkasının mermisini fark etmek tepki süresinin yarısı kadar sürer. Tehdit yoksa 3'e geç.
-3. **Saldırı:** en yakın rakibi seç (yol uzaklığı). Doğrudan ya da 1-3 sekmeli bir atış yolu var mı, her açıyı tara (örn. 5°'lik adımlarla, yalnız yönelebildiği açılar), yol rakibi vuruyorsa **ve botu vurmuyorsa** nişan al (her düşünmede eldeki çözüm, doğrudan açı ve taramadan `rays_per_think` açı denenir: tarama tick'lere yayılır) ve ateş et (tepki süresi + hata uygulanır). Atış simülasyonu mermi ömrünü de hesaba katar.
+3. **Saldırı:** en yakın rakibi seç (yol uzaklığı). Doğrudan ya da 1-3 sekmeli bir atış yolu var mı, her açıyı tara (örn. 5°'lik adımlarla, yalnız yönelebildiği açılar), yol rakibi vuruyorsa **ve botu vurmuyorsa** nişan al (eldeki çözüm her düşünmede doğrulanır; yeni çözüm iki düşünmede bir, doğrudan açı ve taramadan `rays_per_think` açıyla aranır: tarama tick'lere yayılır) ve ateş et (tepki süresi + hata uygulanır). Atış simülasyonu mermi ömrünü de hesaba katar.
 4. **Konumlanma:** atış yoksa rakibe yaklaş: akış alanı (BFS) ile bir sonraki hücreye git, ama **koridor kesişimlerinde** durup köşe kolla: rastgele küçük duraksama.
 5. **Silah:** Kalkan alınınca kendiliğinden başlar. Güdümlü hemen atılır. Frag atış yolu varsa atılır, rakibin yanındayken (ve kendinden uzakken) patlatılır. Lazerde nişan açılır, gövdenin açısı rakibi bulup kendine uğramayınca bırakılır. Makineli yolu yakın rakibe boşaltılır. RC'yi yalnız Zor yönetir (tehdit yokken); diğerleri kör atıp patlatır.
 6. **Kendini vurma kontrolü:** her atıştan önce, simüle edilen mermi yolu botun kendini vurma süresi dolmadan botun gövdesine dönüyorsa atış iptal (Kolay'da bu kontrol gevşek, hata yapabilir).
@@ -40,5 +40,5 @@ Botlar **klasik kontrolü** kullanır (dön, ileri, geri, ateş): kule gövdeye 
 - `BulletTracer`, çekirdek mermi çözücüsüyle **aynı** sonucu verir (1000 rastgele atış: bitiş noktaları ve sekme sayıları eşit).
 - Bot, hareketsiz bir rakibe kapalı koridorda en geç 10 sn içinde isabet eder (Normal).
 - Bot kendi mermisiyle ölme oranı: Zor için < %2, Normal < %6 (1000 tur botlar arası).
-- Bot-bot turnuvası (T-075): 1000 tur, çökme yok, tur süresi ortalaması makul (< 40 sn), **Zor, Kolay'a karşı ≥ %70 kazanır**, Normal Kolay'a karşı ≥ %55.
+- Bot-bot turnuvası (T-075, `scripts/verify.sh fuzz`): 1000 tur, çökme yok, tur süresi ortalaması makul (< 40 sn), **Zor, Kolay'a karşı ≥ %70 kazanır**, Normal Kolay'a karşı ≥ %55.
 - Hiçbir bot 5 sn'den uzun süre duvara itilmiş "takılı" kalmaz (takılma dedektörü).

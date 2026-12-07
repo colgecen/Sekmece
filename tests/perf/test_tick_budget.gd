@@ -1,5 +1,5 @@
 extends GutTest
-## P-TICK-1, P-TICK-2, P-MAZE-1: tick ve harita süreleri. Sonuç tests/perf/results.json.
+## P-TICK-1/2, P-MAZE-1, P-BOT-1: tick, harita ve bot süreleri. Sonuç tests/perf/results.json.
 ## Bütçe aşımı testi düşürmez, "UYARI" yazar (godot-testing); T-027 / T-101 için engeldir.
 
 const RESULTS_PATH := "res://tests/perf/results.json"
@@ -106,6 +106,46 @@ func test_p_maze_1_largest_map() -> void:
 		worst = maxf(worst, (Time.get_ticks_usec() - start) / 1000.0)
 	_report("P-MAZE-1", {"max_ms": worst}, {"max_ms": 50.0})
 	assert_gt(worst, 0.0)
+
+
+## 7 botun bir tick'teki toplam süresi (düşünme tick'leri dağıtılmıştır).
+func test_p_bot_1_seven_bots() -> void:
+	var cfg := _config()
+	var samples := PackedInt64Array()
+	for map_seed in 6:
+		var sim := Simulation.new(cfg, _map(map_seed, Vector2i(18, 10)), map_seed)
+		Spawner.place_tanks(sim, 8, cfg)
+		var squad := BotSquad.new(
+			cfg,
+			sim.walls,
+			map_seed,
+			PackedInt32Array([1, 2, 3, 4, 5, 6, 7]),
+			PackedStringArray(["hard", "hard", "hard", "hard", "hard", "hard", "hard"])
+		)
+		var inputs: Array[InputFrame] = []
+		for i in 8:
+			inputs.append(InputFrame.new())
+		for tick in 600:
+			# Kimse ölmesin: hep 7 bot ölçülür.
+			for tank in sim.tanks:
+				tank.alive = true
+			var start := Time.get_ticks_usec()
+			squad.update(sim, inputs)
+			samples.append(Time.get_ticks_usec() - start)
+			sim.step(inputs)
+	samples.sort()
+	var total := 0
+	for sample in samples:
+		total += sample
+	var result := {
+		"avg_ms": total / 1000.0 / samples.size(),
+		"p90_ms": samples[int(samples.size() * 0.90)] / 1000.0,
+		"p99_ms": samples[int(samples.size() * 0.99)] / 1000.0,
+		"max_ms": samples[samples.size() - 1] / 1000.0,
+		"bots": 7,
+	}
+	_report("P-BOT-1", result, {"avg_ms": 1.0})
+	assert_gt(result.avg_ms, 0.0)
 
 
 func after_all() -> void:

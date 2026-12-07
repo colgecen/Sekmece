@@ -191,7 +191,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-074** `feat(bots): add weapon usage` ← T-072, T-066
   Kabul: BOTS §2 adım 5; silahlar testte kullanılıyor.
 
-- [ ] **T-075** `test(bots): add bot tournament and stuck detector` ← T-073, T-074
+- [x] **T-075** `test(bots): add bot tournament and stuck detector` ← T-073, T-074
   Kabul: 1000 tur çökme yok; Zor→Kolay ≥ %70, Normal→Kolay ≥ %55; takılı kalan bot yok; P-BOT-1 ≤ 1 ms.
 
 ## Faz 8: Tekrar ve antrenman

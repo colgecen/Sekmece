@@ -3,7 +3,7 @@
 #   quick : veri doğrulama + gdformat + gdlint + tests/unit
 #   full  : quick + godot import + tests/unit + tests/sim
 #   bench : tests/perf (sonuç tests/perf/results.json)
-#   fuzz  : tests/sim tam ölçekli fuzz (SIM_FULL=1, birkaç dakika; fizik çekirdeği değişince)
+#   fuzz  : tam ölçekli mermi fuzz'ı ve bot turnuvası (SIM_FULL=1; fizik ya da botlar değişince)
 #   docs  : yalnız veri doğrulama (JSON/CSV)
 #   auto  : değişen dosyalara göre docs ya da full seçer
 # Ortam: GODOT (godot yolu, varsayılan "godot")
@@ -146,6 +146,21 @@ run_fuzz() {
   [ "$failed" -eq 0 ] || fail "fuzz başarısız"
 }
 
+# 1000 turluk bot turnuvası (BOTS §4); oranlar bütün turlardan hesaplandığı için tek süreç.
+run_tournament() {
+  local log
+  log="$(mktemp)"
+  SIM_FULL=1 "$GODOT" --headless --path . -s addons/gut/gut_cmdln.gd \
+    -gtest=res://tests/sim/test_bot_tournament.gd -gexit >"$log" 2>&1 || true
+  grep -E "TURNUVA|\[Failed\]" "$log" || true
+  if grep -qE 'SCRIPT ERROR|Parse Error|Ignoring script|\[GUT ERROR\]' "$log" ||
+    ! grep -q "All tests passed" "$log"; then
+    rm -f "$log"
+    fail "bot turnuvası başarısız"
+  fi
+  rm -f "$log"
+}
+
 resolve_auto() {
   local base changed
   base="$(git merge-base HEAD '@{upstream}' 2>/dev/null || true)"
@@ -193,6 +208,8 @@ case "$MODE" in
   fuzz)
     step "tam ölçekli sim fuzz testleri"
     run_fuzz
+    step "1000 turluk bot turnuvası"
+    run_tournament
     ;;
   bench)
     step "performans testleri"

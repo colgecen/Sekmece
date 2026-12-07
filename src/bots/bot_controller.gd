@@ -38,6 +38,7 @@ var _aim: float = NAN
 var _aim_error: float = 0.0
 var _aim_since: int = 0
 var _scan: int = 0
+var _search_turn: bool = false
 var _wait_to_fire: int = 0
 var _goal_x: float = NAN
 var _goal_y: float = NAN
@@ -145,9 +146,7 @@ func _watch_bullets(sim: Simulation, squad: BotSquad) -> void:
 	dodger.collect(sim, squad.forecast, index, horizon, squad.grace)
 	var planned := INF
 	if dodger.count > 0:
-		planned = dodger.time_to_hit(
-			sim, squad.forecast, index, horizon, _planned_turn, _planned_thrust
-		)
+		planned = dodger.time_to_hit(sim, index, _planned_turn, _planned_thrust)
 	if planned == INF:
 		_threat_since = -1
 		return
@@ -159,7 +158,7 @@ func _watch_bullets(sim: Simulation, squad: BotSquad) -> void:
 	var notice := profile.reaction_ticks / 2
 	if not dodger.has_own and sim.tick - _threat_since < notice:
 		return
-	dodger.choose(sim, squad.forecast, index, horizon)
+	dodger.choose(sim, index)
 	_dodge = profile.think_period
 	_dodge_turn = dodger.turn
 	_dodge_thrust = dodger.thrust
@@ -195,6 +194,11 @@ func _find_shot(sim: Simulation, squad: BotSquad) -> void:
 		return
 	var direct := atan2(other.y - me.y, other.x - me.x)
 	if not is_nan(_aim) and _hits(squad, me, other, _aim):
+		return
+	# Yeni çözüm iki düşünmede bir aranır: atış taraması düşünmenin en pahalı işidir.
+	_search_turn = not _search_turn
+	if not _search_turn:
+		_aim = NAN
 		return
 	if _hits(squad, me, other, direct):
 		_take_aim(sim, direct)

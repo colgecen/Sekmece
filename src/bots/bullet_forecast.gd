@@ -33,6 +33,8 @@ var _px: PackedFloat64Array = PackedFloat64Array()
 var _py: PackedFloat64Array = PackedFloat64Array()
 var _vx: PackedFloat64Array = PackedFloat64Array()
 var _vy: PackedFloat64Array = PackedFloat64Array()
+# Yuvanın en son denetlendiği tick: aynı tick'te diğer botlar yeniden denetlemez.
+var _seen: PackedInt32Array = PackedInt32Array()
 
 
 func _init(config: Config, walls: MazeWalls) -> void:
@@ -40,6 +42,8 @@ func _init(config: Config, walls: MazeWalls) -> void:
 	_dt = 1.0 / config.get_int("sim.tick_hz")
 	_id.resize(SLOTS)
 	_id.fill(-1)
+	_seen.resize(SLOTS)
+	_seen.fill(-1)
 	_count.resize(SLOTS)
 	_end.resize(SLOTS)
 	_end_x.resize(SLOTS)
@@ -59,6 +63,9 @@ func slot_for(sim: Simulation, i: int, horizon: float) -> int:
 	var bullets := sim.bullets
 	var slot := bullets.id[i] % SLOTS
 	var fresh := _id[slot] != bullets.id[i]
+	if not fresh and _seen[slot] == sim.tick and _end[slot] >= _now + horizon:
+		return slot
+	_seen[slot] = sim.tick
 	if not fresh and _end[slot] >= _now:
 		sample(slot, 0.0)
 		var dx := x - bullets.x[i]
@@ -88,6 +95,29 @@ func sample(slot: int, ahead: float) -> void:
 	var past := minf(time, _end[slot]) - _t[k]
 	x = _px[k] + _vx[k] * past
 	y = _py[k] + _vy[k] * past
+
+
+## Yolun (`px`, `py`) noktasına şimdiden `until` saniyeye kadarki en yakın uzaklığı (karesi).
+func approach(slot: int, px: float, py: float, until: float) -> float:
+	sample(slot, 0.0)
+	var from_x := x
+	var from_y := y
+	var best := INF
+	var base := slot * LEGS
+	for leg in range(1, _count[slot]):
+		var time := _t[base + leg] - _now
+		if time <= 0.0:
+			continue
+		if time >= until:
+			break
+		var near := ShotFinder.distance_squared(
+			px, py, from_x, from_y, _px[base + leg], _py[base + leg]
+		)
+		best = minf(best, near)
+		from_x = _px[base + leg]
+		from_y = _py[base + leg]
+	sample(slot, until)
+	return minf(best, ShotFinder.distance_squared(px, py, from_x, from_y, x, y))
 
 
 ## `after` anından sonraki ilk sekme anı (şimdiye göre, sn); `until`'dan önce yoksa `until`.
