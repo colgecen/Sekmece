@@ -99,6 +99,20 @@ bind.conflict,This key is already bound to %s,Bu tuş zaten %s eylemine atanmı�
 bind.swap,Swap,Değiş Tokuş
 bind.cancel,Cancel,İptal
 bind.clear,Clear,Temizle
+bind.empty,-,-
+bind.reserved,Esc F3 and F11 are fixed keys,Esc F3 ve F11 sabit tuşlardır
+bind.hint,Esc cancels - Delete clears,Esc iptal - Delete temizler
+bind.mouse,Mouse %d,Fare %d
+bind.pad_button,Pad %d button %s,Kol %d düğme %s
+bind.pad_axis,Pad %d axis %s,Kol %d eksen %s
+bind.left,left,sol
+bind.right,right,sağ
+ctl.gamepad,Gamepad,Oyun Kolu
+ctl.gamepad_none,None,Yok
+ctl.gamepad_number,Pad %d,Kol %d
+settings.reset_confirm,Press again to reset,Sıfırlamak için tekrar bas
+settings.audio_later,Sound effects arrive later,Ses efektleri henüz yok
+settings.effects_later,Screen shake / tracks / tank numbers are not drawn yet,Sarsıntı / palet izi / tank numarası henüz çizilmiyor
 access.shake,Screen Shake,Ekran Sarsıntısı
 access.slowmo,Slow Motion,Ağır Çekim
 access.contrast,High-Contrast Bullets,Yüksek Kontrast Mermi

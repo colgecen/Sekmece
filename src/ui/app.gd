@@ -30,6 +30,7 @@ func _ready() -> void:
 	_add_pad_menu_buttons()
 	_load_files()
 	I18n.apply(settings.language)
+	apply_video()
 	_root.theme = UiTheme.build()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -55,6 +56,8 @@ func show_screen(screen_name: StringName) -> void:
 			next = MainMenu.new(self)
 		&"setup":
 			next = MatchSetup.new(self)
+		&"settings":
+			next = SettingsScreen.new(self)
 		_:
 			return
 	_replace(next)
@@ -92,6 +95,32 @@ func cycle_language() -> void:
 func save_settings() -> void:
 	if not settings_path.is_empty():
 		settings.save_to(settings_path)
+
+
+## Tam ekran, dikey senkron ve arayüz ölçeği. Başsız çalışmada pencere yoktur.
+func apply_video() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var mode := (
+		DisplayServer.WINDOW_MODE_FULLSCREEN
+		if settings.fullscreen
+		else DisplayServer.WINDOW_MODE_WINDOWED
+	)
+	if DisplayServer.window_get_mode() != mode:
+		DisplayServer.window_set_mode(mode)
+	DisplayServer.window_set_vsync_mode(
+		DisplayServer.VSYNC_ENABLED if settings.vsync else DisplayServer.VSYNC_DISABLED
+	)
+	get_window().content_scale_factor = settings.ui_scale
+
+
+## F11: tam ekran (sabit tuş).
+func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.physical_keycode == KEY_F11:
+		settings.fullscreen = not settings.fullscreen
+		save_settings()
+		apply_video()
 
 
 func quit() -> void:
