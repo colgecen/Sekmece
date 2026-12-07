@@ -28,7 +28,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 
 ## Faz 1: Harita
 
-- [ ] **T-010** `feat(maze): generate maze with iterative backtracker` ← T-004, T-005
+- [x] **T-010** `feat(maze): generate maze with iterative backtracker` ← T-004, T-005
   Kabul: yığın tabanlı (özyinelemesiz), seed ile deterministik; U-MAZE-1, U-MAZE-3 yeşil.
 
 - [ ] **T-011** `feat(maze): remove interior walls while keeping connectivity` ← T-010
