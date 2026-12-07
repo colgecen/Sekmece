@@ -15,14 +15,13 @@ func test_shows_the_menu_in_order_with_play_focused() -> void:
 	assert_eq((_focused() as Button).text, tr("menu.play"))
 
 
-func test_practice_is_disabled_and_skipped_by_navigation() -> void:
+func test_arrows_walk_through_all_four_entries() -> void:
 	var app := _app()
 	await wait_process_frames(2)
-	assert_true(_button(app, tr("menu.practice")).disabled)
-	await _press("ui_down")
-	assert_eq((_focused() as Button).text, tr("menu.settings"))
-	await _press("ui_down")
-	assert_eq((_focused() as Button).text, tr("menu.quit"))
+	assert_false(_button(app, tr("menu.practice")).disabled)
+	for key: String in ["menu.practice", "menu.settings", "menu.quit"]:
+		await _press("ui_down")
+		assert_eq((_focused() as Button).text, tr(key))
 	await _press("ui_up")
 	assert_eq((_focused() as Button).text, tr("menu.settings"))
 

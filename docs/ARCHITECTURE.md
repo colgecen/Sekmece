@@ -54,6 +54,7 @@ src/game/
   input_router.gd       klavye/fare/gamepad -> InputFrame
   binding.gd, binding_editor.gd, player_controls.gd, pad_sticks.gd, settings.gd
   tank_view.gd, bullet_view.gd, maze_view.gd, effects/ (particles, debris, tracks)
+  aim_path.gd           antrenman nişan yolu
   replay_store.gd, replay_player.gd   (kayıt biçimi çekirdekte: core/replay.gd)
 src/ui/
   theme/tokens.gd, theme.tres

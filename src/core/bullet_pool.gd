@@ -199,7 +199,7 @@ func cast_resting_tanks(
 	var best_t := limit
 	for index in tanks.size():
 		var tank := tanks[index]
-		if index == shooter or not tank.alive or tank.shield_ticks > 0:
+		if index == shooter or not tank.alive or tank.shield_ticks > 0 or tank.immortal:
 			continue
 		var cos_a := cos(tank.angle)
 		var sin_a := sin(tank.angle)
@@ -325,7 +325,8 @@ func _load_targets(tanks: Array[TankState]) -> void:
 	)
 	for index in tanks.size():
 		var tank := tanks[index]
-		if not tank.alive:
+		# Ölümsüz tank hedef değildir (kalkanı varsa halka yine yansıtır).
+		if not tank.alive or (tank.immortal and tank.shield_ticks <= 0):
 			continue
 		var k := _targets
 		var shielded := tank.shield_ticks > 0

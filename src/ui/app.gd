@@ -72,6 +72,9 @@ func show_screen(screen_name: StringName) -> void:
 			next = MatchSetup.new(self)
 		&"settings":
 			next = SettingsScreen.new(self)
+		&"practice":
+			start_practice()
+			return
 		_:
 			return
 	_set_overlay(null)
@@ -87,10 +90,21 @@ func start_match(setup: MatchConfig, random_seed: int) -> void:
 	start_game(setup, random_seed)
 
 
+## Antrenman: son seçilen harita boyutu ve renkle tek tank. Son maç ayarı değişmez.
+func start_practice() -> void:
+	var setup := MatchConfig.from_dict(config, settings.last_match)
+	setup.humans = 1
+	setup.bots = 0
+	setup.preset = "classic"
+	setup.seed_code = ""
+	start_game(setup, randi() & SeedCode.MAX_VALUE, true)
+
+
 ## `setup` yoksa oyun komut satırı seçeneklerinden kurulur.
-func start_game(setup: MatchConfig = null, random_seed: int = -1) -> void:
+func start_game(setup: MatchConfig = null, random_seed: int = -1, practice: bool = false) -> void:
 	var game: GameRoot = load("res://src/game/main.tscn").instantiate()
 	game.match_config = setup
+	game.practice = practice
 	game.random_seed = random_seed
 	game.settings = settings
 	game.settings_path = settings_path

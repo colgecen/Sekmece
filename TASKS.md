@@ -202,7 +202,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-081** `feat(replay): add watch last round with slow motion` ← T-080, T-058
   Kabul: maç sonunda "Son Turu İzle"; normal/yavaş; uyumsuz sürüm uyarısı.
 
-- [ ] **T-082** `feat(game): add practice mode with bounce path preview` ← T-037
+- [x] **T-082** `feat(game): add practice mode with bounce path preview` ← T-037
   Kabul: rakipsiz, ölümsüz; nişan yolu 3 sekmeye kadar çizilir (çekirdek çözücüyle, tahmin değil).
 
 ## Faz 9: His ve ses

@@ -15,6 +15,10 @@ var config: Config
 ## Maçın kuralları: temel ayarın üstüne seçilen kural seti; maç boyunca sabittir.
 var rules: Config
 var settings: Settings
+## Antrenman: tek ölümsüz tank, nişan yolu; tur bitmez, kayıt tutulmaz (SPEC §9).
+var practice: bool = false
+## Yalnız antrenmanda; yoksa null.
+var aim_path: AimPath
 ## Maç ayarı; verilmezse komut satırı seçeneklerinden kurulur.
 var match_config: MatchConfig
 ## Harita kodu yoksa kullanılacak tohum (-1: yeni rastgele).
@@ -95,6 +99,9 @@ func _ready() -> void:
 	add_child(maze_view)
 	board = BoardView.new()
 	maze_view.add_child(board)
+	if practice:
+		aim_path = AimPath.new()
+		maze_view.add_child(aim_path)
 	board.bullets.high_contrast = settings.high_contrast
 	board.bullets.sparks_enabled = settings.bounce_sparks
 	_crosshair = Crosshair.new()
@@ -138,8 +145,25 @@ func start_match() -> void:
 	round_number = 0
 	_colors = match_config.tank_colors()
 	_collect_inputs()
-	hud.setup(_colors, match_state.target)
+	_setup_hud()
 	_start_round()
+
+
+## Skor şeridi; antrenmanda skor ve hedef yoktur.
+func _setup_hud() -> void:
+	if practice:
+		hud.setup([] as Array[Color], 0)
+	else:
+		hud.setup(_colors, match_state.target)
+		hud.show_scores(match_state.scores)
+	_show_round()
+
+
+func _show_round() -> void:
+	if practice:
+		hud.show_title(tr("menu.practice"))
+	else:
+		hud.show_round(round_number)
 
 
 func tank_color(index: int) -> Color:
@@ -199,7 +223,8 @@ func advance(delta: float) -> void:
 	for step in stepper.advance(delta, time_scale):
 		router.sample(sim.tanks)
 		squad.update(sim, _inputs)
-		recording.record(_inputs, sim.tanks)
+		if not practice:
+			recording.record(_inputs, sim.tanks)
 		if debug_overlay == null:
 			sim.step(_inputs)
 		else:
@@ -221,6 +246,8 @@ func advance(delta: float) -> void:
 			time_scale = _slow_scale()
 			break
 	board.refresh(sim, stepper.alpha(), delta * time_scale)
+	if aim_path != null:
+		aim_path.refresh(sim.tanks[0])
 	if debug_overlay != null:
 		debug_overlay.refresh(last_step_usec, sim.bullets.count, round_seed)
 
@@ -252,9 +279,7 @@ func apply_settings() -> void:
 		sim.tanks[i].instant_turn = router.players[i].instant_turn
 	board.bullets.high_contrast = settings.high_contrast
 	board.bullets.sparks_enabled = settings.bounce_sparks
-	hud.setup(_colors, match_state.target)
-	hud.show_scores(match_state.scores)
-	hud.show_round(round_number)
+	_setup_hud()
 
 
 ## İnsanlar yönlendiriciden; botların çerçevelerini takım doldurur.
@@ -369,7 +394,10 @@ func _start_round() -> void:
 	router.set_maze(_maze)
 	maze_view.show_walls(walls, rules.get_float("grid.wall_thickness"))
 	board.setup_round(sim, rules, 0, _colors)
-	hud.show_round(round_number)
+	if practice:
+		sim.tanks[0].immortal = true
+		aim_path.setup_round(rules, walls, _colors[0])
+	_show_round()
 
 
 func _make_squad(walls: MazeWalls) -> BotSquad:

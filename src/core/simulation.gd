@@ -112,7 +112,8 @@ func give_weapon(index: int, kind: int) -> void:
 
 ## Tankı öldürür (zaten ölüyse bir şey yapmaz) ve olayı bildirir.
 func kill(victim: int, killer: int, at_x: float, at_y: float) -> void:
-	if not tanks[victim].alive or tanks[victim].shield_ticks > 0:
+	var tank := tanks[victim]
+	if not tank.alive or tank.shield_ticks > 0 or tank.immortal:
 		return
 	tanks[victim].alive = false
 	events.push(EventQueue.Type.DEATH, at_x, at_y, victim, killer)
@@ -148,6 +149,7 @@ func state_hash() -> int:
 		data.put_32(tank.ammo)
 		data.put_u8(1 if tank.frozen else 0)
 		data.put_32(tank.shield_ticks)
+		data.put_u8(1 if tank.immortal else 0)
 	data.put_32(bullets.count)
 	for i in bullets.count:
 		data.put_double(bullets.x[i])

@@ -75,11 +75,16 @@ func setup(colors: Array[Color], target: int) -> void:
 		score.custom_minimum_size.x = 40.0
 		_row.add_child(score)
 		_scores.append(score)
-	_goal.text = tr("hud.goal") % target
+	_goal.text = "" if colors.is_empty() else tr("hud.goal") % target
 
 
 func show_round(number: int) -> void:
 	_round.text = tr("hud.round") % number
+
+
+## Tur numarası yerine sabit başlık (antrenman).
+func show_title(text: String) -> void:
+	_round.text = text
 
 
 func show_scores(scores: PackedInt32Array) -> void:

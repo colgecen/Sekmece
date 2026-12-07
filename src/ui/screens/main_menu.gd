@@ -52,9 +52,7 @@ func _build_menu() -> void:
 	gap.custom_minimum_size.y = Tokens.SPACE_XL
 	list.add_child(gap)
 	_play = _entry(list, "menu.play", func() -> void: navigate.emit(&"setup"))
-	var practice := _entry(list, "menu.practice", func() -> void: pass)
-	practice.disabled = true  # T-082
-	practice.focus_mode = Control.FOCUS_NONE
+	_entry(list, "menu.practice", func() -> void: navigate.emit(&"practice"))
 	_entry(list, "menu.settings", func() -> void: navigate.emit(&"settings"))
 	_entry(list, "menu.quit", func() -> void: app.quit())
 
