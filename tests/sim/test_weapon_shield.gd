@@ -135,3 +135,23 @@ func test_bullets_never_enter_walls_around_shielded_tanks() -> void:
 	gut.p("kalkandan yansıma=%d" % reflections)
 	assert_gt(reflections, 100)
 	assert_eq(inside, 0)
+
+
+func test_bomb_jammed_between_two_shields_keeps_moving_and_explodes_on_time() -> void:
+	var sim := _arena()
+	sim.add_tank(10.0, 10.0, 0.0)
+	sim.add_tank(10.55, 10.0, PI)
+	sim.give_weapon(0, Weapon.Kind.SHIELD)
+	sim.give_weapon(1, Weapon.Kind.SHIELD)
+	sim.give_weapon(0, Weapon.Kind.FRAG)
+	var frames := _frames(sim)
+	_shoot(sim, frames)
+	var seen := {}
+	for tick in 358:
+		sim.step(frames)
+		var slot := sim.specials.first_of(0)
+		if slot >= 0:
+			seen[snappedf(sim.specials.x[slot], 1e-4)] = true
+	assert_gt(seen.size(), 1, "olduğu yerde donmaz")
+	_run(sim, frames, 3)
+	assert_eq(sim.specials.count_of(0), 0, "fitil 3 sn")

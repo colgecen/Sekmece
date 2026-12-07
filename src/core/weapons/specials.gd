@@ -246,11 +246,19 @@ func _update_bomb(sim: Simulation, i: int) -> void:
 	var spared := owner[i] if age[i] <= _grace else -1
 	var shield := pool.cast_shields(sim.tanks, x[i], y[i], dx, dy, limit, spared)
 	if shield >= 0:
-		# Kalkan bombayı patlatmaz, geri yollar.
+		# Kalkan bombayı patlatmaz, geri yollar. Kalan süre de uçulur: iki kalkan arasında
+		# kalan bomba olduğu yerde donmasın.
+		var rest := sim.dt * (1.0 - pool.hit_t)
 		x[i] += dx * pool.hit_t
 		y[i] += dy * pool.hit_t
 		_reflect(i, pool.hit_nx, pool.hit_ny)
+		var back := pool.cast_walls(sim.walls, x[i], y[i], vx[i] * rest, vy[i] * rest)
+		var share := pool.hit_t if back else 1.0
+		x[i] += vx[i] * rest * share
+		y[i] += vy[i] * rest * share
 		pool.radius = normal_radius
+		if back or age[i] >= _fuse:
+			detonate(sim, i)
 		return
 	var victim := pool.cast_resting_tanks(sim.tanks, spared, x[i], y[i], dx, dy, limit)
 	pool.radius = normal_radius
