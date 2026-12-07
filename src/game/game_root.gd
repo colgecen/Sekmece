@@ -21,6 +21,11 @@ var match_config: MatchConfig
 var random_seed: int = -1
 ## Boşsa ayarlar yalnız bellektedir (testler gerçek dosyaya dokunmasın).
 var settings_path: String = Settings.DEFAULT_PATH
+## Boşsa tur kayıtları diske yazılmaz.
+var replay_dir: String = ""
+## Süren turun kaydı ve son biten turunki.
+var recording: Replay
+var last_replay: Replay
 var options: LaunchOptions
 var sim: Simulation
 var stepper: FixedStepper
@@ -55,6 +60,8 @@ var _crosshair: Crosshair
 var _inputs: Array[InputFrame] = []
 var _colors: Array[Color] = []
 var _maze: Maze
+# Maç başında alınan "Özel" kural değerleri (kayda da yazılır).
+var _custom_rules: Dictionary = {}
 
 
 func _ready() -> void:
@@ -122,7 +129,10 @@ func _slow_scale() -> float:
 
 ## Skorları sıfırlar ve ilk turu kurar.
 func start_match() -> void:
-	rules = MatchRules.apply(config, match_config.preset, settings.match_rules)
+	_custom_rules = {}
+	if match_config.preset == MatchRules.CUSTOM:
+		_custom_rules = MatchRules.custom_values(config, settings.match_rules)
+	rules = MatchRules.apply(config, match_config.preset, _custom_rules)
 	match_state = MatchState.new(rules, match_config.tank_count(), match_config.target)
 	tally = MatchTally.new(match_config.tank_count())
 	round_number = 0
@@ -189,6 +199,7 @@ func advance(delta: float) -> void:
 	for step in stepper.advance(delta, time_scale):
 		router.sample(sim.tanks)
 		squad.update(sim, _inputs)
+		recording.record(_inputs, sim.tanks)
 		if debug_overlay == null:
 			sim.step(_inputs)
 		else:
@@ -323,6 +334,7 @@ func _match_decider() -> int:
 
 
 func _finish_round(winner: int) -> void:
+	_keep_recording()
 	match_state.record_round(winner)
 	hud.show_scores(match_state.scores)
 	if match_state.is_over():
@@ -344,20 +356,18 @@ func _next_seed() -> int:
 func _start_round() -> void:
 	round_number += 1
 	time_scale = 1.0
-	var size := match_config.map_size(config)
 	round_seed = _next_seed()
-	var maze := Maze.from_seed(size, round_seed, config.get_float_pair("grid.wall_removal_ratio"))
-	var thickness := config.get_float("grid.wall_thickness")
-	var walls := MazeWalls.build(maze, thickness)
-	sim = Simulation.new(rules, walls, round_seed)
-	Spawner.place_tanks(sim, match_config.tank_count(), rules)
+	recording = _new_recording()
+	# Tur kaydın kendi kurucusuyla kurulur: oynatma aynı başlangıcı üretir.
+	sim = recording.create_simulation(config)
+	var walls := sim.walls
 	for i in match_config.humans:
 		sim.tanks[i].instant_turn = router.players[i].instant_turn
 	squad = _make_squad(walls)
 	round_state = RoundState.new(rules, sim.tanks.size(), _slow_scale())
-	_maze = maze
-	router.set_maze(maze)
-	maze_view.show_walls(walls, thickness)
+	_maze = walls.maze
+	router.set_maze(_maze)
+	maze_view.show_walls(walls, rules.get_float("grid.wall_thickness"))
 	board.setup_round(sim, rules, 0, _colors)
 	hud.show_round(round_number)
 
@@ -369,3 +379,29 @@ func _make_squad(walls: MazeWalls) -> BotSquad:
 		seats.append(match_config.humans + i)
 		levels.append(match_config.difficulty)
 	return BotSquad.new(rules, walls, round_seed, seats, levels)
+
+
+func _new_recording() -> Replay:
+	var colors := PackedStringArray()
+	var levels := PackedStringArray()
+	for i in match_config.tank_count():
+		colors.append(_colors[i].to_html(false))
+		levels.append("" if i < match_config.humans else match_config.difficulty)
+	return Replay.start(
+		ProjectSettings.get_setting("application/config/version"),
+		config,
+		match_config.preset,
+		_custom_rules,
+		match_config.map_size(config),
+		round_seed,
+		colors,
+		levels
+	)
+
+
+## Biten turun kaydı saklanır (son birkaç tur, ARCHITECTURE §4).
+func _keep_recording() -> void:
+	recording.finish(sim.state_hash())
+	last_replay = recording
+	if not replay_dir.is_empty():
+		ReplayStore.new(replay_dir, config.get_int("replay.keep_rounds")).save(last_replay)

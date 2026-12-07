@@ -4,6 +4,7 @@ extends Node
 
 signal quit_requested
 
+const REPLAY_DIR: String = "user://replays"
 const GAME_ARGUMENTS: PackedStringArray = ["players", "modes", "target", "seed"]
 
 var settings_path: String = Settings.DEFAULT_PATH
@@ -93,6 +94,8 @@ func start_game(setup: MatchConfig = null, random_seed: int = -1) -> void:
 	game.random_seed = random_seed
 	game.settings = settings
 	game.settings_path = settings_path
+	# Gerçek ayar dosyası kullanılmıyorsa (testler) tur kayıtları da diske yazılmaz.
+	game.replay_dir = "" if settings_path.is_empty() else REPLAY_DIR
 	_set_overlay(null)
 	_replace(game)
 	add_child(game)

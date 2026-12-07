@@ -196,7 +196,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 
 ## Faz 8: Tekrar ve antrenman
 
-- [ ] **T-080** `feat(replay): record inputs and play back deterministically` ← T-026
+- [x] **T-080** `feat(replay): record inputs and play back deterministically` ← T-026
   Kabul: `.ttr` biçimi (ARCHITECTURE §5); S-DET-3 yeşil; son 3 tur saklanır.
 
 - [ ] **T-081** `feat(replay): add watch last round with slow motion` ← T-080, T-058

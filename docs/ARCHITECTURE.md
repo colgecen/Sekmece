@@ -36,6 +36,7 @@ src/core/
   weapons/              weapon.gd (türler), weapon_system.gd, laser.gd, specials.gd (bomba/füzeler)
   pickups.gd            silah kutuları
   match_rules.gd        kural setlerini temel ayarın üstüne uygular
+  replay.gd             tur kaydı: biçim, yazma, okuma
   flow_field.gd         hücre ızgarasında BFS yol alanı (füze, botlar, sağ tıkla git)
   round_state.gd        tur bitiş kuralı
   match_state.gd        hedef tur sayısı, skor
@@ -53,7 +54,7 @@ src/game/
   input_router.gd       klavye/fare/gamepad -> InputFrame
   binding.gd, binding_editor.gd, player_controls.gd, pad_sticks.gd, settings.gd
   tank_view.gd, bullet_view.gd, maze_view.gd, effects/ (particles, debris, tracks)
-  replay_recorder.gd, replay_player.gd
+  replay_store.gd, replay_player.gd   (kayıt biçimi çekirdekte: core/replay.gd)
 src/ui/
   theme/tokens.gd, theme.tres
   components/number_dial.gd, color_picker.gd, segmented.gd, ...
@@ -99,13 +100,15 @@ func _process(delta: float) -> void:
 ## 5. Replay biçimi (`.ttr`)
 
 ```
-magic "TTR1" | build_version | seed(u64) | config_hash | tank_count
-tank tanımları (renk, mod, bot mu + profil)
-tick_count (u32) | her tick için her tank: InputFrame (1 bayt bit maskesi + isteğe bağlı u16 nişan)
-sonda: state_hash (doğrulama)
+magic "TTR1" | sağlama (FNV-1a, kalanın tamamı)
+build_version | seed(u64) | harita genişlik, yükseklik | kural seti + özel değerler | config_hash
+tank_count | tank başına renk ve bot zorluğu ("" = insan)
+tick_count (u32) | state_hash (doğrulama) | girdi uzunluğu | zstd ile sıkıştırılmış girdiler
 ```
 
-Oynatma: aynı sürümde çekirdeği aynı seed ve girdilerle koştur, son `state_hash` eşleşmezse "uyumsuz kayıt" uyarısı.
+Girdi, tick başına tank başına: 1 bayt hareket (`move_x`, `move_y`, `turn`, `thrust`), 1 bayt bayrak (ateş, ateş basışı, iptal, nişan var, anında dönüş), nişan varsa u16.
+
+Oyun turu `Replay.create_simulation` ile kurar, kayıt da oynatma da aynı yoldan geçer. Oynatma: aynı sürüm ve aynı denge sayıları (`config_hash`) değilse "uyumsuz kayıt" uyarısı; oynatılan turun son `state_hash`'i eşleşmezse yine uyarı. Botlar oynatmada çalışmaz, girdileri kayıttadır.
 
 ## 6. i18n
 
