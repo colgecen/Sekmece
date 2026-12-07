@@ -80,7 +80,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-032** `feat(input): add mouse mode with independent turret` ← T-031
   Kabul: kule `aim_angle`'a anında bakar, gövde hareket yönüne; mermi kule yönünden çıkar; "WASD + fare" ve "sağ tıkla git" çalışır; tek fare = tek oyuncu kuralı.
 
-- [ ] **T-033** `feat(game): drive simulation from the game loop with interpolation` ← T-026
+- [x] **T-033** `feat(game): drive simulation from the game loop with interpolation` ← T-026
   Kabul: `game_root.gd` accumulator + `alpha` interpolasyon; 60/144/240 Hz'de pürüzsüz (elle QA notu); S-DET-2 yeşil; odak kaybında duraklama.
 
 - [ ] **T-034** `feat(tank): draw procedural tank with colors and animations` ← T-033
