@@ -100,3 +100,12 @@ func test_shield_ring_shows_blinks_and_disappears() -> void:
 	sim.tanks[0].shield_ticks = 0
 	board.refresh(sim, 1.0, 0.0)
 	assert_false(ring.visible)
+
+
+func test_weapon_effects_are_drawn_above_the_tanks_and_crates_below() -> void:
+	var sim := _sim()
+	var board := _board(sim)
+	var overlay := board.arsenal.overlay
+	assert_gt(overlay.z_index, board.tank_views[0].z_index)
+	assert_eq(board.arsenal.z_index, 0)
+	assert_lt(board.arsenal.get_index(), board.tank_views[0].get_index())

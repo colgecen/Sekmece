@@ -13,6 +13,8 @@ const PREVIEW_WIDTH: float = 0.012
 const BEAM_WIDTH: float = 0.035
 const REMOTE_RING: float = 0.2
 
+## Işın, mermiler ve yazılar tankların üstünde çizilir; kutular altında kalır.
+var overlay: Node2D = Node2D.new()
 ## Tank renkleri; boşsa varsayılan palet.
 var colors: Array[Color] = []
 
@@ -23,11 +25,17 @@ var _popups: Array[Label] = []
 var _popup_left: PackedFloat64Array = PackedFloat64Array()
 
 
+func _init() -> void:
+	overlay.z_index = 1
+	overlay.draw.connect(_draw_overlay)
+	add_child(overlay)
+
+
 ## Yeni tur: tank sayısı kadar ad etiketi.
 func setup_round(sim: Simulation) -> void:
 	_sim = sim
 	for label in _popups:
-		remove_child(label)
+		overlay.remove_child(label)
 		label.queue_free()
 	_popups.clear()
 	_popup_left.resize(sim.tanks.size())
@@ -44,9 +52,9 @@ func setup_round(sim: Simulation) -> void:
 		label.add_theme_color_override("font_outline_color", Tokens.BG)
 		label.add_theme_constant_override("outline_size", 4)
 		label.visible = false
-		add_child(label)
+		overlay.add_child(label)
 		_popups.append(label)
-	queue_redraw()
+	_redraw()
 
 
 func on_events(sim: Simulation) -> void:
@@ -75,7 +83,12 @@ func refresh(sim: Simulation, delta: float, alpha: float = 1.0) -> void:
 			var size := label.get_minimum_size() * unscale
 			var at := Vector2(sim.tanks[i].x, sim.tanks[i].y - POPUP_LIFT)
 			label.position = at - Vector2(size.x / 2.0, size.y)
+	_redraw()
+
+
+func _redraw() -> void:
 	queue_redraw()
+	overlay.queue_redraw()
 
 
 func popup_text(tank: int) -> String:
@@ -104,7 +117,7 @@ func _draw_path(points: PackedFloat64Array, color: Color, width: float) -> void:
 		var to := Vector2(points[p * 2 + 2], points[p * 2 + 3])
 		if p == 0:
 			from = from.move_toward(to, _sim.gun.muzzle_offset)
-		draw_line(from, to, color, width, true)
+		overlay.draw_line(from, to, color, width, true)
 
 
 ## Havadaki özel mermilerin çizim konumları.
@@ -136,13 +149,13 @@ func _draw_specials() -> void:
 		var tint := _color(specials.owner[i])
 		if specials.type[i] == Specials.Type.BOMB:
 			var r := specials.bomb_radius
-			draw_circle(at, r, Tokens.SURFACE_2, true, -1.0, true)
-			draw_arc(at, r, 0.0, TAU, 24, tint, 0.018, true)
+			overlay.draw_circle(at, r, Tokens.SURFACE_2, true, -1.0, true)
+			overlay.draw_arc(at, r, 0.0, TAU, 24, tint, 0.018, true)
 		else:
 			_draw_missile(at, atan2(specials.vy[i], specials.vx[i]), tint)
 			if specials.type[i] == Specials.Type.REMOTE:
 				# Yönettiğin füze kaybolmasın: çevresinde soluk halka.
-				draw_arc(at, REMOTE_RING, 0.0, TAU, 32, Color(tint, 0.45), 0.015, true)
+				overlay.draw_arc(at, REMOTE_RING, 0.0, TAU, 32, Color(tint, 0.45), 0.015, true)
 
 
 func _draw_missile(at: Vector2, heading: float, tint: Color) -> void:
@@ -153,9 +166,9 @@ func _draw_missile(at: Vector2, heading: float, tint: Color) -> void:
 	var points := PackedVector2Array(
 		[at + forward, at - forward * 0.7 + side, at - forward * 0.7 - side]
 	)
-	draw_colored_polygon(points, tint)
+	overlay.draw_colored_polygon(points, tint)
 	points.append(points[0])
-	draw_polyline(points, Tokens.TEXT, 0.008, true)
+	overlay.draw_polyline(points, Tokens.TEXT, 0.008, true)
 
 
 func crate_count() -> int:
@@ -171,6 +184,11 @@ func _draw() -> void:
 		var corner := Vector2(pickups.x[i], pickups.y[i]) - side / 2.0
 		draw_rect(Rect2(corner, side), Tokens.TEXT_MUTED)
 		draw_rect(Rect2(corner, side).grow(-0.025), Tokens.SURFACE_2, false, 0.02)
+
+
+func _draw_overlay() -> void:
+	if _sim == null:
+		return
 	for i in _previews.size():
 		if not _previews[i].is_empty():
 			_draw_path(_previews[i], Color(_color(i), PREVIEW_ALPHA), PREVIEW_WIDTH)
