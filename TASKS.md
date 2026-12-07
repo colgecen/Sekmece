@@ -45,7 +45,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 
 ## Faz 2: Fizik çekirdeği
 
-- [ ] **T-020** `feat(physics): add swept circle vs aabb and sat obb helpers` ← T-012
+- [x] **T-020** `feat(physics): add swept circle vs aabb and sat obb helpers` ← T-012
   Kabul: U-GEO-1 (40 elle hesaplı durum), U-GEO-2 yeşil; yüz, köşe, teğet, içeride başlama kapsanır.
 
 - [ ] **T-021** `feat(physics): add bullet sweep with reflection and corner handling` ← T-020
