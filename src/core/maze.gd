@@ -64,6 +64,40 @@ static func generate(grid_width: int, grid_height: int, rng: Pcg32) -> Maze:
 	return maze
 
 
+## Ayaktaki iç duvarların [ratio_low, ratio_high] kadarını rastgele siler ve silinen sayıyı döner.
+## Döngü açmak içindir. Duvar silmek bağlantıyı koparamaz; dış çerçeve aday değildir.
+func remove_interior_walls(ratio_low: float, ratio_high: float, rng: Pcg32) -> int:
+	# Aday kodu: dikey duvar için indeks * 2, yatay için indeks * 2 + 1.
+	var candidates := PackedInt32Array()
+	for y in height:
+		for x in range(1, width):
+			if has_vertical_wall(x, y):
+				candidates.append(_vertical_index(x, y) * 2)
+	for y in range(1, height):
+		for x in width:
+			if has_horizontal_wall(x, y):
+				candidates.append(_horizontal_index(x, y) * 2 + 1)
+
+	var total := candidates.size()
+	# Pay (1e-9): 0.2 * 15 = 3.0000000000000004 gibi sonuçlar yukarı yuvarlanmasın.
+	var most := floori(ratio_high * total + 1e-9)
+	var least := mini(ceili(ratio_low * total - 1e-9), most)
+	var count := least + rng.next_bounded(most - least + 1)
+
+	# Kısmi Fisher-Yates: yalnız ilk `count` aday karıştırılır.
+	for i in count:
+		var j := i + rng.next_bounded(total - i)
+		var code := candidates[j]
+		candidates[j] = candidates[i]
+		@warning_ignore("integer_division")
+		var index := code / 2
+		if code % 2 == 0:
+			_vertical[index] = 0
+		else:
+			_horizontal[index] = 0
+	return count
+
+
 func has_vertical_wall(x: int, y: int) -> bool:
 	return _vertical[_vertical_index(x, y)] != 0
 
