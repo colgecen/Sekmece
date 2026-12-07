@@ -1,6 +1,6 @@
 class_name ArsenalView
 extends Node2D
-## Silahlarla ilgili görünümler (hücre birimi): kutular, alınan silahın adı, lazer, bomba.
+## Silahlarla ilgili görünümler (hücre birimi): kutular, silah adı, lazer, bomba, füzeler.
 ## Kutuda ikon yoktur (WEAPONS §1): ne çıktığı alınınca tankın üstünde yazar.
 
 const CRATE_HALF: float = 0.13
@@ -125,15 +125,32 @@ func _special_at(i: int) -> Vector2:
 	)
 
 
-## Bomba: sahibinin renginde halkalı koyu top.
+## Bomba: sahibinin renginde halkalı koyu top. Füze: uçtuğu yöne bakan üçgen.
 func _draw_specials() -> void:
 	var specials := _sim.specials
 	for i in Specials.CAPACITY:
 		if specials.active[i] == 0:
 			continue
 		var at := _special_at(i)
-		draw_circle(at, specials.bomb_radius, Tokens.SURFACE_2, true, -1.0, true)
-		draw_arc(at, specials.bomb_radius, 0.0, TAU, 24, _color(specials.owner[i]), 0.018, true)
+		var tint := _color(specials.owner[i])
+		if specials.type[i] == Specials.Type.BOMB:
+			var r := specials.bomb_radius
+			draw_circle(at, r, Tokens.SURFACE_2, true, -1.0, true)
+			draw_arc(at, r, 0.0, TAU, 24, tint, 0.018, true)
+		else:
+			_draw_missile(at, atan2(specials.vy[i], specials.vx[i]), tint)
+
+
+func _draw_missile(at: Vector2, heading: float, tint: Color) -> void:
+	var length := _sim.specials.missile_radius * 2.4
+	var forward := Vector2.from_angle(heading) * length
+	var side := forward.orthogonal() * 0.55
+	var points := PackedVector2Array(
+		[at + forward, at - forward * 0.7 + side, at - forward * 0.7 - side]
+	)
+	draw_colored_polygon(points, tint)
+	points.append(points[0])
+	draw_polyline(points, Tokens.TEXT, 0.008, true)
 
 
 func crate_count() -> int:

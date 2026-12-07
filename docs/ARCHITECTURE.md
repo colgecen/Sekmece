@@ -35,13 +35,14 @@ src/core/
   gun.gd                ateş kuralları, namlu doğuşu
   weapons/              weapon.gd (türler), weapon_system.gd, laser.gd, specials.gd (bomba/füzeler)
   pickups.gd            silah kutuları
+  flow_field.gd         hücre ızgarasında BFS yol alanı (füze, botlar, sağ tıkla git)
   round_state.gd        tur bitiş kuralı
   match_state.gd        hedef tur sayısı, skor
   spawner.gd            tur başı yerleşimi
   input_frame.gd        girdi yapısı
   event_queue.gd        olay türleri ve kuyruk
 src/bots/
-  bot_controller.gd, bullet_tracer.gd, flow_field.gd, profiles.gd
+  bot_controller.gd, bullet_tracer.gd, profiles.gd
 src/game/
   game_root.gd          sabit adım sürücüsü (accumulator), sahne yönetimi
   input_router.gd       klavye/fare/gamepad -> InputFrame

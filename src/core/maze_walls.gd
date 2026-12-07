@@ -8,6 +8,8 @@ extends RefCounted
 ## Hücre tablosu düz dizilerdir (sıcak yolda bellek ayırmadan gezilir): (x, y) hücresinin
 ## duvarları cell_items[cell_start[i] .. cell_start[i + 1] - 1], i = y * width + x.
 
+## Duvarların üretildiği labirent (hücre bağlantısı: yol bulma için).
+var maze: Maze
 var width: int = 0
 var height: int = 0
 var count: int = 0
@@ -21,13 +23,14 @@ var cell_start: PackedInt32Array = PackedInt32Array()
 var cell_items: PackedInt32Array = PackedInt32Array()
 
 
-static func build(maze: Maze, thickness: float) -> MazeWalls:
+static func build(from: Maze, thickness: float) -> MazeWalls:
 	var walls := MazeWalls.new()
-	walls.width = maze.width
-	walls.height = maze.height
+	walls.maze = from
+	walls.width = from.width
+	walls.height = from.height
 	walls.half_thickness = thickness / 2.0
-	walls._merge_vertical(maze, walls.half_thickness)
-	walls._merge_horizontal(maze, walls.half_thickness)
+	walls._merge_vertical(from, walls.half_thickness)
+	walls._merge_horizontal(from, walls.half_thickness)
 	walls._build_cell_table()
 	return walls
 

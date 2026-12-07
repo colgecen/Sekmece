@@ -1,12 +1,14 @@
 class_name Specials
 extends RefCounted
-## Tek tek yönetilen özel mermiler (WEAPONS §2): frag bombası (ve füzeler).
+## Tek tek yönetilen özel mermiler (WEAPONS §2): frag bombası ve güdümlü füze.
 ## Sabit sayıda yuva; tick içinde bellek ayrılmaz. Tank başına aynı anda en çok 2 nesne.
 
 enum Type { BOMB, HOMING, REMOTE }
 
 const CAPACITY: int = 16
 const PER_TANK: int = 2
+## Bir tick'te füze için en çok sekme.
+const MAX_BOUNCES: int = 8
 
 var active: PackedByteArray = PackedByteArray()
 var type: PackedInt32Array = PackedInt32Array()
@@ -22,8 +24,19 @@ var vx: PackedFloat64Array = PackedFloat64Array()
 var vy: PackedFloat64Array = PackedFloat64Array()
 
 var bomb_radius: float = 0.0
+var missile_radius: float = 0.0
+## Güdümlü füzenin ömrü ve sahibine dokunmadığı süre (tick).
+var missile_life: int = 0
+var owner_grace: int = 0
 
 var _next_serial: int = 0
+var _target: PackedInt32Array = PackedInt32Array()
+# Füze başına yön alanı ve hedef seçimi için ortak alan; hepsi kurulumda ayrılır.
+var _fields: Array[FlowField] = []
+var _reach: FlowField = FlowField.new()
+var _homing_speed: float = 0.0
+var _homing_turn: float = 0.0
+var _refresh_ticks: int = 1
 var _grace: int = 0
 var _bomb_speed: float = 0.0
 var _fuse: int = 0
@@ -47,6 +60,15 @@ func _init(config: Config) -> void:
 	_shard_life = roundi(config.get_float("weapons.frag.shard_life") * hz)
 	_shard_radius = config.get_float("weapons.frag.shard_radius")
 	_shard_jitter = deg_to_rad(config.get_float("weapons.frag.shard_jitter_deg"))
+	missile_radius = config.get_float("weapons.homing.radius")
+	missile_life = roundi(config.get_float("weapons.homing.life") * hz)
+	owner_grace = roundi(config.get_float("weapons.homing.owner_grace") * hz)
+	_homing_speed = config.get_float("weapons.homing.speed")
+	_homing_turn = deg_to_rad(config.get_float("weapons.homing.turn_rate_deg"))
+	_refresh_ticks = config.get_int("weapons.homing.flow_refresh_ticks")
+	_target.resize(CAPACITY)
+	for i in CAPACITY:
+		_fields.append(FlowField.new())
 	active.resize(CAPACITY)
 	type.resize(CAPACITY)
 	owner.resize(CAPACITY)
@@ -110,6 +132,38 @@ func launch_bomb(sim: Simulation, tank_index: int) -> bool:
 	return true
 
 
+## Namludan güdümlü füze atar; atılamazsa false.
+func launch_homing(sim: Simulation, tank_index: int) -> bool:
+	var slot := _free_slot(tank_index)
+	if slot < 0:
+		return false
+	var tank := sim.tanks[tank_index]
+	var dir_x := cos(tank.turret_angle)
+	var dir_y := sin(tank.turret_angle)
+	var reach := sim.gun.muzzle_offset
+	var pool := sim.bullets
+	var normal_radius := pool.radius
+	pool.radius = missile_radius
+	var wall := pool.cast_walls(sim.walls, tank.x, tank.y, dir_x * reach, dir_y * reach)
+	pool.radius = normal_radius
+	var travel := reach * (pool.hit_t if wall else 1.0)
+	_start(slot, Type.HOMING, tank_index, tank.x + dir_x * travel, tank.y + dir_y * travel)
+	vx[slot] = dir_x * _homing_speed
+	vy[slot] = dir_y * _homing_speed
+	if wall:
+		x[slot] += pool.hit_nx * BulletPool.SKIN
+		y[slot] += pool.hit_ny * BulletPool.SKIN
+		_reflect(slot, pool.hit_nx, pool.hit_ny)
+	_retarget(sim, slot)
+	sim.events.push(EventQueue.Type.FIRE, x[slot], y[slot], tank_index, -1)
+	return true
+
+
+## Füzenin kovaladığı tank; yoksa -1.
+func target_of(slot: int) -> int:
+	return _target[slot]
+
+
 func detonate(sim: Simulation, slot: int) -> void:
 	sim.events.push(EventQueue.Type.EXPLOSION, x[slot], y[slot], owner[slot], type[slot])
 	for k in _shards:
@@ -128,8 +182,12 @@ func detonate(sim: Simulation, slot: int) -> void:
 
 func update(sim: Simulation) -> void:
 	for i in CAPACITY:
-		if active[i] != 0:
+		if active[i] == 0:
+			continue
+		if type[i] == Type.BOMB:
 			_update_bomb(sim, i)
+		else:
+			_update_homing(sim, i)
 
 
 func _update_bomb(sim: Simulation, i: int) -> void:
@@ -153,6 +211,107 @@ func _update_bomb(sim: Simulation, i: int) -> void:
 		detonate(sim, i)
 	elif wall or age[i] >= _fuse:
 		detonate(sim, i)
+
+
+func _update_homing(sim: Simulation, i: int) -> void:
+	age[i] += 1
+	if age[i] > missile_life:
+		_remove(sim, i)
+		return
+	prev_x[i] = x[i]
+	prev_y[i] = y[i]
+	if age[i] % _refresh_ticks == 0:
+		_retarget(sim, i)
+	_steer(sim, i)
+	_fly(sim, i, owner_grace)
+
+
+## Sahibine labirent yoluyla en yakın canlı rakibi seçer ve ona yön alanı kurar.
+func _retarget(sim: Simulation, i: int) -> void:
+	var maze := sim.walls.maze
+	var shooter := sim.tanks[owner[i]]
+	_reach.build(maze, _cell(sim, shooter.x, shooter.y))
+	var best := -1
+	var best_distance := 0
+	for index in sim.tanks.size():
+		var tank := sim.tanks[index]
+		if index == owner[i] or not tank.alive:
+			continue
+		var steps := _reach.distance(_cell(sim, tank.x, tank.y))
+		if best < 0 or steps < best_distance:
+			best = index
+			best_distance = steps
+	_target[i] = best
+	if best >= 0:
+		_fields[i].build(maze, _cell(sim, sim.tanks[best].x, sim.tanks[best].y))
+
+
+## Hız yönünü sınırlı dönüşle bir sonraki hücre merkezine (hedef hücrede hedefe) çevirir.
+func _steer(sim: Simulation, i: int) -> void:
+	var target := _target[i]
+	if target < 0 or not sim.tanks[target].alive:
+		return
+	var here := _cell(sim, x[i], y[i])
+	var aim_x := sim.tanks[target].x
+	var aim_y := sim.tanks[target].y
+	if _fields[i].distance(here) > 0:
+		var next := _fields[i].next_cell(here)
+		aim_x = next.x + 0.5
+		aim_y = next.y + 0.5
+	_turn_toward(i, atan2(aim_y - y[i], aim_x - x[i]), _homing_turn * sim.dt)
+
+
+func _turn_toward(i: int, desired: float, most: float) -> void:
+	var heading := atan2(vy[i], vx[i])
+	heading += clampf(angle_difference(heading, desired), -most, most)
+	var speed := sqrt(vx[i] * vx[i] + vy[i] * vy[i])
+	vx[i] = cos(heading) * speed
+	vy[i] = sin(heading) * speed
+
+
+## Füze uçuşu: duvarda seker, değdiği tankı öldürüp yok olur.
+func _fly(sim: Simulation, i: int, spared_ticks: int) -> void:
+	var pool := sim.bullets
+	var normal_radius := pool.radius
+	pool.radius = missile_radius
+	var time_left := sim.dt
+	var spared := owner[i] if age[i] <= spared_ticks else -1
+	for bounce in MAX_BOUNCES:
+		var dx := vx[i] * time_left
+		var dy := vy[i] * time_left
+		var wall := pool.cast_walls(sim.walls, x[i], y[i], dx, dy)
+		var limit := pool.hit_t if wall else 1.0
+		var nx := pool.hit_nx
+		var ny := pool.hit_ny
+		var victim := pool.cast_resting_tanks(sim.tanks, spared, x[i], y[i], dx, dy, limit)
+		x[i] += dx * limit
+		y[i] += dy * limit
+		if victim >= 0:
+			sim.kill(victim, owner[i], sim.tanks[victim].x, sim.tanks[victim].y)
+			sim.events.push(EventQueue.Type.EXPLOSION, x[i], y[i], owner[i], type[i])
+			_remove(sim, i)
+			break
+		if not wall:
+			break
+		x[i] += nx * BulletPool.SKIN
+		y[i] += ny * BulletPool.SKIN
+		_reflect(i, nx, ny)
+		time_left *= 1.0 - limit
+		if time_left < BulletPool.MIN_TIME:
+			break
+	pool.radius = normal_radius
+
+
+func _reflect(i: int, nx: float, ny: float) -> void:
+	var along := vx[i] * nx + vy[i] * ny
+	vx[i] -= 2.0 * along * nx
+	vy[i] -= 2.0 * along * ny
+
+
+func _cell(sim: Simulation, at_x: float, at_y: float) -> Vector2i:
+	return Vector2i(
+		clampi(floori(at_x), 0, sim.walls.width - 1), clampi(floori(at_y), 0, sim.walls.height - 1)
+	)
 
 
 func _free_slot(tank: int) -> int:

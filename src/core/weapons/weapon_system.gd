@@ -49,6 +49,9 @@ func fire(sim: Simulation, index: int, input: InputFrame, alive_at_tick_start: b
 			_frag(sim, index, input)
 		Weapon.Kind.GATLING:
 			_gatling(sim, index, input)
+		Weapon.Kind.HOMING:
+			if input.fire_pressed and sim.specials.launch_homing(sim, index):
+				_spend(tank)
 
 
 ## Basılı tutunca nişan, bırakınca atış.

@@ -162,7 +162,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-063** `feat(weapons): add gatling gun` ← T-060
   Kabul: §2.3; 24 mermi, sapma, yavaşlama; mermi sınırına dahil değil.
 
-- [ ] **T-064** `feat(weapons): add homing missile with flow field` ← T-060
+- [x] **T-064** `feat(weapons): add homing missile with flow field` ← T-060
   Kabul: §2.4; 200 haritada rakibe her zaman ulaşır; akış alanı tampon yeniden kullanır.
 
 - [ ] **T-065** `feat(weapons): add rc missile` ← T-060
