@@ -86,7 +86,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-034** `feat(tank): draw procedural tank with colors and animations` ← T-033
   Kabul: `docs/TANKS.md` §1-4 tam; 12 renk; `tools/tank_preview.tscn` ekran görüntüsü; renk körü simülasyon notu; kare süresi bütçesi.
 
-- [ ] **T-035** `feat(bullet): draw bullets with trails and bounce sparks` ← T-033
+- [x] **T-035** `feat(bullet): draw bullets with trails and bounce sparks` ← T-033
   Kabul: TANKS §3; yüksek kontrast seçeneği; iz sekmede kırılır.
 
 - [ ] **T-036** `feat(game): add round flow with spawn, last-alive and draw` ← T-034, T-035

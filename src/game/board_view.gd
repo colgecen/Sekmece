@@ -4,9 +4,11 @@ extends Node2D
 
 var tank_views: Array[TankView] = []
 var effects: Effects = Effects.new()
+var bullets: BulletsView = BulletsView.new()
 
 
 func _init() -> void:
+	add_child(bullets)
 	add_child(effects)
 
 
@@ -17,6 +19,8 @@ func setup_round(sim: Simulation, config: Config, local_index: int = 0) -> void:
 		view.queue_free()
 	tank_views.clear()
 	effects.clear()
+	bullets.clear()
+	bullets.radius = sim.bullets.radius
 	for i in sim.tanks.size():
 		var view := TankView.new()
 		view.setup(TankPalette.default_for(i), config)
@@ -24,14 +28,18 @@ func setup_round(sim: Simulation, config: Config, local_index: int = 0) -> void:
 		view.spawn(i == local_index)
 		view.refresh(sim.tanks[i], 1.0, 0.0)
 		tank_views.append(view)
+	move_child(bullets, -1)
 	move_child(effects, -1)
 
 
 ## Bir tick'in olaylarını görsele çevirir.
 func on_events(sim: Simulation) -> void:
 	var events := sim.events
+	bullets.on_tick(sim)
 	for e in events.count:
-		if events.type[e] == EventQueue.Type.FIRE:
+		if events.type[e] == EventQueue.Type.BOUNCE:
+			bullets.spark(events.x[e], events.y[e])
+		elif events.type[e] == EventQueue.Type.FIRE:
 			var shooter := events.a[e]
 			tank_views[shooter].fire()
 			effects.smoke(events.x[e], events.y[e], sim.tanks[shooter].turret_angle)
@@ -40,4 +48,5 @@ func on_events(sim: Simulation) -> void:
 func refresh(sim: Simulation, alpha: float, delta: float) -> void:
 	for i in tank_views.size():
 		tank_views[i].refresh(sim.tanks[i], alpha, delta)
+	bullets.refresh(sim, alpha, delta)
 	effects.refresh(delta)

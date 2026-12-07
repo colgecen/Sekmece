@@ -1,5 +1,5 @@
 extends GutTest
-## P-VIEW-1: 8 tank görünümü güncelleme süresi (bütçe 1 ms). Bütçe aşımı "UYARI" yazar.
+## P-VIEW-1: 8 tank + mermilerin görünüm güncelleme süresi (bütçe 1 ms); aşım "UYARI" yazar.
 
 const FRAMES := 600
 

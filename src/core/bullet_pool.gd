@@ -376,7 +376,7 @@ func _advance(
 		var along := speed_x * hit_nx + speed_y * hit_ny
 		speed_x -= 2.0 * along * hit_nx
 		speed_y -= 2.0 * along * hit_ny
-		events.push(EventQueue.Type.BOUNCE, px, py, hit_wall, owner[i])
+		events.push(EventQueue.Type.BOUNCE, px, py, hit_wall, owner[i], id[i])
 		time_left *= 1.0 - hit_t
 		if time_left < MIN_TIME:
 			break

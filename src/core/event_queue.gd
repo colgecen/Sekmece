@@ -16,6 +16,8 @@ var y: PackedFloat64Array = PackedFloat64Array()
 var a: PackedInt32Array = PackedInt32Array()
 ## BOUNCE ve DEATH: merminin sahibi. FIRE: kullanılmaz (-1).
 var b: PackedInt32Array = PackedInt32Array()
+## BOUNCE: merminin kimliği (iz sekme noktasından kırılsın). Diğerlerinde -1.
+var c: PackedInt32Array = PackedInt32Array()
 
 
 func _init() -> void:
@@ -24,9 +26,12 @@ func _init() -> void:
 	y.resize(CAPACITY)
 	a.resize(CAPACITY)
 	b.resize(CAPACITY)
+	c.resize(CAPACITY)
 
 
-func push(event_type: int, at_x: float, at_y: float, first: int, second: int) -> void:
+func push(
+	event_type: int, at_x: float, at_y: float, first: int, second: int, third: int = -1
+) -> void:
 	if count >= CAPACITY:
 		dropped += 1
 		return
@@ -35,6 +40,7 @@ func push(event_type: int, at_x: float, at_y: float, first: int, second: int) ->
 	y[count] = at_y
 	a[count] = first
 	b[count] = second
+	c[count] = third
 	count += 1
 
 
