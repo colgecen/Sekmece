@@ -48,7 +48,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-020** `feat(physics): add swept circle vs aabb and sat obb helpers` ← T-012
   Kabul: U-GEO-1 (40 elle hesaplı durum), U-GEO-2 yeşil; yüz, köşe, teğet, içeride başlama kapsanır.
 
-- [ ] **T-021** `feat(physics): add bullet sweep with reflection and corner handling` ← T-020
+- [x] **T-021** `feat(physics): add bullet sweep with reflection and corner handling` ← T-020
   Kabul: S-BUL-1 (100 000 mermi, tünelleme yok), S-BUL-2, S-BUL-3, S-BUL-4, S-BUL-5, S-BUL-6 yeşil; `diag` sayacı 0.
 
 - [ ] **T-022** `feat(physics): add tank movement with wall collision and sliding` ← T-020

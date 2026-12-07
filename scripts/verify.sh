@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Doğrulama kapısı. Kullanım: scripts/verify.sh [quick|full|bench|docs|auto]
+# Doğrulama kapısı. Kullanım: scripts/verify.sh [quick|full|bench|fuzz|docs|auto]
 #   quick : veri doğrulama + gdformat + gdlint + tests/unit
 #   full  : quick + godot import + tests/unit + tests/sim
 #   bench : tests/perf (sonuç tests/perf/results.json)
+#   fuzz  : tests/sim tam ölçekli fuzz (SIM_FULL=1, birkaç dakika; fizik çekirdeği değişince)
 #   docs  : yalnız veri doğrulama (JSON/CSV)
 #   auto  : değişen dosyalara göre docs ya da full seçer
 # Ortam: GODOT (godot yolu, varsayılan "godot")
@@ -108,6 +109,31 @@ run_gut() {
   [ "$status" -eq 0 ] || exit "$status"
 }
 
+# Tam ölçekli S-BUL-1, ayrı süreçlerde parça parça (GDScript iş parçacıkları hızlandırmıyor).
+run_fuzz() {
+  need "$GODOT" "Godot 4.x; GODOT ortam değişkeniyle yol ver"
+  local shards="${SIM_SHARDS:-4}" i failed=0 dir
+  local pids=()
+  "$GODOT" --headless --path . --import >/dev/null 2>&1 || true
+  dir="$(mktemp -d)"
+  for ((i = 0; i < shards; i++)); do
+    SIM_FULL=1 SIM_SHARDS="$shards" SIM_SHARD="$i" "$GODOT" --headless --path . \
+      -s addons/gut/gut_cmdln.gd -gtest=res://tests/sim/test_bullet_fuzz.gd -gexit \
+      >"$dir/$i.log" 2>&1 &
+    pids+=("$!")
+  done
+  for ((i = 0; i < shards; i++)); do
+    wait "${pids[$i]}" || failed=1
+    grep -E "mermi=|\[Failed\]" "$dir/$i.log" || true
+    if grep -qE 'SCRIPT ERROR|Parse Error|Ignoring script|\[GUT ERROR\]' "$dir/$i.log" ||
+      ! grep -q "All tests passed" "$dir/$i.log"; then
+      failed=1
+    fi
+  done
+  rm -rf "$dir"
+  [ "$failed" -eq 0 ] || fail "fuzz başarısız"
+}
+
 resolve_auto() {
   local base changed
   base="$(git merge-base HEAD '@{upstream}' 2>/dev/null || true)"
@@ -151,12 +177,16 @@ case "$MODE" in
     step "unit + sim testleri"
     run_gut "res://tests/unit,res://tests/sim"
     ;;
+  fuzz)
+    step "tam ölçekli sim fuzz testleri"
+    run_fuzz
+    ;;
   bench)
     step "performans testleri"
     run_gut "res://tests/perf"
     ;;
   *)
-    fail "bilinmeyen mod: $MODE (quick|full|bench|docs|auto)"
+    fail "bilinmeyen mod: $MODE (quick|full|bench|fuzz|docs|auto)"
     ;;
 esac
 

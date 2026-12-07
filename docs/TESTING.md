@@ -47,7 +47,7 @@
 
 | ID | Test | Eşik |
 |---|---|---|
-| S-BUL-1 | **Tünelleme yok:** 100 000 rastgele mermi (konum, açı, hız ≤ 3x maks.), 200 farklı labirent, 2000 tick | mermi merkezi hiçbir tick'te duvar içinde değil (`r − 1e-6`) |
+| S-BUL-1 | **Tünelleme yok:** 100 000 rastgele mermi (konum, açı, hız ≤ 3x maks.), 200 farklı labirent, 2000 tick (`full`: 100 tick; tamamı `verify.sh fuzz`) | mermi merkezi hiçbir tick'te duvar içinde değil (`r − 1e-6`) |
 | S-BUL-2 | **Enerji korunumu:** 10 000 sekme sonrası `|v|` | göreli hata < 1e-9 |
 | S-BUL-3 | **Yansıma açısı:** düz yüzeyde `θ_çıkış = θ_giriş` (rastgele 1000 açı, 4 yüz) | < 1e-9 rad |
 | S-BUL-4 | **Köşe:** tam köşeye, köşeden 1e-6 yana, "T" ve "L" birleşimlerine atış | sızma yok, yansıma fizik kuralıyla tutarlı |

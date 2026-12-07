@@ -11,6 +11,8 @@ extends RefCounted
 var width: int = 0
 var height: int = 0
 var count: int = 0
+## Tüm duvar geometrisi ızgara çizgilerinden en çok bu kadar uzaktadır (çarpışma hızlı yolu).
+var half_thickness: float = 0.0
 var min_x: PackedFloat64Array = PackedFloat64Array()
 var min_y: PackedFloat64Array = PackedFloat64Array()
 var max_x: PackedFloat64Array = PackedFloat64Array()
@@ -23,8 +25,9 @@ static func build(maze: Maze, thickness: float) -> MazeWalls:
 	var walls := MazeWalls.new()
 	walls.width = maze.width
 	walls.height = maze.height
-	walls._merge_vertical(maze, thickness / 2.0)
-	walls._merge_horizontal(maze, thickness / 2.0)
+	walls.half_thickness = thickness / 2.0
+	walls._merge_vertical(maze, walls.half_thickness)
+	walls._merge_horizontal(maze, walls.half_thickness)
 	walls._build_cell_table()
 	return walls
 

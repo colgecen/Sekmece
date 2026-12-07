@@ -106,6 +106,7 @@ ci: run verify full on phase branches
 | `scripts/verify.sh quick` | veri doğrulama (JSON/CSV) + `gdformat --check` + `gdlint` + `tests/unit` | < 30 sn |
 | `scripts/verify.sh full` | quick + Godot içe aktarma + `tests/unit` + `tests/sim` | < 5 dk |
 | `scripts/verify.sh bench` | `tests/perf`, sonuç `tests/perf/results.json` | |
+| `scripts/verify.sh fuzz` | `tests/sim` tam ölçekli fuzz (fizik çekirdeği değişince) | ~10 dk |
 | `scripts/verify.sh docs` | yalnız veri doğrulama (belge/veri değişiklikleri için) | < 5 sn |
 | `scripts/verify.sh auto` | değişen dosyalara göre `docs` ya da `full` seçer (hook'lar bunu kullanır) | |
 
