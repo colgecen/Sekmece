@@ -3,7 +3,9 @@ extends InputTestBase
 
 
 func _game() -> GameRoot:
-	var game: GameRoot = add_child_autofree(load("res://src/game/main.tscn").instantiate())
+	var game: GameRoot = load("res://src/game/main.tscn").instantiate()
+	game.settings_path = ""  # gerçek kullanıcı ayarına dokunma
+	add_child_autofree(game)
 	game.set_process(false)
 	return game
 

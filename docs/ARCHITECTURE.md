@@ -45,6 +45,7 @@ src/bots/
 src/game/
   game_root.gd          sabit adım sürücüsü (accumulator), sahne yönetimi
   input_router.gd       klavye/fare/gamepad -> InputFrame
+  binding.gd, binding_editor.gd, player_controls.gd, pad_sticks.gd, settings.gd
   tank_view.gd, bullet_view.gd, maze_view.gd, effects/ (particles, debris, tracks)
   replay_recorder.gd, replay_player.gd
 src/ui/

@@ -113,7 +113,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-042** `feat(input): add gamepad support with hotplug` ← T-040
   Kabul: Xbox/PlayStation düzeni, ölü bölge 0.25, takınca/çıkarınca olay, çıkarınca duraklama; 3 modda eşleme.
 
-- [ ] **T-043** `feat(config): persist settings with atomic write and recovery` ← T-005
+- [x] **T-043** `feat(config): persist settings with atomic write and recovery` ← T-005
   Kabul: U-SET-1 yeşil (gidiş-dönüş, bozuk dosya → varsayılan + `.bak`, sürüm göçü).
 
 ## Faz 5: Arayüz

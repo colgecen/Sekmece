@@ -45,11 +45,12 @@ static func parse(args: PackedStringArray, config: Config) -> LaunchOptions:
 	return options
 
 
-func controls() -> Array[PlayerControls]:
+## Oyuncuların bu oturumdaki kontrolleri: kayıtlı ayarın kopyası + komut satırı modları.
+func controls(settings: Settings = null) -> Array[PlayerControls]:
+	var source := Settings.new() if settings == null else Settings.from_dict(settings.to_dict())
 	var list: Array[PlayerControls] = []
 	for i in players:
-		var player := PlayerControls.defaults(i)
 		if i < modes.size():
-			player.mode = modes[i]
-		list.append(player)
+			source.players[i].mode = modes[i]
+		list.append(source.players[i])
 	return list

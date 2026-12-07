@@ -7,6 +7,9 @@ extends Node
 const NOTICE_SECONDS: float = 2.5
 
 var config: Config
+var settings: Settings
+## Boşsa ayarlar yalnız bellektedir (testler gerçek dosyaya dokunmasın).
+var settings_path: String = Settings.DEFAULT_PATH
 var options: LaunchOptions
 var sim: Simulation
 var stepper: FixedStepper
@@ -43,16 +46,19 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	options = LaunchOptions.parse(OS.get_cmdline_user_args(), config)
+	_load_settings()
 	stepper = FixedStepper.new(
 		config.get_int("sim.tick_hz"), config.get_int("sim.max_steps_per_frame")
 	)
-	router = InputRouter.new(options.controls())
+	router = InputRouter.new(options.controls(settings))
 	maze_view = MazeView.new()
 	maze_view.name = "MazeView"
 	maze_view.top_inset = Tokens.HUD_HEIGHT
 	add_child(maze_view)
 	board = BoardView.new()
 	maze_view.add_child(board)
+	board.bullets.high_contrast = settings.high_contrast
+	board.bullets.sparks_enabled = settings.bounce_sparks
 	_crosshair = Crosshair.new()
 	add_child(_crosshair)
 	hud = Hud.new()
@@ -61,6 +67,23 @@ func _ready() -> void:
 	router.assign_pads(PackedInt32Array(Input.get_connected_joypads()))
 	Input.joy_connection_changed.connect(on_pad_changed)
 	_update_pointer()
+	if settings.recovered:
+		hud.show_notice(tr("error.settings_corrupt"), NOTICE_SECONDS * 2.0)
+
+
+func _load_settings() -> void:
+	if settings_path.is_empty():
+		settings = Settings.new()
+		return
+	settings = Settings.load_from(settings_path)
+	# İlk açılışta (ya da bozuk dosyadan sonra) elle düzenlenebilsin diye dosya yazılır.
+	if not FileAccess.file_exists(settings_path):
+		settings.save_to(settings_path)
+
+
+## Ağır çekim kapalıysa tur bitişi normal hızda oynar.
+func _slow_scale() -> float:
+	return config.get_float("round.slowmo_scale") if settings.slow_motion else 1.0
 
 
 ## Skorları sıfırlar ve ilk turu kurar.
@@ -118,9 +141,9 @@ func advance(delta: float) -> void:
 		if round_state.update(sim):
 			_finish_round()
 			break
-		if round_state.is_ending() and time_scale == 1.0:
+		if round_state.is_ending() and time_scale > _slow_scale():
 			# Ağır çekim ölüm anında başlar: karenin kalan normal hızlı adımları bırakılır.
-			time_scale = config.get_float("round.slowmo_scale")
+			time_scale = _slow_scale()
 			break
 	board.refresh(sim, stepper.alpha(), delta * time_scale)
 	if debug_overlay != null:
@@ -206,7 +229,7 @@ func _start_round() -> void:
 	Spawner.place_tanks(sim, options.players, config)
 	for i in options.players:
 		sim.tanks[i].instant_turn = router.players[i].instant_turn
-	round_state = RoundState.new(config, sim.tanks.size(), config.get_float("round.slowmo_scale"))
+	round_state = RoundState.new(config, sim.tanks.size(), _slow_scale())
 	router.set_maze(maze)
 	maze_view.show_walls(walls, thickness)
 	board.setup_round(sim, config)

@@ -13,6 +13,7 @@ func _ready() -> void:
 	target.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(target)
 	var game: GameRoot = load("res://src/game/main.tscn").instantiate()
+	game.settings_path = ""
 	target.add_child(game)
 	game.set_process(false)
 	var rng := Pcg32.new(5)
