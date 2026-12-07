@@ -4,6 +4,8 @@ extends UiScreen
 
 const LABEL_WIDTH: float = 140.0
 const PREVIEW_SIZE := Vector2(360, 230)
+## Önizleme bundan dar kalacaksa gizlenir (büyük arayüz ölçeği).
+const PREVIEW_MINIMUM: float = 120.0
 const SIZE_KEYS: Array[String] = [
 	"setup.size.small",
 	"setup.size.medium",
@@ -35,6 +37,8 @@ var _chooser_player: int = -1
 var _warning: Label
 var _notes: Label
 var _random_seed: int = 0
+var _form: VBoxContainer
+var _side: VBoxContainer
 
 
 func _init(owner_app: App) -> void:
@@ -50,6 +54,18 @@ func _init(owner_app: App) -> void:
 
 func _ready() -> void:
 	start_button.grab_focus()
+	resized.connect(_fit_preview)
+	_fit_preview()
+
+
+## Önizleme seçimlerden artan genişliği alır; ekran dışına hiçbir şey itmez.
+func _fit_preview() -> void:
+	var spare := size.x - _form.get_combined_minimum_size().x - Tokens.SPACE_XL * 4.0
+	var width := minf(spare, PREVIEW_SIZE.x)
+	_side.visible = width >= PREVIEW_MINIMUM
+	if _side.visible:
+		preview.custom_minimum_size = PREVIEW_SIZE * (width / PREVIEW_SIZE.x)
+		_notes.custom_minimum_size.x = width
 
 
 func back() -> void:
@@ -126,6 +142,7 @@ func _build() -> void:
 	var form := column()
 	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(form)
+	_form = form
 	_build_rounds(form)
 	_build_map(form)
 	_build_rules(form)
@@ -308,6 +325,7 @@ func _open_chooser(player: int) -> void:
 func _build_side(body: HBoxContainer) -> void:
 	var side := column(Tokens.SPACE_M)
 	body.add_child(side)
+	_side = side
 	preview = MazePreview.new()
 	preview.custom_minimum_size = PREVIEW_SIZE
 	side.add_child(preview)

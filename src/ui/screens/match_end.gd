@@ -18,6 +18,7 @@ var _own_score: Label
 var _others: Array[Array] = []
 var _again: Button
 var _extra: VBoxContainer
+var _page: VBoxContainer
 
 
 func _init(owner_app: App, game: GameRoot) -> void:
@@ -26,9 +27,10 @@ func _init(owner_app: App, game: GameRoot) -> void:
 	_dim.color = Color(0.0, 0.0, 0.0, 0.0)
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_dim)
-	var page := column(Tokens.SPACE_XL)
+	var page := column(Tokens.SPACE_L)
 	page.position = Vector2(Tokens.SPACE_XL * 2.0, Tokens.SPACE_XL * 3.0)
 	add_child(page)
+	_page = page
 	var columns := row(Tokens.SPACE_XL * 2.0)
 	page.add_child(columns)
 	columns.add_child(_own_column(game))
@@ -42,7 +44,16 @@ func _ready() -> void:
 	for each in find_children("*", "Label", true, false):
 		_outline(each)
 	_again.grab_focus()
+	_page.minimum_size_changed.connect(_place_page)
+	resized.connect(_place_page)
+	_place_page()
 	create_tween().tween_property(_dim, "color:a", Tokens.DIM, FADE_SECONDS)
+
+
+## Alçak ekranda (büyük arayüz ölçeği, 8 tank) üst boşluk daralır, düğmeler görünür kalır.
+func _place_page() -> void:
+	var free := size.y - _page.get_combined_minimum_size().y - Tokens.SPACE_S
+	_page.position.y = clampf(free, 0.0, Tokens.SPACE_XL * 3.0)
 
 
 func _outline(node: Label) -> void:

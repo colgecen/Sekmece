@@ -1,6 +1,6 @@
 extends Node
 ## Bir arayüz ekranının görüntüsünü ekran dışı viewport'ta alır.
-## godot --path . tools/ui_screenshot.tscn -- <ekran> <tr|en> <GxY> <çıktı.png>
+## godot --path . tools/ui_screenshot.tscn -- <ekran> <tr|en> <GxY> <çıktı.png> [arayüz ölçeği]
 ## Ekranlar: font (yazı örneği), menu ve App.show_screen'in tanıdığı diğer adlar.
 
 
@@ -11,7 +11,8 @@ func _ready() -> void:
 	TranslationServer.set_locale(args[1])
 	var target := SubViewport.new()
 	target.size = Vector2i(resolution[0].to_int(), resolution[1].to_int())
-	target.size_2d_override = Vector2i(1280, 720)
+	var ui_scale := args[4].to_float() if args.size() > 4 else 1.0
+	target.size_2d_override = Vector2i(roundi(1280.0 / ui_scale), roundi(720.0 / ui_scale))
 	target.size_2d_override_stretch = true
 	target.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(target)
