@@ -1,0 +1,45 @@
+class_name TankState
+extends RefCounted
+## Bir tankın durumu. Konum hücre birimi, açı radyan; hepsi 64-bit.
+
+var x: float = 0.0
+var y: float = 0.0
+var angle: float = 0.0
+## Kule yönü; klasik ve yön modunda gövdeyle aynıdır.
+var turret_angle: float = 0.0
+## Son tick'te gerçekleşen (duvar çözümü sonrası) hız.
+var vx: float = 0.0
+var vy: float = 0.0
+## Tick başı pozu: çizimde ara değerleme ve mermi isabeti için.
+var prev_x: float = 0.0
+var prev_y: float = 0.0
+var prev_angle: float = 0.0
+var prev_turret_angle: float = 0.0
+var alive: bool = true
+## Yeni atışa kalan tick.
+var cooldown: int = 0
+
+
+func place(at_x: float, at_y: float, facing: float) -> void:
+	x = at_x
+	y = at_y
+	angle = wrapf(facing, -PI, PI)
+	turret_angle = angle
+	vx = 0.0
+	vy = 0.0
+	save_pose()
+
+
+func save_pose() -> void:
+	prev_x = x
+	prev_y = y
+	prev_angle = angle
+	prev_turret_angle = turret_angle
+
+
+## Konum ve açıyı tick başına döndürür (çözülemeyen sıkışmada).
+func revert_pose() -> void:
+	x = prev_x
+	y = prev_y
+	angle = prev_angle
+	turret_angle = prev_turret_angle

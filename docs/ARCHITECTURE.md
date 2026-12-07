@@ -26,15 +26,16 @@ src/core/
   maze_walls.gd         duvarları birleştirip dikdörtgen listesi + hücre ızgarası
   seed_code.gd          8 karakter base32 <-> sayı
   maze_size.gd          boyut ön ayarları, özel boyut sınırları
-  geometry.gd           sweep_circle_aabb, sat_obb_aabb, ray_aabb
+  geom.gd               sweep_circle_aabb (r=0: ışın), overlap_obb_aabb, overlap_obb_obb
   simulation.gd         tick döngüsü, durum, state_hash
   tank_state.gd         tank durumu (havuzlu)
+  tank_physics.gd       tank hareketi, tank-duvar çözümü
   bullet_pool.gd        mermi havuzu (struct-of-arrays)
   weapons/              laser.gd, frag.gd, gatling.gd, homing.gd, rc_missile.gd, shield.gd
   pickups.gd            silah kutuları
   round_state.gd        tur/maç kuralları, skor
   input_frame.gd        girdi yapısı
-  events.gd             olay türleri ve kuyruk
+  event_queue.gd        olay türleri ve kuyruk
 src/bots/
   bot_controller.gd, bullet_tracer.gd, flow_field.gd, profiles.gd
 src/game/
