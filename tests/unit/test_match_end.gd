@@ -69,13 +69,13 @@ func test_defeat_and_the_others_sorted_by_score() -> void:
 	)
 
 
-func test_three_buttons_with_play_again_focused_and_replay_disabled() -> void:
+func test_three_buttons_with_play_again_focused() -> void:
 	var pair: Array = await _playing(1)
 	_kill_all_but(pair[1], 0)
 	await wait_process_frames(2)
 	var end := (pair[0] as App).overlay as MatchEnd
 	assert_eq((_focused() as Button).text, tr("end.again"), "girdi hemen etkin")
-	assert_true(_button(end, tr("end.watch")).disabled, "tekrar T-081'de")
+	assert_false(_button(end, tr("end.watch")).disabled)
 	assert_not_null(_button(end, tr("end.menu")))
 
 

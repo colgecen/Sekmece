@@ -5,6 +5,7 @@ extends UiScreen
 
 signal again_requested
 signal menu_requested
+signal watch_requested
 
 const FADE_SECONDS: float = 0.1
 const COLUMN_WIDTH: float = 360.0
@@ -19,10 +20,12 @@ var _others: Array[Array] = []
 var _again: Button
 var _extra: VBoxContainer
 var _page: VBoxContainer
+var _has_replay: bool = false
 
 
 func _init(owner_app: App, game: GameRoot) -> void:
 	super(owner_app)
+	_has_replay = game.last_replay != null
 	_dim = ColorRect.new()
 	_dim.color = Color(0.0, 0.0, 0.0, 0.0)
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -165,8 +168,11 @@ func _buttons() -> HBoxContainer:
 	_again.pressed.connect(again_requested.emit)
 	line.add_child(_again)
 	var watch := button(tr("end.watch"))
-	watch.disabled = true  # T-081
-	watch.focus_mode = Control.FOCUS_NONE
+	watch.pressed.connect(watch_requested.emit)
+	# Kayıt yoksa (olmamalı) düğme sönük kalır ve gezintide atlanır.
+	if not _has_replay:
+		watch.disabled = true
+		watch.focus_mode = Control.FOCUS_NONE
 	line.add_child(watch)
 	var menu := button(tr("end.menu"))
 	menu.pressed.connect(menu_requested.emit)

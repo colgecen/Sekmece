@@ -199,7 +199,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-080** `feat(replay): record inputs and play back deterministically` ← T-026
   Kabul: `.ttr` biçimi (ARCHITECTURE §5); S-DET-3 yeşil; son 3 tur saklanır.
 
-- [ ] **T-081** `feat(replay): add watch last round with slow motion` ← T-080, T-058
+- [x] **T-081** `feat(replay): add watch last round with slow motion` ← T-080, T-058
   Kabul: maç sonunda "Son Turu İzle"; normal/yavaş; uyumsuz sürüm uyarısı.
 
 - [ ] **T-082** `feat(game): add practice mode with bounce path preview` ← T-037

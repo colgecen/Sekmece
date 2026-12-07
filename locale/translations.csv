@@ -140,3 +140,9 @@ weapon.shield,Shield,Kalkan
 bot.name,Bot %d,Bot %d
 error.settings_corrupt,Settings file was damaged and reset,Ayar dosyası bozuktu ve sıfırlandı
 replay.incompatible,This replay was recorded on another version,Bu kayıt başka bir sürümde alınmış
+replay.title,Last Round,Son Tur
+replay.normal,Normal,Normal
+replay.slow,Slow,Yavaş
+replay.restart,Restart,Baştan
+replay.done,Round over,Tur bitti
+replay.mismatch,The recording does not match the original round,Kayıt asıl turla uyuşmadı

@@ -59,7 +59,7 @@ src/ui/
   theme/tokens.gd, theme.tres
   components/number_dial.gd, color_picker.gd, segmented.gd, ...
   app.gd/.tscn (ana sahne), ui_screen.gd
-  screens/main_menu, match_setup, settings_screen, hud, match_end (kodla kurulur)
+  screens/main_menu, match_setup, settings_screen, hud, match_end, replay_viewer (kodla kurulur)
   i18n.gd               dil seçimi
 tests/unit  tests/sim  tests/perf
 data/balance.json       tüm oynanış sayıları

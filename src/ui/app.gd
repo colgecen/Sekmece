@@ -163,16 +163,29 @@ func _load_files() -> void:
 
 ## Biten maç sayılır (terk edilen sayılmaz) ve sonuç ekranı açılır.
 func _show_match_end(winner: int) -> void:
-	var game := screen as GameRoot
 	stats.record_match(winner == 0)
 	if not stats_path.is_empty():
 		stats.save_to(stats_path)
+	_open_match_end()
+
+
+## Sonuç ekranı; tekrar izlemeden dönüşte de açılır (maç yeniden sayılmaz).
+func _open_match_end() -> void:
+	var game := screen as GameRoot
 	var end := MatchEnd.new(self, game)
 	for title: Array in game.tally.titles():
 		end.add_line(tr("title.line") % [tr(title[0]), game.tank_name(title[1]), title[2]])
 	end.again_requested.connect(_play_again, CONNECT_DEFERRED)
 	end.menu_requested.connect(show_screen.bind(&"menu"), CONNECT_DEFERRED)
+	end.watch_requested.connect(_show_replay, CONNECT_DEFERRED)
 	_set_overlay(end)
+
+
+func _show_replay() -> void:
+	var game := screen as GameRoot
+	var viewer := ReplayViewer.new(self, game.last_replay)
+	viewer.closed.connect(_open_match_end, CONNECT_DEFERRED)
+	_set_overlay(viewer)
 
 
 ## Aynı ayarlarla yeni maç; harita kodu verilmediyse yeni haritalar.
