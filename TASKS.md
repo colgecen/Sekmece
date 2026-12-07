@@ -179,7 +179,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-070** `feat(bots): add grid flow field pathfinding` ← T-012
   Kabul: BFS akış alanı, tampon yeniden kullanımı, her hücreye yol bulunur (200 harita).
 
-- [ ] **T-071** `feat(bots): add bullet tracer matching the core solver` ← T-021
+- [x] **T-071** `feat(bots): add bullet tracer matching the core solver` ← T-021
   Kabul: 1000 rastgele atışta çekirdekle **birebir** aynı bitiş/sekme sayısı.
 
 - [ ] **T-072** `feat(bots): add bot controller with difficulty profiles` ← T-070, T-071

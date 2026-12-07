@@ -25,7 +25,7 @@ Konum: `src/bots/`. Botlar insanlarla **aynı** `InputFrame` arayüzünü kullan
 ## 3. Performans
 
 - Bot başına düşünme tick'leri **dağıtılır** (offset), hepsi aynı tick'te düşünmez.
-- Atış taraması en çok 72 açı x sekme simülasyonu. Simülasyon ucuz bir "hafif" çözücüyle yapılır: aynı kod, ama olay üretmeyen, tank dinamiği olmayan bir sürüm (`BulletTracer`).
+- Atış taraması en çok 72 açı x sekme simülasyonu (`BulletTracer`). İki yolu vardır: `advance_ticks` çekirdek çözücünün kendisidir (bit bit aynı); `leg` aynı duvar süpürmesini tick atmadan düz parçalarla yapar ve botların baktığı ilk sekmelerde aynıdır (köşe sekmeleri kaotik olduğundan onlarca sekme sonra ayrışabilir).
 - Bütçe: 7 bot, her düşünme tick'i toplam **≤ 1 ms** (bench ile doğrulanır). Aşarsa açı adımı büyütülür, `think_hz` düşürülür, **zorluk profili değişmez**.
 - Botlar deterministiktir (aynı seed + girdi = aynı davranış), `Pcg32` kullanırlar, replay'de bot girdileri de kayıttan oynanır.
 
