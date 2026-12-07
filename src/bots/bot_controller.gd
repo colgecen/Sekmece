@@ -38,6 +38,14 @@ var _unstick_turn: int = 1
 var _drive_ticks: int = 0
 var _window_x: float = 0.0
 var _window_y: float = 0.0
+# Kaçınma: kalan tick ve uygulanan hareket; ve kaçınma olmasa yapılacak hareket.
+var _dodge: int = 0
+var _dodge_turn: int = 0
+var _dodge_thrust: int = 0
+# Tehdidin ilk görüldüğü tick (-1: tehdit yok).
+var _threat_since: int = -1
+var _planned_turn: int = 0
+var _planned_thrust: int = 0
 
 
 func _init(tank_index: int, bot_profile: BotProfile, rng: Pcg32) -> void:
@@ -69,6 +77,12 @@ func update(sim: Simulation, squad: BotSquad, frame: InputFrame) -> void:
 		_pause -= 1
 	else:
 		_drive(sim, tank, frame)
+	_planned_turn = frame.turn
+	_planned_thrust = frame.thrust
+	if _dodge > 0:
+		_dodge -= 1
+		frame.turn = _dodge_turn
+		frame.thrust = _dodge_thrust
 	if frame.thrust != 0:
 		_drive_ticks += 1
 
@@ -85,6 +99,7 @@ static func _clear(frame: InputFrame) -> void:
 
 
 func _think(sim: Simulation, squad: BotSquad) -> void:
+	_watch_bullets(sim, squad)
 	target = _nearest_opponent(sim, squad)
 	if target < 0:
 		_aim = NAN
@@ -92,6 +107,37 @@ func _think(sim: Simulation, squad: BotSquad) -> void:
 		return
 	_find_shot(sim, squad)
 	_plan_move(sim, squad)
+
+
+## Niyet edilen hareket vurulacaksa en güvenli harekete geçer (BOTS §2.1-2.2).
+func _watch_bullets(sim: Simulation, squad: BotSquad) -> void:
+	_dodge = 0
+	var tank := sim.tanks[index]
+	if tank.shield_ticks > 0 or tank.frozen:
+		return
+	var dodger := squad.dodger
+	var horizon := profile.dodge_horizon
+	dodger.collect(sim, squad.forecast, index, horizon, squad.grace)
+	var planned := INF
+	if dodger.count > 0:
+		planned = dodger.time_to_hit(
+			sim, squad.forecast, index, horizon, _planned_turn, _planned_thrust
+		)
+	if planned == INF:
+		_threat_since = -1
+		return
+	# Başkasının mermisini fark etmek de zaman ister (atış tepkisinin yarısı); kendi attığını
+	# zaten bilir.
+	if _threat_since < 0:
+		_threat_since = sim.tick
+	@warning_ignore("integer_division")
+	var notice := profile.reaction_ticks / 2
+	if not dodger.has_own and sim.tick - _threat_since < notice:
+		return
+	dodger.choose(sim, squad.forecast, index, horizon)
+	_dodge = profile.think_period
+	_dodge_turn = dodger.turn
+	_dodge_thrust = dodger.thrust
 
 
 ## Labirent yoluyla en yakın canlı rakip.

@@ -8,6 +8,10 @@ const RNG_STREAM: int = 0x42_4F_54
 
 var bots: Array[BotController] = []
 var finder: ShotFinder
+var forecast: BulletForecast
+var dodger: Dodger
+## Merminin sahibine dokunmadığı süre (sn).
+var grace: float = 0.0
 var rays_per_think: int = 1
 var scan_step: float = 0.0
 var aim_tolerance: float = 0.0
@@ -29,6 +33,9 @@ func _init(
 	difficulties: PackedStringArray
 ) -> void:
 	finder = ShotFinder.new(config, walls)
+	forecast = BulletForecast.new(config, walls)
+	dodger = Dodger.new(config)
+	grace = config.get_float("bullet.self_hit_grace")
 	rays_per_think = config.get_int("bots.rays_per_think")
 	scan_step = deg_to_rad(config.get_float("bots.angle_scan_step_deg"))
 	aim_tolerance = deg_to_rad(config.get_float("bots.aim_tolerance_deg"))

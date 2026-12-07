@@ -46,6 +46,7 @@ src/bots/
   bot_squad.gd          turun botları, paylaşılan yol alanları
   bot_controller.gd     tek botun kararları
   shot_finder.gd        "bu açıyla ateş edersem ne olur"
+  bullet_forecast.gd, dodger.gd   mermi yolu tahmini ve kaçınma
   bullet_tracer.gd, profiles.gd
 src/game/
   game_root.gd          sabit adım sürücüsü (accumulator), sahne yönetimi

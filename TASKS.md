@@ -185,7 +185,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-072** `feat(bots): add bot controller with difficulty profiles` ← T-070, T-071
   Kabul: BOTS §1-2 (tehdit, saldırı, konumlanma); aynı `InputFrame` arayüzü; deterministik.
 
-- [ ] **T-073** `feat(bots): add bullet dodging` ← T-072
+- [x] **T-073** `feat(bots): add bullet dodging` ← T-072
   Kabul: kaçınma ufku profile göre; Zor kendi mermisiyle ölme < %2.
 
 - [ ] **T-074** `feat(bots): add weapon usage` ← T-072, T-066

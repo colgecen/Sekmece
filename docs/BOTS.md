@@ -15,14 +15,14 @@ Botlar **klasik kontrolü** kullanır (dön, ileri, geri, ateş): kule gövdeye 
 | Düşünme hızı (Hz) | 10 | 20 | 30 |
 | Havada en çok kendi mermisi | 2 | 3 | 3 |
 | Hedefin önüne nişan (0-1) | 0 | 0.5 | 1 |
-| Kendine dönüş denetimi (sn) | 0.6 | 2.0 | 2.5 |
+| Kendine dönüş denetimi (sn) | 0.6 | 2.0 | 4.0 |
 | Kesişimde duraksama olasılığı | 0.4 | 0.2 | 0.1 |
 | Silah kullanımı | basit | normal | gelişmiş |
 
 ## 2. Karar döngüsü (her düşünme tick'inde)
 
 1. **Tehdit değerlendirme:** yakındaki her mermiyi (sahibi fark etmez, kendi mermisi dahil) kaçınma ufku boyunca, **çekirdeğin sekme çözücüsünü** kullanarak ileri simüle et. Botun gövde kutusunu keserse tehdit.
-2. **Kaçınma:** tehdit varsa, 8 yönden hangisinin (ve bekleme) en az tehditle sonuçlandığını bul (kısa ileri simülasyon, tank hareketi dahil). En güvenli yöne git. Tehdit yoksa 3'e geç.
+2. **Kaçınma:** botun o an niyet ettiği hareket vurulacaksa, klasik kontrolün 9 hareketinden (bekle, ileri, geri, dönerek ileri/geri, yerinde dönüş) en geç vurulanı seç (kısa ileri benzetim, duvar dahil). Mermi yolları bir kez hesaplanıp botlar arasında paylaşılır (`BulletForecast`). Başkasının mermisini fark etmek tepki süresinin yarısı kadar sürer. Tehdit yoksa 3'e geç.
 3. **Saldırı:** en yakın rakibi seç (yol uzaklığı). Doğrudan ya da 1-3 sekmeli bir atış yolu var mı, her açıyı tara (örn. 5°'lik adımlarla, yalnız yönelebildiği açılar), yol rakibi vuruyorsa **ve botu vurmuyorsa** nişan al (her düşünmede eldeki çözüm, doğrudan açı ve taramadan `rays_per_think` açı denenir: tarama tick'lere yayılır) ve ateş et (tepki süresi + hata uygulanır). Atış simülasyonu mermi ömrünü de hesaba katar.
 4. **Konumlanma:** atış yoksa rakibe yaklaş: akış alanı (BFS) ile bir sonraki hücreye git, ama **koridor kesişimlerinde** durup köşe kolla: rastgele küçük duraksama.
 5. **Silah:** `WEAPONS.md` kullanımı: Kalkan tehdit varsa, Güdümlü her zaman, Frag rakip yakın duvarın yanındaysa, Lazer atış yolu varsa, Makineli yakın mesafede, RC yalnız Zor'da ve güvenli ise.
