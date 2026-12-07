@@ -74,7 +74,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-030** `feat(input): add input frame and classic control mode` ← T-026
   Kabul: klasik mod sim'e bağlı; geri tuşu yüzü **döndürmez**; hız ve dönüş `balance.json`'dan; birim testi yeşil.
 
-- [ ] **T-031** `feat(input): add direction mode with instant and smooth turning` ← T-030
+- [x] **T-031** `feat(input): add direction mode with instant and smooth turning` ← T-030
   Kabul: 8 yön eşlemesi, karşıt tuş iptali, anında modda aynı-tick dönüş+hareket, akıcı modda `cos` hız çarpanı, durunca yönü koruma; S-TNK-4 yeşil.
 
 - [ ] **T-032** `feat(input): add mouse mode with independent turret` ← T-031

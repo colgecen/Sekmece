@@ -16,6 +16,8 @@ var prev_y: float = 0.0
 var prev_angle: float = 0.0
 var prev_turret_angle: float = 0.0
 var alive: bool = true
+## Yön modunda anında (true) ya da akıcı dönüş; klasik modda etkisizdir.
+var instant_turn: bool = true
 ## Yeni atışa kalan tick.
 var cooldown: int = 0
 

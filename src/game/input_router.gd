@@ -61,5 +61,10 @@ func _axis(negative: int, positive: int) -> int:
 func _fill(controls: PlayerControls, frame: InputFrame) -> void:
 	frame.fire = _is_down(controls.fire)
 	frame.fire_pressed = _tapped.has(controls.fire)
-	frame.thrust = _axis(controls.down, controls.up)
-	frame.turn = _axis(controls.left, controls.right)
+	if controls.mode == PlayerControls.Mode.CLASSIC:
+		frame.thrust = _axis(controls.down, controls.up)
+		frame.turn = _axis(controls.left, controls.right)
+	else:
+		# Ekran koordinatı: doğu +x, güney +y. Karşıt tuşlar birbirini götürür.
+		frame.move_x = _axis(controls.left, controls.right)
+		frame.move_y = _axis(controls.up, controls.down)

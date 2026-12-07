@@ -34,16 +34,20 @@ static func from_config(config: Config) -> TankPhysics:
 	return physics
 
 
-## Klasik mod: dön, ilerle, duvarlardan çık. Teğet hareket korunur, tank duvarda kayar.
+## Dön, ilerle, duvarlardan çık. Teğet hareket korunur, tank duvarda kayar.
+## move_x/move_y doluysa yön modu, değilse klasik (turn/thrust) uygulanır.
 func move(tank: TankState, input: InputFrame, walls: MazeWalls, dt: float) -> void:
 	tank.save_pose()
-	if input.turn != 0:
-		tank.angle = wrapf(tank.angle + input.turn * turn_rate * dt, -PI, PI)
 	var speed := 0.0
-	if input.thrust > 0:
-		speed = speed_forward
-	elif input.thrust < 0:
-		speed = -speed_backward
+	if input.move_x != 0 or input.move_y != 0:
+		speed = _steer(tank, atan2(input.move_y, input.move_x), dt)
+	else:
+		if input.turn != 0:
+			tank.angle = wrapf(tank.angle + input.turn * turn_rate * dt, -PI, PI)
+		if input.thrust > 0:
+			speed = speed_forward
+		elif input.thrust < 0:
+			speed = -speed_backward
 	if speed != 0.0:
 		tank.x += cos(tank.angle) * speed * dt
 		tank.y += sin(tank.angle) * speed * dt
@@ -53,6 +57,18 @@ func move(tank: TankState, input: InputFrame, walls: MazeWalls, dt: float) -> vo
 		reverts += 1
 	tank.vx = (tank.x - tank.prev_x) / dt
 	tank.vy = (tank.y - tank.prev_y) / dt
+
+
+## Yön modu: hedef yöne dönüşü uygular ve bu tick'in hızını döner (CONTROLS §2.2).
+func _steer(tank: TankState, target: float, dt: float) -> float:
+	if tank.instant_turn:
+		tank.angle = wrapf(target, -PI, PI)
+		return speed_forward
+	var remaining := angle_difference(tank.angle, target)
+	var turn := clampf(remaining, -turn_rate * dt, turn_rate * dt)
+	tank.angle = wrapf(tank.angle + turn, -PI, PI)
+	# Hizalanana kadar yavaş; arkaya dönerken yerinde döner.
+	return speed_forward * clampf(cos(remaining - turn), 0.0, 1.0)
 
 
 ## Canlı tankları birbirinden ayırır; herkes hareket ettikten sonra çağrılır.
