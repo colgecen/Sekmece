@@ -28,6 +28,7 @@ src/core/
   maze_size.gd          boyut ön ayarları, özel boyut sınırları
   geom.gd               sweep_circle_aabb (r=0: ışın), overlap_obb_aabb, overlap_obb_obb
   simulation.gd         tick döngüsü, durum, state_hash
+  fixed_stepper.gd      kare süresi -> sabit adım sayısı, alpha
   tank_state.gd         tank durumu (havuzlu)
   tank_physics.gd       tank hareketi, tank-duvar çözümü
   bullet_pool.gd        mermi havuzu (struct-of-arrays), sekme ve isabet

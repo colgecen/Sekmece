@@ -63,7 +63,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-025** `feat(physics): add muzzle spawn ray and fire rules` ← T-024
   Kabul: S-FIRE-1, S-FIRE-2, S-FIRE-3 (duvar dibinde ateş), S-BUL-7 yeşil; 5 mermi / 0.25 sn / 10 sn `balance.json`'dan.
 
-- [ ] **T-026** `feat(core): add fixed step simulation driver with state hash` ← T-025
+- [x] **T-026** `feat(core): add fixed step simulation driver with state hash` ← T-025
   Kabul: `Simulation.step`, olay kuyruğu, `state_hash()`; S-DET-1 (10 000 tick x 2), S-DET-2 (çizim hızı bağımsızlığı) yeşil.
 
 - [ ] **T-027** `test(physics): add performance benchmarks and budget gate` ← T-026

@@ -1,0 +1,115 @@
+class_name Simulation
+extends RefCounted
+## Oyunun deterministik çekirdeği. Durum yalnız step() ile değişir (PHYSICS §3, §11).
+## Aynı ayar + harita + tohum + girdi dizisi = birebir aynı sonuç.
+
+## Havadaki toplam mermi sınırı (silah parçaları için de pay bırakır).
+const BULLET_CAPACITY: int = 256
+# FNV-1a 64-bit sabitleri (işaretli int karşılıkları).
+const FNV_OFFSET: int = -3750763034362895579
+const FNV_PRIME: int = 1099511628211
+
+var dt: float = 0.0
+var tick: int = 0
+var walls: MazeWalls
+var tanks: Array[TankState] = []
+var bullets: BulletPool
+## Son step()'in olayları; bir sonraki step() temizler.
+var events: EventQueue = EventQueue.new()
+var rng: Pcg32
+var physics: TankPhysics
+var gun: Gun
+
+var _alive_before: PackedByteArray = PackedByteArray()
+
+
+func _init(config: Config, map: MazeWalls, seed_value: int) -> void:
+	var tick_hz := config.get_int("sim.tick_hz")
+	dt = 1.0 / tick_hz
+	walls = map
+	rng = Pcg32.new(seed_value)
+	physics = TankPhysics.from_config(config)
+	gun = Gun.from_config(config)
+	bullets = BulletPool.new(
+		BULLET_CAPACITY,
+		config.get_float("bullet.radius"),
+		roundi(config.get_float("bullet.lifetime") * tick_hz)
+	)
+	bullets.set_hit_rules(
+		physics.half_length,
+		physics.half_width,
+		roundi(config.get_float("bullet.self_hit_grace") * tick_hz)
+	)
+
+
+## Tankı ekler ve indeksini döner. Yerleşimin duvar ve tanklarla çakışmaması çağıranındır.
+func add_tank(x: float, y: float, angle: float) -> int:
+	var tank := TankState.new()
+	tank.place(x, y, angle)
+	tanks.append(tank)
+	_alive_before.resize(tanks.size())
+	return tanks.size() - 1
+
+
+## Bir sabit adım. `inputs[i]` i numaralı tankın girdisidir.
+func step(inputs: Array[InputFrame]) -> void:
+	assert(inputs.size() >= tanks.size(), "her tank için girdi gerekli")
+	events.clear()
+	var count := tanks.size()
+	# Tanklar: hareket + duvar, sonra birbirleri.
+	for i in count:
+		var tank := tanks[i]
+		if tank.alive:
+			physics.move(tank, inputs[i], walls, dt)
+		else:
+			tank.save_pose()
+	physics.resolve_tanks(tanks, walls, dt)
+	# Ateş, sonra mermiler (yeni doğan mermi aynı tick'te ilerler).
+	for i in count:
+		_alive_before[i] = 1 if tanks[i].alive else 0
+	for i in count:
+		gun.update(i, tanks, inputs[i], walls, bullets, events, _alive_before[i] != 0)
+	bullets.step(walls, dt, events, tanks)
+	tick += 1
+
+
+func alive_count() -> int:
+	var alive := 0
+	for tank in tanks:
+		if tank.alive:
+			alive += 1
+	return alive
+
+
+## Tüm oyun durumunun 64-bit özeti (determinizm ve tekrar doğrulaması). Tick içinde çağrılmaz.
+func state_hash() -> int:
+	var data := StreamPeerBuffer.new()
+	data.put_64(tick)
+	data.put_64(rng.get_state())
+	data.put_64(rng.get_inc())
+	data.put_32(tanks.size())
+	for tank in tanks:
+		data.put_double(tank.x)
+		data.put_double(tank.y)
+		data.put_double(tank.angle)
+		data.put_double(tank.turret_angle)
+		data.put_double(tank.vx)
+		data.put_double(tank.vy)
+		data.put_u8(1 if tank.alive else 0)
+		data.put_32(tank.cooldown)
+	data.put_32(bullets.count)
+	for i in bullets.count:
+		data.put_double(bullets.x[i])
+		data.put_double(bullets.y[i])
+		data.put_double(bullets.vx[i])
+		data.put_double(bullets.vy[i])
+		data.put_32(bullets.age[i])
+		data.put_32(bullets.owner[i])
+	return fnv1a(data.data_array)
+
+
+static func fnv1a(bytes: PackedByteArray) -> int:
+	var value := FNV_OFFSET
+	for byte in bytes:
+		value = (value ^ byte) * FNV_PRIME
+	return value

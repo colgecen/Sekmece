@@ -26,19 +26,22 @@ static func from_config(config: Config) -> Gun:
 
 
 ## Bir tankın bu tick'teki ateş isteğini işler. Her tick her tank için bir kez çağrılır.
+## `alive_at_tick_start`: aynı tick'te daha önce vurulan tank da ateşini yapabilsin (sıra
+## avantajı olmasın).
 func update(
 	index: int,
 	tanks: Array[TankState],
 	input: InputFrame,
 	walls: MazeWalls,
 	pool: BulletPool,
-	events: EventQueue
+	events: EventQueue,
+	alive_at_tick_start: bool = false
 ) -> void:
 	var tank := tanks[index]
 	if tank.cooldown > 0:
 		tank.cooldown -= 1
 	var wants := input.fire_pressed or (auto_fire and input.fire)
-	if not wants or not tank.alive or tank.cooldown > 0:
+	if not wants or not (tank.alive or alive_at_tick_start) or tank.cooldown > 0:
 		return
 	if pool.owned_by(index) >= max_per_tank or pool.count >= pool.capacity:
 		return
@@ -68,6 +71,7 @@ func _shoot(
 
 	var victim := pool.cast_resting_tanks(tanks, index, tank.x, tank.y, reach_x, reach_y, limit)
 	if victim >= 0:
+		# Aynı tick'te zaten vurulmuş tank listede yoktur: ölüm bir kez bildirilir.
 		tanks[victim].alive = false
 		events.push(EventQueue.Type.DEATH, tanks[victim].x, tanks[victim].y, victim, index)
 		return
