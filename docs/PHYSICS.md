@@ -94,11 +94,13 @@ Tank gövdesi: döndürülmüş dikdörtgen (OBB) `L x W = 0.40 x 0.28 c`, merke
 ```
 hız hesabı → yeni konum ve açı (önceden hesaplanmış)
 tekrarla en çok 4 kez:
-    for w in yakın duvarlar (tank AABB'si ile süzülmüş):
-        (çakışıyor?, MTV) = sat_obb_aabb(tank, w)
-        if çakışıyor: konum += MTV ; hızın MTV doğrultusundaki bileşeni sıfırlanır (kalan bileşen = kayma)
-    hiç çakışma kalmadıysa çık
+    yakın duvarlar (tank AABB'si ile süzülmüş) içinde MTV'si EN BÜYÜK çakışmayı bul
+    yoksa çık
+    konum += MTV            # normal bileşen silinir, teğet bileşen kalır = kayma
+hâlâ çakışma varsa tank tick başı pozuna döner (asla gömülü kalmaz)
 ```
+
+Neden "en büyük": dik bir duvarın kare ucu, düz duvarın yüzüyle aynı hizada biter. Duvarlar sırayla itilirse tank bu iç kenara takılır (hayalet çarpışma). Aynı yüzde düz duvarın itmesi her zaman en az o uç kadar büyüktür, önce o uygulanınca uçla çakışma kalmaz.
 
 - SAT, 4 eksen (OBB 2 + AABB 2). MTV = en küçük penetrasyonlu eksen.
 - Kayma doğal çıkar: normal bileşeni silinir, teğet bileşen korunur.
