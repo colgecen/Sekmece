@@ -100,3 +100,10 @@ Vurulan tank **6 parçaya** ayrılır: gövde (2 yarım), kule, namlu, 2 palet. 
 - [ ] Önizleme sahnesi ekran görüntüsü PR'a eklendi
 - [ ] 8 tank + 5'er mermi sahnede CPU kare süresi < 1 ms (çizim kısmı)
 - [ ] Ölüm animasyonu çekirdek RNG'sini ve determinizm testini etkilemiyor
+
+## 9. Ölçüm notları (T-034)
+
+- **Renk körlüğü** (`python3 tools/check_palette.py`, Machado 2009 + CIEDE2000, eşik ΔE 12): ayırt edilebilen en büyük küme normal 12, deutan 8, protan 8, tritan 9. Tritanda P1 mavi ile P3 yeşil ΔE 11.8 (sınırda).
+- **Kenar yumuşatma:** Compatibility (GLES3) 2D MSAA desteklemiyor (motor uyarı veriyor). Dolguların çevresine aynı renkte ince yumuşatılmış çizgi çizilir; namlu gibi ince eğik kenarlarda küçük basamak görülebilir.
+- **Küçük ölçek:** 0.25x'te namlu koyu gri olduğu için ön yön zor okunur; en büyük harita 1280x720'de yaklaşık 0.33x ölçeğe denk gelir.
+- Ölüm animasyonu T-090'dadır; ölen tank şimdilik gizlenir.

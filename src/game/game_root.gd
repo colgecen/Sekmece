@@ -9,6 +9,7 @@ var sim: Simulation
 var stepper: FixedStepper
 var router: InputRouter
 var maze_view: MazeView
+var board: BoardView
 var paused: bool = false
 
 var _crosshair: Crosshair
@@ -31,6 +32,8 @@ func _ready() -> void:
 	maze_view = MazeView.new()
 	maze_view.name = "MazeView"
 	add_child(maze_view)
+	board = BoardView.new()
+	maze_view.add_child(board)
 	if router.mouse_player >= 0:
 		_crosshair = Crosshair.new()
 		add_child(_crosshair)
@@ -52,6 +55,8 @@ func advance(delta: float) -> void:
 		return
 	for step in stepper.advance(delta):
 		sim.step(router.sample(sim.tanks))
+		board.on_events(sim)
+	board.refresh(sim, stepper.alpha(), delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -98,3 +103,4 @@ func _start_round() -> void:
 		sim.tanks[index].instant_turn = router.players[i].instant_turn
 	router.set_maze(maze)
 	maze_view.show_walls(walls, thickness)
+	board.setup_round(sim, config)

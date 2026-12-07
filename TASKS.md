@@ -83,7 +83,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-033** `feat(game): drive simulation from the game loop with interpolation` ← T-026
   Kabul: `game_root.gd` accumulator + `alpha` interpolasyon; 60/144/240 Hz'de pürüzsüz (elle QA notu); S-DET-2 yeşil; odak kaybında duraklama.
 
-- [ ] **T-034** `feat(tank): draw procedural tank with colors and animations` ← T-033
+- [x] **T-034** `feat(tank): draw procedural tank with colors and animations` ← T-033
   Kabul: `docs/TANKS.md` §1-4 tam; 12 renk; `tools/tank_preview.tscn` ekran görüntüsü; renk körü simülasyon notu; kare süresi bütçesi.
 
 - [ ] **T-035** `feat(bullet): draw bullets with trails and bounce sparks` ← T-033
