@@ -118,7 +118,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 
 ## Faz 5: Arayüz
 
-- [ ] **T-050** `feat(ui): add dark theme tokens and font` ← T-001
+- [x] **T-050** `feat(ui): add dark theme tokens and font` ← T-001
   Kabul: `UI.md` §2 belirteçleri tek yerde; Barlow Semi Condensed + OFL lisansı; Türkçe karakter ve `İ` görsel testi; AA kontrast betiği yeşil.
 
 - [ ] **T-051** `feat(i18n): add tr and en translations with automatic locale` ← T-050

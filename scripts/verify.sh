@@ -64,6 +64,9 @@ if errors:
     sys.exit(1)
 print("veri dosyaları tamam")
 PY
+  if [ -f tools/check_contrast.py ]; then
+    python3 -I tools/check_contrast.py >/dev/null || fail "tema kontrastı AA altında (tools/check_contrast.py)"
+  fi
 }
 
 check_format_lint() {
