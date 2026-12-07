@@ -8,6 +8,8 @@ signal menu_requested
 
 const FADE_SECONDS: float = 0.1
 const COLUMN_WIDTH: float = 360.0
+## Arkadaki duvar çizgileri yazıya karışmasın diye zemin renginde kontur (px).
+const TEXT_OUTLINE: int = 8
 
 var _dim: ColorRect
 var _verdict: Label
@@ -37,8 +39,15 @@ func _init(owner_app: App, game: GameRoot) -> void:
 
 
 func _ready() -> void:
+	for each in find_children("*", "Label", true, false):
+		_outline(each)
 	_again.grab_focus()
 	create_tween().tween_property(_dim, "color:a", Tokens.DIM, FADE_SECONDS)
+
+
+func _outline(node: Label) -> void:
+	node.add_theme_color_override("font_outline_color", Tokens.BG)
+	node.add_theme_constant_override("outline_size", TEXT_OUTLINE)
 
 
 ## Esc / B: ana menü.
@@ -48,7 +57,9 @@ func back() -> void:
 
 ## Düğmelerin üstüne ek satır (eğlenceli unvanlar).
 func add_line(text: String) -> void:
-	_extra.add_child(label(text, Tokens.FONT_BODY, Tokens.TEXT_MUTED))
+	var line := label(text)
+	_outline(line)
+	_extra.add_child(line)
 
 
 func lines() -> Array[String]:
