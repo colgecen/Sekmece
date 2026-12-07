@@ -71,7 +71,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 
 ## Faz 3: Oynanabilir çekirdek
 
-- [ ] **T-030** `feat(input): add input frame and classic control mode` ← T-026
+- [x] **T-030** `feat(input): add input frame and classic control mode` ← T-026
   Kabul: klasik mod sim'e bağlı; geri tuşu yüzü **döndürmez**; hız ve dönüş `balance.json`'dan; birim testi yeşil.
 
 - [ ] **T-031** `feat(input): add direction mode with instant and smooth turning` ← T-030
