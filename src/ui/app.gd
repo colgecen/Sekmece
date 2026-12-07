@@ -15,8 +15,13 @@ var stats: Stats
 var screen: Node
 ## Testlerde kapatılır.
 var quit_enabled: bool = true
+## Oyunun üstündeki panel (duraklatma, ayarlar, maç sonu); yoksa null.
+var overlay: UiScreen
 
 var _root: Control = Control.new()
+# Oyunun skor şeridinin de üstünde.
+var _overlay_layer: CanvasLayer = CanvasLayer.new()
+var _overlay_root: Control = Control.new()
 
 
 func _ready() -> void:
@@ -35,6 +40,12 @@ func _ready() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
+	_overlay_layer.layer = 5
+	add_child(_overlay_layer)
+	_overlay_root.theme = _root.theme
+	_overlay_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_overlay_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay_layer.add_child(_overlay_root)
 	if wants_direct_game(OS.get_cmdline_user_args()):
 		start_game()
 	else:
@@ -60,6 +71,7 @@ func show_screen(screen_name: StringName) -> void:
 			next = SettingsScreen.new(self)
 		_:
 			return
+	_set_overlay(null)
 	_replace(next)
 	next.navigate.connect(show_screen, CONNECT_DEFERRED)
 	_root.add_child(next)
@@ -79,8 +91,10 @@ func start_game(setup: MatchConfig = null, random_seed: int = -1) -> void:
 	game.random_seed = random_seed
 	game.settings = settings
 	game.settings_path = settings_path
+	_set_overlay(null)
 	_replace(game)
 	add_child(game)
+	game.pause_requested.connect(_show_pause, CONNECT_DEFERRED)
 
 
 ## Otomatik -> Türkçe -> English; ekran yeni dille yeniden kurulur.
@@ -138,6 +152,43 @@ func _load_files() -> void:
 			settings.save_to(settings_path)
 	if stats == null:
 		stats = Stats.new() if stats_path.is_empty() else Stats.load_from(stats_path)
+
+
+func _show_pause() -> void:
+	var panel := PauseMenu.new(self)
+	panel.resumed.connect(_resume_game, CONNECT_DEFERRED)
+	panel.settings_requested.connect(_show_pause_settings, CONNECT_DEFERRED)
+	panel.menu_requested.connect(show_screen.bind(&"menu"), CONNECT_DEFERRED)
+	_set_overlay(panel)
+
+
+func _show_pause_settings() -> void:
+	var page := SettingsScreen.new(self)
+	var backdrop := ColorRect.new()
+	backdrop.color = Tokens.BG
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	backdrop.show_behind_parent = true
+	page.add_child(backdrop)
+	page.closed.connect(_show_pause, CONNECT_DEFERRED)
+	_set_overlay(page)
+
+
+func _resume_game() -> void:
+	var game := screen as GameRoot
+	if game == null:
+		return
+	_set_overlay(null)
+	game.apply_settings()
+	game.resume()
+
+
+func _set_overlay(next: UiScreen) -> void:
+	if overlay != null:
+		_overlay_root.remove_child(overlay)
+		overlay.queue_free()
+	overlay = next
+	if next != null:
+		_overlay_root.add_child(next)
 
 
 func _replace(next: Node) -> void:

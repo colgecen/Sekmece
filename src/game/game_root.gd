@@ -3,6 +3,9 @@ extends Node
 ## Sabit adım sürücüsü ve sahne yönetimi (ARCHITECTURE §3). Oyun mantığı çekirdektedir;
 ## burası girdiyi toplar, adım attırır ve görünümleri ara değerlemeyle günceller.
 
+## Oyuncu Esc / Start ile duraklattı.
+signal pause_requested
+
 ## Kısa bildirimlerin ekranda kalma süresi.
 const NOTICE_SECONDS: float = 2.5
 
@@ -24,6 +27,8 @@ var board: BoardView
 var paused: bool = false
 ## Kullanılan bir kol çıkarıldı.
 var pad_paused: bool = false
+## Oyuncu duraklattı.
+var user_paused: bool = false
 var round_state: RoundState
 var round_number: int = 0
 ## 1 normal; tur biterken ağır çekim.
@@ -41,6 +46,7 @@ var _crosshair: Crosshair
 # İnsanların (yönlendiriciden) ve botların (şimdilik boş) girdileri.
 var _inputs: Array[InputFrame] = []
 var _colors: Array[Color] = []
+var _maze: Maze
 
 
 func _ready() -> void:
@@ -109,9 +115,7 @@ func start_match() -> void:
 	match_state = MatchState.new(config, match_config.tank_count(), match_config.target)
 	round_number = 0
 	_colors = match_config.tank_colors()
-	_inputs = router.frames.duplicate()
-	for bot in match_config.bots:
-		_inputs.append(InputFrame.new())
+	_collect_inputs()
 	hud.setup(_colors, match_state.target)
 	_start_round()
 
@@ -155,6 +159,8 @@ func _process(delta: float) -> void:
 
 ## Bir kare: gereken sayıda sabit adım atar, sonra görünümü günceller.
 func advance(delta: float) -> void:
+	if user_paused:
+		return
 	hud.refresh(delta)
 	if paused or pad_paused or match_state.is_over():
 		return
@@ -179,6 +185,51 @@ func advance(delta: float) -> void:
 		debug_overlay.refresh(last_step_usec, sim.bullets.count, round_seed)
 
 
+func pause() -> void:
+	if user_paused or match_state.is_over():
+		return
+	user_paused = true
+	router.release_all()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	pause_requested.emit()
+
+
+func resume() -> void:
+	user_paused = false
+	router.release_all()
+	_update_pointer()
+
+
+## Ayarlar maç sırasında değişmiş olabilir: kontroller, seçenekler ve dil yeniden uygulanır.
+func apply_settings() -> void:
+	I18n.apply(settings.language)
+	router = InputRouter.new(options.controls(settings))
+	router.set_maze(_maze)
+	router.assign_pads(PackedInt32Array(Input.get_connected_joypads()))
+	_collect_inputs()
+	for i in match_config.humans:
+		sim.tanks[i].instant_turn = router.players[i].instant_turn
+	board.bullets.high_contrast = settings.high_contrast
+	board.bullets.sparks_enabled = settings.bounce_sparks
+	hud.setup(_colors, match_state.target)
+	hud.show_scores(match_state.scores)
+	hud.show_round(round_number)
+
+
+## İnsanlar yönlendiriciden, botlar (şimdilik) boş girdiyle.
+func _collect_inputs() -> void:
+	_inputs = router.frames.duplicate()
+	for bot in match_config.bots:
+		_inputs.append(InputFrame.new())
+
+
+static func _is_pause(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		return event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE
+	var pad := event as InputEventJoypadButton
+	return pad != null and pad.pressed and pad.button_index == JOY_BUTTON_START
+
+
 func _toggle_debug() -> void:
 	if debug_overlay == null:
 		debug_overlay = DebugOverlay.new()
@@ -195,6 +246,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	var hotkey := event as InputEventKey
 	if hotkey != null and hotkey.pressed and not hotkey.echo and hotkey.physical_keycode == KEY_F3:
 		_toggle_debug()
+		return
+	if _is_pause(event) and not match_state.is_over():
+		get_viewport().set_input_as_handled()
+		pause()
+		return
+	if user_paused:
 		return
 	if match_state.is_over():
 		var key := event as InputEventKey
@@ -260,6 +317,7 @@ func _start_round() -> void:
 	for i in match_config.humans:
 		sim.tanks[i].instant_turn = router.players[i].instant_turn
 	round_state = RoundState.new(config, sim.tanks.size(), _slow_scale())
+	_maze = maze
 	router.set_maze(maze)
 	maze_view.show_walls(walls, thickness)
 	board.setup_round(sim, config, 0, _colors)

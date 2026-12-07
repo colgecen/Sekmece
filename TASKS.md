@@ -139,7 +139,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-056** `feat(ui): add settings screen with rebinding` ← T-041, T-042, T-043, T-051
   Kabul: sekmeler (Kontroller/Ses/Görüntü/Erişilebilirlik/Dil/Gelişmiş Maç); `CONTROLS.md` §4 tüm akışlar; yeniden başlatınca kalıcı.
 
-- [ ] **T-057** `feat(ui): add in-game hud and pause menu` ← T-037, T-050
+- [x] **T-057** `feat(ui): add in-game hud and pause menu` ← T-037, T-050
   Kabul: skor şeridi, Esc duraklatma (oyun gerçekten durur), TR/EN.
 
 - [ ] **T-058** `feat(ui): add match end overlay` ← T-037, T-057
