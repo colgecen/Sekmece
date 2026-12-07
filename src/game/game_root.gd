@@ -3,6 +3,9 @@ extends Node
 ## Sabit adım sürücüsü ve sahne yönetimi (ARCHITECTURE §3). Oyun mantığı çekirdektedir;
 ## burası girdiyi toplar, adım attırır ve görünümleri ara değerlemeyle günceller.
 
+## Kısa bildirimlerin ekranda kalma süresi.
+const NOTICE_SECONDS: float = 2.5
+
 var config: Config
 var options: LaunchOptions
 var sim: Simulation
@@ -10,7 +13,10 @@ var stepper: FixedStepper
 var router: InputRouter
 var maze_view: MazeView
 var board: BoardView
+## Pencere odağı yok.
 var paused: bool = false
+## Kullanılan bir kol çıkarıldı.
+var pad_paused: bool = false
 var round_state: RoundState
 var round_number: int = 0
 ## 1 normal; tur biterken ağır çekim.
@@ -47,13 +53,14 @@ func _ready() -> void:
 	add_child(maze_view)
 	board = BoardView.new()
 	maze_view.add_child(board)
-	if router.mouse_player >= 0:
-		_crosshair = Crosshair.new()
-		add_child(_crosshair)
-		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	_crosshair = Crosshair.new()
+	add_child(_crosshair)
 	hud = Hud.new()
 	add_child(hud)
 	start_match()
+	router.assign_pads(PackedInt32Array(Input.get_connected_joypads()))
+	Input.joy_connection_changed.connect(on_pad_changed)
+	_update_pointer()
 
 
 ## Skorları sıfırlar ve ilk turu kurar.
@@ -68,13 +75,36 @@ func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## Kol tak-çıkar (CONTROLS §3).
+func on_pad_changed(device: int, connected: bool) -> void:
+	if connected:
+		var player := router.pad_connected(device)
+		if player >= 0:
+			pad_paused = false
+			hud.show_notice(tr("pad.connected") % (player + 1), NOTICE_SECONDS)
+	else:
+		var player := router.pad_disconnected(device)
+		if player >= 0:
+			pad_paused = true
+			hud.show_notice(tr("pad.disconnected") % (player + 1), INF)
+	_update_pointer()
+
+
+## Fare modunda sistem imleci gizlenir, yerine nişan çizilir.
+func _update_pointer() -> void:
+	var aiming := router.mouse_player >= 0
+	_crosshair.visible = aiming
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if aiming else Input.MOUSE_MODE_VISIBLE
+
+
 func _process(delta: float) -> void:
 	advance(delta)
 
 
 ## Bir kare: gereken sayıda sabit adım atar, sonra görünümü günceller.
 func advance(delta: float) -> void:
-	if paused or match_state.is_over():
+	hud.refresh(delta)
+	if paused or pad_paused or match_state.is_over():
 		return
 	for step in stepper.advance(delta, time_scale):
 		var inputs := router.sample(sim.tanks)
@@ -121,6 +151,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			options.seed_value = randi() & SeedCode.MAX_VALUE
 			start_match()
 		return
+	if pad_paused and hotkey != null and hotkey.pressed and hotkey.physical_keycode == KEY_ENTER:
+		pad_paused = false
+		hud.show_notice("", 0.0)
+		return
 	var pointer := event as InputEventMouse
 	if pointer != null:
 		_track_mouse(pointer.position)
@@ -140,8 +174,7 @@ func _notification(what: int) -> void:
 func _track_mouse(screen: Vector2) -> void:
 	var cell := maze_view.to_local(screen)
 	router.set_mouse(cell.x, cell.y)
-	if _crosshair != null:
-		_crosshair.position = screen
+	_crosshair.position = screen
 
 
 func _finish_round() -> void:

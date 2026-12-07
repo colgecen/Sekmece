@@ -8,6 +8,8 @@ var _row: HBoxContainer
 var _round: Label
 var _goal: Label
 var _banner: Label
+var _notice: Label
+var _notice_left: float = 0.0
 
 
 func _init() -> void:
@@ -37,6 +39,31 @@ func _init() -> void:
 	_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_banner.visible = false
 	add_child(_banner)
+	_notice = _label(16, Tokens.TEXT)
+	_notice.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_notice.offset_top = -Tokens.HUD_HEIGHT
+	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_notice.add_theme_color_override("font_outline_color", Tokens.BG)
+	_notice.add_theme_constant_override("outline_size", 6)
+	add_child(_notice)
+
+
+## Altta kısa bildirim; `seconds` INF ise yenisi gelene kadar kalır.
+func show_notice(message: String, seconds: float) -> void:
+	_notice.text = message
+	_notice_left = seconds
+
+
+func refresh(delta: float) -> void:
+	if _notice_left <= 0.0:
+		return
+	_notice_left -= delta
+	if _notice_left <= 0.0:
+		_notice.text = ""
+
+
+func notice_text() -> String:
+	return _notice.text
 
 
 func setup(player_count: int, target: int) -> void:

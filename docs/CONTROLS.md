@@ -83,7 +83,7 @@ Gamepad (Xbox/PlayStation düzeni, tak-çalıştır):
 | Yön | Sol çubuk yönü = hedef yön (ölü bölge 0.25), ya da D-pad | aynı |
 | Fare | Sağ çubuk nişan, sol çubuk hareket | aynı |
 
-Gamepad takılınca "Gamepad algılandı" bildirimi, oyuncuya atama ayarlardan. Çıkarılınca oyun duraklar.
+Gamepad takılınca bildirim gösterilir. Oyuncu başına `gamepad` ayarı: `auto` (varsayılan), `none` ya da aygıt numarası. `auto` kollar **sondaki oyuncudan** başlayarak dağıtılır (2 oyuncu 1 kol: kol 2. oyuncunun, 1. oyuncu klavyede); kol sayısı yeterse oyuncu sırasıyla. Takılı kolun sahibi oyun sırasında değişmez. Kullanılan kol çıkarılınca oyun duraklar; aynı kol geri takılınca ya da Enter ile devam eder. Klavye ataması kolla birlikte de çalışır. Fare modunda kolu olan oyuncu fareyi kullanmaz (sağ çubukla nişan alır).
 
 Sabit (değiştirilemez): `Esc` duraklat/geri, `F11` tam ekran, `F3` hata ayıklama kaplaması.
 

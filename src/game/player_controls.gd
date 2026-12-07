@@ -7,6 +7,9 @@ extends RefCounted
 enum Mode { CLASSIC, DIRECTION, MOUSE }
 
 const SLOTS: int = 2
+## `gamepad` değerleri: kendiliğinden atanır / hiç kol kullanmaz; >= 0 belirli aygıt.
+const PAD_AUTO: int = -2
+const PAD_NONE: int = -1
 const CLASSIC_ACTIONS: PackedStringArray = ["forward", "back", "left", "right", "fire"]
 const COMPASS_ACTIONS: PackedStringArray = ["north", "south", "east", "west", "fire"]
 
@@ -15,6 +18,7 @@ var mode: Mode = Mode.CLASSIC
 var instant_turn: bool = true
 ## Fare modunda hareket: tuşlar yerine sağ tıkla git.
 var click_to_move: bool = false
+var gamepad: int = PAD_AUTO
 
 # Mod -> eylem adı -> [birincil, ikincil] atama kimlikleri.
 var _bindings: Dictionary = {}

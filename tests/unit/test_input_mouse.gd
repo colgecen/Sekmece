@@ -70,7 +70,15 @@ func test_without_mouse_position_turret_matches_hull() -> void:
 func test_only_one_player_gets_the_mouse() -> void:
 	var router := _router([PlayerControls.Mode.MOUSE, PlayerControls.Mode.MOUSE])
 	assert_eq(router.mouse_player, 0)
-	assert_eq(router.players[1].mode, PlayerControls.Mode.DIRECTION)
+	# Mod değiştirilmez (ayar dosyasına yazılırdı); fare yalnız birine bağlanır.
+	assert_eq(router.players[1].mode, PlayerControls.Mode.MOUSE)
+	router.set_mouse(9.0, 9.0)
+	router.handle_event(_button(MOUSE_BUTTON_LEFT, true))
+	var tanks: Array[TankState] = [TankState.new(), TankState.new()]
+	var frames := router.sample(tanks)
+	assert_true(frames[0].fire)
+	assert_false(frames[1].fire, "tık yalnız fare sahibinin")
+	assert_true(is_nan(frames[1].aim_angle))
 
 
 func test_right_click_drives_to_the_clicked_cell() -> void:

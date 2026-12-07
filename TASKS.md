@@ -110,7 +110,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-041** `feat(input): detect binding conflicts and support swapping` ← T-040
   Kabul: U-CTL-1 yeşil; sessiz üstüne yazma yok.
 
-- [ ] **T-042** `feat(input): add gamepad support with hotplug` ← T-040
+- [x] **T-042** `feat(input): add gamepad support with hotplug` ← T-040
   Kabul: Xbox/PlayStation düzeni, ölü bölge 0.25, takınca/çıkarınca olay, çıkarınca duraklama; 3 modda eşleme.
 
 - [ ] **T-043** `feat(config): persist settings with atomic write and recovery` ← T-005

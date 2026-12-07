@@ -40,6 +40,8 @@ debug.tick,Tick %.2f ms,Adım %.2f ms
 debug.bullets,Bullets %d,Mermi %d
 debug.seed,Map %s,Harita %s
 debug.fps,FPS %d,FPS %d
+pad.connected,Gamepad connected: Player %d,Oyun kolu bağlandı: Oyuncu %d
+pad.disconnected,Player %d gamepad disconnected. Reconnect or press Enter,Oyuncu %d oyun kolu çıktı. Geri tak ya da Enter'a bas
 hud.restart_hint,Press Enter for a new match,Yeni maç için Enter'a bas
 pause.title,Paused,Duraklatıldı
 pause.resume,Resume,Devam
@@ -87,8 +89,6 @@ bind.conflict,This key is already bound to %s,Bu tuş zaten %s eylemine atanmı�
 bind.swap,Swap,Değiş Tokuş
 bind.cancel,Cancel,İptal
 bind.clear,Clear,Temizle
-pad.connected,Gamepad connected,Gamepad bağlandı
-pad.disconnected,Gamepad disconnected,Gamepad bağlantısı kesildi
 access.shake,Screen Shake,Ekran Sarsıntısı
 access.slowmo,Slow Motion,Ağır Çekim
 access.contrast,High-Contrast Bullets,Yüksek Kontrast Mermi
