@@ -95,7 +95,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-037** `feat(game): add match flow with target rounds and scoring` ← T-036
   Kabul: S-ROUND-2 yeşil; 1-1000 tur; skor şeridi (HUD) basit sürüm.
 
-- [ ] **T-038** `feat(game): add debug overlay on f3` ← T-033
+- [x] **T-038** `feat(game): add debug overlay on f3` ← T-033
   Kabul: tick süresi, mermi sayısı, seed, FPS; kapalıyken maliyet sıfır.
 
 - [ ] **T-039** `docs(tasks): record phase 3 playtest notes` ← T-037

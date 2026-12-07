@@ -17,6 +17,12 @@ var round_number: int = 0
 var time_scale: float = 1.0
 var match_state: MatchState
 var hud: Hud
+## Şu anki turun harita tohumu.
+var round_seed: int = 0
+## F3 kaplaması; kapalıyken yoktur.
+var debug_overlay: DebugOverlay
+## Son sim adımının süresi; yalnız kaplama açıkken ölçülür (-1: ölçülmedi).
+var last_step_usec: int = -1
 
 var _crosshair: Crosshair
 
@@ -71,7 +77,13 @@ func advance(delta: float) -> void:
 	if paused or match_state.is_over():
 		return
 	for step in stepper.advance(delta, time_scale):
-		sim.step(router.sample(sim.tanks))
+		var inputs := router.sample(sim.tanks)
+		if debug_overlay == null:
+			sim.step(inputs)
+		else:
+			var started := Time.get_ticks_usec()
+			sim.step(inputs)
+			last_step_usec = Time.get_ticks_usec() - started
 		board.on_events(sim)
 		if round_state.update(sim):
 			_finish_round()
@@ -81,9 +93,27 @@ func advance(delta: float) -> void:
 			time_scale = config.get_float("round.slowmo_scale")
 			break
 	board.refresh(sim, stepper.alpha(), delta * time_scale)
+	if debug_overlay != null:
+		debug_overlay.refresh(last_step_usec, sim.bullets.count, round_seed)
+
+
+func _toggle_debug() -> void:
+	if debug_overlay == null:
+		debug_overlay = DebugOverlay.new()
+		add_child(debug_overlay)
+		debug_overlay.refresh(0, sim.bullets.count, round_seed)
+	else:
+		remove_child(debug_overlay)
+		debug_overlay.queue_free()
+		debug_overlay = null
+		last_step_usec = -1
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var hotkey := event as InputEventKey
+	if hotkey != null and hotkey.pressed and not hotkey.echo and hotkey.physical_keycode == KEY_F3:
+		_toggle_debug()
+		return
 	if match_state.is_over():
 		var key := event as InputEventKey
 		if key != null and key.pressed and key.physical_keycode == KEY_ENTER:
@@ -125,7 +155,7 @@ func _finish_round() -> void:
 
 
 ## İlk tur verilen tohumu kullanır; sonrakiler ondan türetilir.
-func _round_seed() -> int:
+func _next_seed() -> int:
 	if round_number == 1:
 		return options.seed_value
 	return Pcg32.new(options.seed_value, round_number).next_u32()
@@ -135,11 +165,11 @@ func _start_round() -> void:
 	round_number += 1
 	time_scale = 1.0
 	var size := MazeSize.from_preset(config, config.get_string("grid.default_size"))
-	var seed_value := _round_seed()
-	var maze := Maze.from_seed(size, seed_value, config.get_float_pair("grid.wall_removal_ratio"))
+	round_seed = _next_seed()
+	var maze := Maze.from_seed(size, round_seed, config.get_float_pair("grid.wall_removal_ratio"))
 	var thickness := config.get_float("grid.wall_thickness")
 	var walls := MazeWalls.build(maze, thickness)
-	sim = Simulation.new(config, walls, seed_value)
+	sim = Simulation.new(config, walls, round_seed)
 	Spawner.place_tanks(sim, options.players, config)
 	for i in options.players:
 		sim.tanks[i].instant_turn = router.players[i].instant_turn
