@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main, "phase/**", "fix/**"]
+    branches: [master, main]
   pull_request:
 
 concurrency:
@@ -35,12 +35,21 @@ jobs:
           use-dotnet: false
           include-templates: false
 
-      - name: Commit messages (pull request)
-        if: github.event_name == 'pull_request'
+      - name: Commit messages
+        env:
+          PR_BASE: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          base="origin/${{ github.base_ref }}"
-          for sha in $(git rev-list "$base"..HEAD --no-merges); do
+          # PR: tabandan beri; push: bu push ile gelenler. Önceki uç yoksa yalnız HEAD.
+          if [ -n "$PR_BASE" ]; then
+            range="origin/$PR_BASE..HEAD"
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..HEAD"
+          else
+            range="-1 HEAD"
+          fi
+          for sha in $(git rev-list --no-merges $range); do
             git log -1 --format=%B "$sha" > "$RUNNER_TEMP/msg"
             scripts/check-commit-msg.sh "$RUNNER_TEMP/msg" || { echo "kötü mesaj: $sha"; exit 1; }
           done

@@ -110,7 +110,7 @@ run_gut() {
 
 resolve_auto() {
   local base changed
-  base="$(git merge-base HEAD origin/main 2>/dev/null || true)"
+  base="$(git merge-base HEAD '@{upstream}' 2>/dev/null || true)"
   if [ -z "$base" ]; then
     echo full
     return
