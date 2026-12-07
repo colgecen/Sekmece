@@ -76,3 +76,25 @@ func test_main_scene_shows_a_default_sized_maze_fitted_to_the_screen() -> void:
 	assert_eq(game.maze_view.walls, game.sim.walls)
 	assert_gt(game.maze_view.scale.x, 1.0)
 	assert_eq(game.sim.tanks.size(), 2)
+
+
+func test_round_ends_in_slow_motion_then_a_new_round_starts_at_once() -> void:
+	var game := _game()
+	var first := game.sim
+	first.tanks[1].alive = false
+	var frames := 0
+	var slow_seen := false
+	var longest := 0
+	while game.sim == first and frames < 120:
+		var start := Time.get_ticks_usec()
+		game.advance(1.0 / 60.0)
+		longest = maxi(longest, Time.get_ticks_usec() - start)
+		slow_seen = slow_seen or game.time_scale < 1.0
+		frames += 1
+	assert_true(slow_seen)
+	assert_between(frames, 59, 62, "yaklaşık 1 sn")
+	assert_eq(game.time_scale, 1.0)
+	assert_eq(game.sim.alive_count(), 2)
+	assert_ne(game.sim.walls.min_x, first.walls.min_x, "yeni harita")
+	gut.p("tur değişimi dahil en uzun kare: %.1f ms" % (longest / 1000.0))
+	assert_lt(longest, 50000, "yükleme ekranı gerektirecek takılma yok")

@@ -89,7 +89,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-035** `feat(bullet): draw bullets with trails and bounce sparks` ← T-033
   Kabul: TANKS §3; yüksek kontrast seçeneği; iz sekmede kırılır.
 
-- [ ] **T-036** `feat(game): add round flow with spawn, last-alive and draw` ← T-034, T-035
+- [x] **T-036** `feat(game): add round flow with spawn, last-alive and draw` ← T-034, T-035
   Kabul: S-ROUND-1, S-ROUND-3 yeşil; son ölümde 1.0 sn ağır çekim sonra anında yeni tur, yükleme yok.
 
 - [ ] **T-037** `feat(game): add match flow with target rounds and scoring` ← T-036

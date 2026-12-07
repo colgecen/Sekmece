@@ -11,6 +11,10 @@ var router: InputRouter
 var maze_view: MazeView
 var board: BoardView
 var paused: bool = false
+var round_state: RoundState
+var round_number: int = 0
+## 1 normal; tur biterken ağır çekim.
+var time_scale: float = 1.0
 
 var _crosshair: Crosshair
 
@@ -53,10 +57,17 @@ func _process(delta: float) -> void:
 func advance(delta: float) -> void:
 	if paused:
 		return
-	for step in stepper.advance(delta):
+	for step in stepper.advance(delta, time_scale):
 		sim.step(router.sample(sim.tanks))
 		board.on_events(sim)
-	board.refresh(sim, stepper.alpha(), delta)
+		if round_state.update(sim):
+			_finish_round()
+			break
+		if round_state.is_ending() and time_scale == 1.0:
+			# Ağır çekim ölüm anında başlar: karenin kalan normal hızlı adımları bırakılır.
+			time_scale = config.get_float("round.slowmo_scale")
+			break
+	board.refresh(sim, stepper.alpha(), delta * time_scale)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -83,24 +94,31 @@ func _track_mouse(screen: Vector2) -> void:
 		_crosshair.position = screen
 
 
+func _finish_round() -> void:
+	# Yükleme yok: yeni harita aynı karede hazırdır.
+	_start_round()
+
+
+## İlk tur verilen tohumu kullanır; sonrakiler ondan türetilir.
+func _round_seed() -> int:
+	if round_number == 1:
+		return options.seed_value
+	return Pcg32.new(options.seed_value, round_number).next_u32()
+
+
 func _start_round() -> void:
+	round_number += 1
+	time_scale = 1.0
 	var size := MazeSize.from_preset(config, config.get_string("grid.default_size"))
-	var maze := Maze.from_seed(
-		size, options.seed_value, config.get_float_pair("grid.wall_removal_ratio")
-	)
+	var seed_value := _round_seed()
+	var maze := Maze.from_seed(size, seed_value, config.get_float_pair("grid.wall_removal_ratio"))
 	var thickness := config.get_float("grid.wall_thickness")
 	var walls := MazeWalls.build(maze, thickness)
-	sim = Simulation.new(config, walls, options.seed_value)
-	# Geçici köşe yerleşimi; kurallı yerleşim T-036'da.
-	var corners: Array[Vector2] = [
-		Vector2(0.5, 0.5),
-		Vector2(size.x - 0.5, size.y - 0.5),
-		Vector2(size.x - 0.5, 0.5),
-		Vector2(0.5, size.y - 0.5)
-	]
+	sim = Simulation.new(config, walls, seed_value)
+	Spawner.place_tanks(sim, options.players, config)
 	for i in options.players:
-		var index := sim.add_tank(corners[i].x, corners[i].y, 0.0)
-		sim.tanks[index].instant_turn = router.players[i].instant_turn
+		sim.tanks[i].instant_turn = router.players[i].instant_turn
+	round_state = RoundState.new(config, sim.tanks.size(), config.get_float("round.slowmo_scale"))
 	router.set_maze(maze)
 	maze_view.show_walls(walls, thickness)
 	board.setup_round(sim, config)

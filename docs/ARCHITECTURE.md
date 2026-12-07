@@ -35,7 +35,9 @@ src/core/
   gun.gd                ateş kuralları, namlu doğuşu
   weapons/              laser.gd, frag.gd, gatling.gd, homing.gd, rc_missile.gd, shield.gd
   pickups.gd            silah kutuları
-  round_state.gd        tur/maç kuralları, skor
+  round_state.gd        tur bitiş kuralı
+  match_state.gd        hedef tur sayısı, skor
+  spawner.gd            tur başı yerleşimi
   input_frame.gd        girdi yapısı
   event_queue.gd        olay türleri ve kuyruk
 src/bots/
