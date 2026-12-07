@@ -33,13 +33,13 @@ Sayılar `data/balance.json` → `weapons`. Tank **bir silah** taşır. Kutu al�
 - Hız 2.8 c/sn, dönüş hızı 180°/sn, ömür 6 sn, yarıçap 0.05c.
 - Hedef: sahibine **en yakın canlı rakip** (labirent yoluyla, kuş uçuşu değil). Hedefe giden yol **akış alanı** (BFS, hücre ızgarası) ile bulunur, füze her tick'te bir sonraki hücre merkezine doğru yönelir. Hedef hücrede doğrudan hedefe yönelir.
 - Duvara **çarparsa seker** ama yön düzeltmesi sürer. Sahibini de vurabilir (0.5 sn gecikmeyle).
-- Akış alanı her 6 tick'te bir yeniden hesaplanır, tur başına bellek ayrılmaz (yeniden kullanılan tampon).
+- Hedef her 6 tick'te bir yeniden seçilir. Akış alanı hedef tank başına bir tanedir, füzeler paylaşır ve yalnız hedef hücre değiştirince yeniden hesaplanır (yeniden kullanılan tampon).
 - Rakip yoksa (antrenman) düz gider.
 
 ### 2.5 Uzaktan Kumandalı (RC) Füze
 - Ateşlenince tank **donar** (hareket yok, dönüş yok), ekran dönmez ama füzenin etrafında hafif bir vurgu halkası.
 - Füze hız 2.5 c/sn, dönüş hızı 220°/sn, ömür 8 sn. Oyuncu **sol/sağ** (klasik) ya da **dört yön** (yön/fare modu) ile yönlendirir: yön modunda hedef açıya doğru döner (dönüş hızı sınırlı).
-- Ateş tuşuna tekrar basınca füze patlar (yalnız etrafında küçük yarıçap 0.15c ölüm alanı).
+- Ateş tuşuna tekrar basınca füze patlar (yalnız etrafında küçük yarıçap 0.15c ölüm alanı). Patlama duvarın arkasına geçmez.
 - Tank donukken **savunmasızdır**: bu bedeli.
 
 ### 2.6 Kalkan

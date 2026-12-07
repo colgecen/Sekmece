@@ -13,7 +13,7 @@ InputFrame {
   fire:   bool     # basılı
   fire_pressed: bool   # kenar (bu tick'te yeni basıldı)
   aim_angle: float # yalnız fare modu, radyan, NaN = yok
-  rc_steer: int    # RC füze sırasında -1/0/1
+  cancel: bool     # girdi duraklama / odak kaybı / kol çıkmasıyla bırakıldı (oyuncu bırakmadı)
 }
 ```
 
@@ -124,8 +124,8 @@ Bağlama biçimi: `key:<Godot keycode adı>` (sağ/sol ayrımı gereken tuşta `
 ## 5. Silah kullanımı
 
 Silah ayrı tuş istemez: **Ateş tuşu** elindeki silahı kullanır (yoksa normal mermi).
-- Lazer: ateş tuşu basılı tutulurken nişan çizgisi görünür, bırakınca ateşler (T-061'de netleşir).
-- Uzaktan füze: ateş sonrası tank donar, **yön tuşları** füzeyi yönlendirir (`rc_steer`), tekrar ateş füzeyi patlatır.
+- Lazer: ateş tuşu basılı tutulurken nişan çizgisi görünür, bırakınca ateşler. Duraklama gibi bir sebeple tuş bırakılmış sayılırsa (`cancel`) nişan ateşlemeden iptal olur.
+- Uzaktan füze: ateş sonrası tank donar, **hareket tuşları** füzeyi yönlendirir (aynı `turn` / `move_x`, `move_y` alanları; "sağ tıkla git" açıkken de tuşlar geçerli), tekrar ateş füzeyi patlatır.
 - Makineli tüfek: ateş tuşu basılı tutulurken seri atış.
 
 ## 6. Testler
