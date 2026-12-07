@@ -294,18 +294,38 @@ func _update_remote(sim: Simulation, i: int, input: InputFrame) -> void:
 	_fly(sim, i, owner_grace, remote_radius)
 
 
-## Gövdesi patlama yarıçapına giren herkes ölür (sahibi dahil).
+## Gövdesi patlama yarıçapına giren herkes ölür (sahibi dahil); duvar arkası korunur.
 func _blast_nearby(sim: Simulation, slot: int) -> void:
 	for index in sim.tanks.size():
 		var tank := sim.tanks[index]
+		if not tank.alive:
+			continue
 		var dx := x[slot] - tank.x
 		var dy := y[slot] - tank.y
 		var c := cos(tank.angle)
 		var s := sin(tank.angle)
-		var out_x := maxf(absf(dx * c + dy * s) - _half_length, 0.0)
-		var out_y := maxf(absf(dy * c - dx * s) - _half_width, 0.0)
-		if tank.alive and out_x * out_x + out_y * out_y <= _blast * _blast:
+		var local_x := dx * c + dy * s
+		var local_y := dy * c - dx * s
+		var near_x := clampf(local_x, -_half_length, _half_length)
+		var near_y := clampf(local_y, -_half_width, _half_width)
+		var out_x := local_x - near_x
+		var out_y := local_y - near_y
+		if out_x * out_x + out_y * out_y > _blast * _blast:
+			continue
+		# Patlama merkezinden gövdenin en yakın noktasına açık yol olmalı.
+		var to_x := tank.x + near_x * c - near_y * s - x[slot]
+		var to_y := tank.y + near_x * s + near_y * c - y[slot]
+		if not _walled_off(sim, x[slot], y[slot], to_x, to_y):
 			sim.kill(index, owner[slot], tank.x, tank.y)
+
+
+func _walled_off(sim: Simulation, px: float, py: float, dx: float, dy: float) -> bool:
+	var pool := sim.bullets
+	var normal_radius := pool.radius
+	pool.radius = BulletPool.SKIN
+	var blocked := pool.cast_walls(sim.walls, px, py, dx, dy)
+	pool.radius = normal_radius
+	return blocked
 
 
 ## Sahibine labirent yoluyla en yakın canlı rakibi seçer.

@@ -122,3 +122,16 @@ func test_rc_is_deterministic() -> void:
 		_run(sim, frames, 300)
 		hashes.append(sim.state_hash())
 	assert_eq(hashes[0], hashes[1])
+
+
+func test_blast_does_not_reach_through_a_wall() -> void:
+	var sim := _arena(Vector2i(8, 3), [["v", 4, 1]])
+	sim.add_tank(2.0, 1.5, 0.0)
+	sim.add_tank(4.0 + 0.04 + 0.19, 1.5, 0.0)
+	sim.give_weapon(0, Weapon.Kind.RC)
+	var frames := _frames(sim)
+	var slot := _launch(sim, frames)
+	sim.specials.x[slot] = 4.0 - 0.035 - 0.05 - 0.001
+	sim.specials.vx[slot] = 0.0
+	sim.specials.detonate(sim, slot)
+	assert_true(sim.tanks[1].alive)
