@@ -6,7 +6,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 
 ---
 
-## Faz 0: Temel (`phase/0-foundation`)
+## Faz 0: Temel
 
 - [x] **T-001** `build(core): create godot project with desktop settings`
   Kabul: `project.godot` var; pencere 1280x720, stretch `canvas_items`, aspect `keep`; render **Compatibility**; `Input.use_accumulated_input=false`; fizik motoru kullanılmıyor; `.godot-version` güncel kararlı 4.x'e sabitlenmiş (README'deki sürümle tutarlı); `.gitignore` `.godot/` içerir; proje editörde hatasız açılıyor, boş ana sahne çalışıyor.
@@ -26,7 +26,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [ ] **T-006** `docs(core): record pinned tool versions` ← T-001..T-003
   Kabul: README "Hızlı başlangıç" gerçek sürümlerle (Godot, GUT, gdtoolkit) güncel; temiz klonda adımlar izlenince `verify.sh full` yeşil (başka makinede/CI'da kanıtlandı).
 
-## Faz 1: Harita (`phase/1-maze`)
+## Faz 1: Harita
 
 - [ ] **T-010** `feat(maze): generate maze with iterative backtracker` ← T-004, T-005
   Kabul: yığın tabanlı (özyinelemesiz), seed ile deterministik; U-MAZE-1, U-MAZE-3 yeşil.
@@ -43,7 +43,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [ ] **T-014** `feat(game): draw maze and fit camera to screen` ← T-012
   Kabul: duvarlar tema renginde çizilir; 8x5'ten 40x22'ye ekrana sığar, oran bozulmaz; 1280x720 ve 1920x1080 ekran görüntüsü PR'da.
 
-## Faz 2: Fizik çekirdeği (`phase/2-physics`)
+## Faz 2: Fizik çekirdeği
 
 - [ ] **T-020** `feat(physics): add swept circle vs aabb and sat obb helpers` ← T-012
   Kabul: U-GEO-1 (40 elle hesaplı durum), U-GEO-2 yeşil; yüz, köşe, teğet, içeride başlama kapsanır.
@@ -69,7 +69,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [ ] **T-027** `test(physics): add performance benchmarks and budget gate` ← T-026
   Kabul: P-TICK-1 (8 tank + 200 mermi) **ort ≤ 1.5 ms, p99 ≤ 3 ms**. Geçmezse: ölçüm + seçenekler (SoA, GDExtension) raporlanıp dur (ARCHITECTURE R1). Sonuç `tests/perf/results.json`.
 
-## Faz 3: Oynanabilir çekirdek (`phase/3-core-gameplay`)
+## Faz 3: Oynanabilir çekirdek
 
 - [ ] **T-030** `feat(input): add input frame and classic control mode` ← T-026
   Kabul: klasik mod sim'e bağlı; geri tuşu yüzü **döndürmez**; hız ve dönüş `balance.json`'dan; birim testi yeşil.
@@ -101,7 +101,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [ ] **T-039** `docs(tasks): record phase 3 playtest notes` ← T-037
   Kabul: elle oynayıp "his" notları (hız, sekme, dönüş) `docs/PLAYTEST.md`'ye yazıldı; gerekirse `balance.json` ince ayarı ayrı `fix(config)` commit'leriyle. Etiket **v0.1.0**.
 
-## Faz 4: Girdi ve ayarlar (`phase/4-input`)
+## Faz 4: Girdi ve ayarlar
 
 - [ ] **T-040** `feat(input): add bindings model with defaults for four players` ← T-031
   Kabul: `CONTROLS.md` §3 varsayılanları; `physical_keycode`; mod başına ayrı atama saklanır.
@@ -115,7 +115,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [ ] **T-043** `feat(config): persist settings with atomic write and recovery` ← T-005
   Kabul: U-SET-1 yeşil (gidiş-dönüş, bozuk dosya → varsayılan + `.bak`, sürüm göçü).
 
-## Faz 5: Arayüz (`phase/5-ui`)
+## Faz 5: Arayüz
 
 - [ ] **T-050** `feat(ui): add dark theme tokens and font` ← T-001
   Kabul: `UI.md` §2 belirteçleri tek yerde; Barlow Semi Condensed + OFL lisansı; Türkçe karakter ve `İ` görsel testi; AA kontrast betiği yeşil.
@@ -147,7 +147,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [ ] **T-059** `feat(stats): persist match stats and show fun titles` ← T-058, T-043
   Kabul: U-STAT-1 yeşil; ana ekran sayaçları maç sonunda artar; unvan satırları.
 
-## Faz 6: Silahlar (`phase/6-weapons`)
+## Faz 6: Silahlar
 
 - [ ] **T-060** `feat(weapons): add pickup crates` ← T-037
   Kabul: WEAPONS §1 kuralları; testler (mesafe, en çok 2, ömür); determinist.
@@ -173,7 +173,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [ ] **T-067** `feat(config): add rule presets and weapon frequency setting` ← T-055, T-060
   Kabul: Klasik/Kaos/Sadece Mermi/Hızlı `SPEC` §6'ya uygun; Gelişmiş Maç ayarları.
 
-## Faz 7: Botlar (`phase/7-bots`)
+## Faz 7: Botlar
 
 - [ ] **T-070** `feat(bots): add grid flow field pathfinding` ← T-012
   Kabul: BFS akış alanı, tampon yeniden kullanımı, her hücreye yol bulunur (200 harita).
@@ -193,7 +193,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [ ] **T-075** `test(bots): add bot tournament and stuck detector` ← T-073, T-074
   Kabul: 1000 tur çökme yok; Zor→Kolay ≥ %70, Normal→Kolay ≥ %55; takılı kalan bot yok; P-BOT-1 ≤ 1 ms.
 
-## Faz 8: Tekrar ve antrenman (`phase/8-replay`)
+## Faz 8: Tekrar ve antrenman
 
 - [ ] **T-080** `feat(replay): record inputs and play back deterministically` ← T-026
   Kabul: `.ttr` biçimi (ARCHITECTURE §5); S-DET-3 yeşil; son 3 tur saklanır.
@@ -204,7 +204,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [ ] **T-082** `feat(game): add practice mode with bounce path preview` ← T-037
   Kabul: rakipsiz, ölümsüz; nişan yolu 3 sekmeye kadar çizilir (çekirdek çözücüyle, tahmin değil).
 
-## Faz 9: His ve ses (`phase/9-juice`)
+## Faz 9: His ve ses
 
 - [ ] **T-090** `feat(game): add smoke, debris, scorch marks and track trails` ← T-034
   Kabul: TANKS §5-6; kozmetik RNG ayrı (determinizm testi yeşil); 8 tank maliyeti bütçe içinde.
@@ -218,7 +218,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [ ] **T-093** `feat(audio): add audio bus and play events` ← T-092, T-033
   Kabul: Ana/Efekt veri yolları ve ayarlar; olay kuyruğundan tetikleme; sekme sesi aynı karede çok kez çalmaz (sınırlama).
 
-## Faz 10: Cila ve yayın (`phase/10-release`)
+## Faz 10: Cila ve yayın
 
 - [ ] **T-100** `feat(ui): add accessibility options` ← T-056
   Kabul: tank numaraları, desen işareti, sarsıntı/ağır çekim kapatma, yüksek kontrast mermi.

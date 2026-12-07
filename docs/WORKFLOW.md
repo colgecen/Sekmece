@@ -4,15 +4,14 @@ Bu belge `CLAUDE.md` §2-3'ün ayrıntısıdır.
 
 ## 1. Dal stratejisi
 
-- `main`: her zaman yeşil ve çalışır. Doğrudan push yok (geliştirici tek başına çalışıyorsa bile fazlar PR ile girer, CI kontrolü için).
-- **Faz başına bir dal:** `phase/0-foundation`, `phase/1-maze`, … Faz içindeki her görev kendi commit(ler)i. Dal, fazın görevleri bitince `main`'e **PR** ile girer, **rebase merge** (squash yok, commit geçmişi Conventional kalır).
-- Acil düzeltme: `fix/<kısa-ad>` dalı.
-- Etiket: `vMAJOR.MINOR.PATCH` (SemVer), yalnız `main` üzerinde.
+- Tek dal: `master`. Her görev doğrudan buraya commit'lenip push edilir. **Yeni dal ve PR yok** (geliştiricinin kararı).
+- `master` her zaman yeşil ve çalışır olmalı: push öncesi hook, push sonrası CI.
+- Etiket: `vMAJOR.MINOR.PATCH` (SemVer), `master` üzerinde.
 
 ## 2. Her görev için döngü
 
 ```
-git switch phase/<n>-<ad>              # yoksa: git switch -c phase/<n>-<ad> main
+git switch master && git pull --ff-only --prune
 # 1) (mantık görevi) önce başarısız test yaz
 # 2) kodu yaz
 scripts/verify.sh quick                 # kırmızıysa düzelt
@@ -126,27 +125,21 @@ Doğrulama başarısızsa **commit/push yapılmaz**. Araç eksikse (Godot, gdtoo
 
 ## 6. CI (`.github/workflows/ci.yml`)
 
-Tetik: `main` ve `phase/**` dallarına push, tüm PR'lar. Adımlar: checkout (tam geçmiş), Python + gdtoolkit, Godot (sürüm `.godot-version`), **commit mesajı denetimi** (PR'daki her commit), `scripts/verify.sh full`. Perf sonucu artifact olarak yüklenir.
+Tetik: `master` (ve `main`) dalına push, tüm PR'lar. Adımlar: checkout (tam geçmiş), Python + gdtoolkit, Godot (sürüm `.godot-version`), **commit mesajı denetimi** (push ya da PR ile gelen her commit), `scripts/verify.sh full`. Perf sonucu artifact olarak yüklenir.
 
-PR birleştirme koşulları: CI yeşil, PR şablonundaki kutular işaretli, `TASKS.md` kutuları güncel.
-
-## 7. Pull request şablonu
-
-`.github/pull_request_template.md`: Faz/görev numaraları, ne değişti, nasıl doğrulandı (test çıktısı), ekran görüntüsü (UI/tank), performans sayıları (fizik), belgeler güncel mi.
-
-## 8. Sürüm ve changelog
+## 7. Sürüm ve changelog
 
 - SemVer. İlk yayın adayı `v0.1.0` (Faz 3 sonu), `v1.0.0` Faz 10 sonu.
 - `CHANGELOG.md` **Conventional Commits'ten üretilir** (`git-cliff`), elle düzenlenmez. Yapılandırma `cliff.toml` (T-104).
 - Etiket atınca `release.yml` çalışır: Windows `.exe`, Linux `.x86_64` ve `.AppImage` derler, GitHub Release'e yükler, notları changelog'dan alır.
 - Sürüm numarası `project.godot` içindeki `application/config/version` ve etiketle **aynı** olmalı (`scripts/check-version.sh`, T-104).
 
-## 9. Geri alma
+## 8. Geri alma
 
 - Kırık commit: `git revert <sha>` (`revert(scope): ...`). Paylaşılan dalda `reset --hard` + force-push **yok**.
 - Yanlış push edilen sır (token vb.): derhal geliştiriciye söyle, anahtarı yenile, geçmişten temizleme ayrı ve onaylı işlem.
 
-## 10. Görev listesi disiplini
+## 9. Görev listesi disiplini
 
 - `TASKS.md` kutusu **o görevin commit'inde** işaretlenir.
 - Kapsam dışı fikir: sona `T-???` önerisi olarak eklenir (`docs(tasks): propose ...`), yapılmaz.

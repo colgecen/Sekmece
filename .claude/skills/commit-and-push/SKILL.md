@@ -9,7 +9,7 @@ Bu skill `docs/WORKFLOW.md`'nin uygulanabilir özetidir. Atlanabilir adım yoktu
 
 ## Döngü
 
-1. **Durum:** `git status`, `git branch --show-current`. Yanlış daldaysan düzelt (`phase/<n>-<ad>`).
+1. **Durum:** `git status`, `git branch --show-current`. Dal `master` olmalı, yeni dal açma.
 2. **Doğrula (quick):** `scripts/verify.sh quick`. Kırmızıysa **commit yok**, düzelt.
 3. **Hazırla:** `git add -p` ile yalnız bu görevin değişikliklerini ekle. `TASKS.md` kutusunu aynı commit'e dahil et.
 4. **Mesaj yaz:**

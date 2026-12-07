@@ -19,7 +19,7 @@ Sayıların tek kaynağı `data/balance.json`. Belgelerdeki sayılar onunla çel
 ## 2. Çalışma döngüsü (her görev için, istisnasız)
 
 1. `TASKS.md` içinden **sıradaki ilk işaretsiz görevi** al. Bağımlılıklarını kontrol et. Aynı anda tek görev.
-2. Doğru dalda ol: faz başına bir dal, `phase/<n>-<ad>` (ör. `phase/2-physics`). Yoksa `main`'den aç.
+2. Doğrudan ana dalda (`master`) çalış. **Yeni dal açma** (geliştiricinin kararı).
 3. Fizik ve mantık görevlerinde **önce test**, sonra kod. Test kırmızı olmadan koda başlama.
 4. Kodu yaz. Görevin **Kabul** satırı bitişin tanımıdır, fazlasını da eksiğini de yapma.
 5. `scripts/verify.sh quick` çalıştır. Kırmızıysa düzelt, commit'e geçme.
@@ -28,7 +28,7 @@ Sayıların tek kaynağı `data/balance.json`. Belgelerdeki sayılar onunla çel
 8. **Push** et. Sonra CI sonucunu izle: `gh run watch`. Kırmızı CI = görev bitmedi.
 9. Görev bitince geliştiriciye 3-5 satır rapor ver: ne yapıldı, hangi testler geçti, sıradaki görev. Günlük anlatma, kanıt göster (test çıktısı, sayılar).
 
-Faz bitince `main`'e **PR** aç (şablon `.github/pull_request_template.md`), CI yeşilken **rebase merge** (commit geçmişi korunur, squash yok).
+PR yok: her görev commit'i doğrudan `master`'a push edilir.
 
 ## 3. Commit kuralları (özet; ayrıntı `docs/WORKFLOW.md`)
 
