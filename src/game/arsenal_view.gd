@@ -146,7 +146,8 @@ func _draw_specials() -> void:
 
 
 func _draw_missile(at: Vector2, heading: float, tint: Color) -> void:
-	var length := _sim.specials.missile_radius * 2.4
+	# Uç çarpışma yarıçapını az aşar: daha uzunu duvarın içine girmiş görünür.
+	var length := _sim.specials.missile_radius * 1.6
 	var forward := Vector2.from_angle(heading) * length
 	var side := forward.orthogonal() * 0.55
 	var points := PackedVector2Array(
