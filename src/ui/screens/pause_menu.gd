@@ -34,6 +34,15 @@ func back() -> void:
 	resumed.emit()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	var pad := event as InputEventJoypadButton
+	if pad != null and pad.pressed and pad.button_index == JOY_BUTTON_START:
+		get_viewport().set_input_as_handled()
+		resumed.emit()
+		return
+	super(event)
+
+
 func _entry(list: VBoxContainer, key: String, action: Callable) -> Button:
 	var entry := button(tr(key), UiTheme.MENU)
 	entry.alignment = HORIZONTAL_ALIGNMENT_LEFT

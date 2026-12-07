@@ -38,7 +38,12 @@ var _conflict_label: Label
 var _bindings: Dictionary = {}
 var _capture_action: String = ""
 var _capture_slot: int = 0
+# Çakışma penceresi açıkken bekleyen atama ve hedefi (tuş beklenmez).
 var _pending: int = Binding.NONE
+var _pending_action: String = ""
+var _pending_slot: int = 0
+var _player_choice: Segmented
+var _dragging: bool = false
 var _reset_armed: bool = false
 
 
@@ -51,7 +56,11 @@ func _ready() -> void:
 	tabs.button(tab).grab_focus()
 
 
+## Çakışma penceresi açıksa ilk Esc / B yalnız onu kapatır.
 func back() -> void:
+	if _pending != Binding.NONE:
+		cancel_conflict()
+		return
 	closed.emit()
 	navigate.emit(&"menu")
 
@@ -94,7 +103,8 @@ func capture_event(event: InputEvent) -> bool:
 	var id := _binding_from(event)
 	if id == Binding.NONE:
 		return false
-	if id == Binding.key(KEY_ESCAPE):
+	# Kolda Esc yoktur: sabit olan Start beklemeyi iptal eder.
+	if id == Binding.key(KEY_ESCAPE) or _is_pad_start(id):
 		_end_capture("")
 	elif id == Binding.key(KEY_DELETE):
 		BindingEditor.clear(app.settings.players, player, _mode(), _capture_action, _capture_slot)
@@ -109,18 +119,25 @@ func swap_conflict() -> void:
 	if _pending == Binding.NONE:
 		return
 	BindingEditor.swap(
-		app.settings.players, player, _mode(), _capture_action, _capture_slot, _pending
+		app.settings.players, player, _mode(), _pending_action, _pending_slot, _pending
 	)
 	app.save_settings()
 	cancel_conflict()
 
 
+## Pencereyi kapatır; odak hedef yuvaya döner (klavye / kol gezintisi kopmasın).
 func cancel_conflict() -> void:
+	var had_dialog := _pending != Binding.NONE
 	_pending = Binding.NONE
 	if conflict_panel != null:
 		conflict_panel.visible = false
-	_capture_action = ""
 	_refresh_bindings()
+	if had_dialog and is_inside_tree():
+		binding_button(_pending_action, _pending_slot).grab_focus()
+
+
+static func _is_pad_start(id: int) -> bool:
+	return Binding.kind(id) == Binding.KIND_PAD_BUTTON and id & 0xFFFF == JOY_BUTTON_START
 
 
 func _input(event: InputEvent) -> void:
@@ -162,15 +179,15 @@ func _try_assign(id: int) -> void:
 				% [tr("setup.player") % (holder.player + 1), tr("action." + holder.action)]
 			)
 			_pending = id
+			_pending_action = _capture_action
+			_pending_slot = _capture_slot
+			_capture_action = ""
 			_conflict_label.text = tr("bind.conflict") % where
 			conflict_panel.visible = true
-			# Bekleme biter ama hedef yuva takas için saklanır.
-			var action := _capture_action
-			_capture_action = ""
 			_refresh_bindings()
-			_capture_action = action
 			_message.text = ""
-			conflict_panel.get_child(1).get_child(0).grab_focus()
+			# Aynı olay düğmeyi hemen tetiklemesin diye odak bir sonraki karede verilir.
+			conflict_panel.get_child(1).get_child(0).grab_focus.call_deferred()
 
 
 func _end_capture(message: String) -> void:
@@ -301,11 +318,17 @@ func _slider(key: String, low: int, high: int, ratio: float, property: String) -
 			readout.text = "%d%%" % value
 			app.settings.set(property, value / 100.0)
 			app.save_settings()
-			# Ölçek sürüklerken uygulanırsa kaydırıcı elin altından kayar.
-			if property != "ui_scale":
+			# Fareyle sürüklerken ölçek uygulanırsa kaydırıcı elin altından kayar;
+			# klavye / kol adımları hemen uygulanır.
+			if property != "ui_scale" or not _dragging:
 				app.apply_video()
 	)
-	slider.drag_ended.connect(func(_changed: bool) -> void: app.apply_video())
+	slider.drag_started.connect(func() -> void: _dragging = true)
+	slider.drag_ended.connect(
+		func(_changed: bool) -> void:
+			_dragging = false
+			app.apply_video()
+	)
 	line.add_child(slider)
 	line.add_child(readout)
 	sliders[key] = slider
@@ -337,13 +360,13 @@ func _controls_tab() -> void:
 	var names: Array[String] = []
 	for i in Settings.PLAYERS:
 		names.append(tr("setup.player") % (i + 1))
-	var player_choice := Segmented.new(names, player)
-	player_choice.changed.connect(
+	_player_choice = Segmented.new(names, player)
+	_player_choice.changed.connect(
 		func(i: int) -> void:
 			player = i
-			_fill_tab.call_deferred()
+			_refill.call_deferred(true)
 	)
-	_content.add_child(player_choice)
+	_content.add_child(_player_choice)
 	var controls := app.settings.players[player]
 	mode_choice = Segmented.new(
 		[tr("mode.classic"), tr("mode.direction"), tr("mode.mouse")], controls.mode
@@ -351,8 +374,10 @@ func _controls_tab() -> void:
 	mode_choice.changed.connect(
 		func(i: int) -> void:
 			controls.mode = i as PlayerControls.Mode
+			if controls.mode == PlayerControls.Mode.MOUSE:
+				_release_mouse_from_others()
 			app.save_settings()
-			_fill_tab.call_deferred()
+			_refill.call_deferred(false)
 	)
 	_line("ctl.mode").add_child(mode_choice)
 	if controls.mode == PlayerControls.Mode.DIRECTION:
@@ -371,6 +396,39 @@ func _controls_tab() -> void:
 		)
 	_gamepad_row(controls)
 	_binding_rows(controls)
+
+
+## Sekmeyi yeniden kurar ve odağı az önce kullanılan seçiciye geri verir.
+func _refill(on_player: bool) -> void:
+	_fill_tab()
+	var choice := _player_choice if on_player else mode_choice
+	choice.button(choice.selected).grab_focus()
+
+
+## Tek fare = tek oyuncu (CONTROLS §2.3). Belirli kolu olan fareyi kullanmadığı için kalır.
+func _release_mouse_from_others() -> void:
+	for i in app.settings.players.size():
+		var other := app.settings.players[i]
+		if i != player and other.mode == PlayerControls.Mode.MOUSE and other.gamepad < 0:
+			other.mode = PlayerControls.Mode.CLASSIC
+
+
+## Mod değişimiyle ortaya çıkan çift atamalar sessiz kalmaz.
+func _show_existing_conflicts() -> void:
+	for extra in BindingEditor.all_conflicts(app.settings.players):
+		var id := app.settings.players[extra.player].get_binding(
+			extra.mode, extra.action, extra.slot
+		)
+		var target := BindingEditor.Slot.new(extra.player, extra.mode, extra.action, extra.slot)
+		for holder in BindingEditor.find_conflicts(app.settings.players, target, id):
+			if extra.player == player or holder.player == player:
+				var other := holder if extra.player == player else extra
+				var where := (
+					"%s · %s"
+					% [tr("setup.player") % (other.player + 1), tr("action." + other.action)]
+				)
+				_message.text = tr("bind.conflict") % where
+				return
 
 
 func _option(key: String, keys: Array[String], selected: int, apply: Callable) -> Segmented:
@@ -434,6 +492,7 @@ func _binding_rows(controls: PlayerControls) -> void:
 	reset_button.pressed.connect(_on_reset)
 	_content.add_child(reset_button)
 	_refresh_bindings()
+	_show_existing_conflicts()
 
 
 ## İlk basış onay ister, ikincisi bu oyuncuyu varsayılana döndürür.

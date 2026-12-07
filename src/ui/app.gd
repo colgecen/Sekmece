@@ -15,6 +15,8 @@ var stats: Stats
 var screen: Node
 ## Testlerde kapatılır.
 var quit_enabled: bool = true
+## Son uygulanan arayüz ölçeği.
+var applied_scale: float = 1.0
 ## Oyunun üstündeki panel (duraklatma, ayarlar, maç sonu); yoksa null.
 var overlay: UiScreen
 
@@ -114,6 +116,7 @@ func save_settings() -> void:
 
 ## Tam ekran, dikey senkron ve arayüz ölçeği. Başsız çalışmada pencere yoktur.
 func apply_video() -> void:
+	applied_scale = settings.ui_scale
 	if DisplayServer.get_name() == "headless":
 		return
 	var mode := (
@@ -188,8 +191,9 @@ func _show_pause_settings() -> void:
 	var backdrop := ColorRect.new()
 	backdrop.color = Tokens.BG
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	backdrop.show_behind_parent = true
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(backdrop)
+	page.move_child(backdrop, 0)
 	page.closed.connect(_show_pause, CONNECT_DEFERRED)
 	_set_overlay(page)
 

@@ -112,6 +112,26 @@ func pad_disconnected(device: int) -> int:
 	return player
 
 
+## Maç sırasında değişen ayarlar. Kollar yalnız kol ayarı değiştiyse yeniden dağıtılır.
+func set_players(player_controls: Array[PlayerControls]) -> void:
+	var reassign := false
+	for i in players.size():
+		reassign = reassign or players[i].gamepad != player_controls[i].gamepad
+		players[i] = player_controls[i]
+	if reassign:
+		var devices := PackedInt32Array()
+		for device in _pads:
+			if device >= 0:
+				devices.append(device)
+		assign_pads(devices)
+	_choose_mouse_player()
+
+
+## Kullanılırken çıkarılmış ve henüz dönmemiş kol var mı.
+func has_lost_pads() -> bool:
+	return not _remembered.is_empty()
+
+
 func pad_of(player: int) -> int:
 	return _pads[player]
 

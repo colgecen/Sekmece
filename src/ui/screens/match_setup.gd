@@ -85,6 +85,7 @@ func add_player() -> void:
 		setup.humans += 1
 		_rebuild_players()
 		_refresh()
+		_keep_focus()
 
 
 func remove_player() -> void:
@@ -93,6 +94,31 @@ func remove_player() -> void:
 		_chooser.visible = false
 		_rebuild_players()
 		_refresh()
+		_keep_focus()
+
+
+## Basılan düğme kaldırıldı ya da kapandıysa odak yakındaki bir denetime geçer.
+func _keep_focus() -> void:
+	if not is_inside_tree():
+		return
+	if not add_player_button.disabled:
+		add_player_button.grab_focus()
+	else:
+		var last := mode_choices[mode_choices.size() - 1]
+		last.button(last.selected).grab_focus()
+
+
+## Tek fare = tek oyuncu (CONTROLS §2.3): son seçen alır, diğeri klasiğe döner.
+func _choose_mode(player: int, mode: int) -> void:
+	_modes[player] = mode
+	if mode != PlayerControls.Mode.MOUSE:
+		return
+	for i in _modes.size():
+		var explicit_pad := app.settings.players[i].gamepad >= 0
+		if i != player and _modes[i] == PlayerControls.Mode.MOUSE and not explicit_pad:
+			_modes[i] = PlayerControls.Mode.CLASSIC
+			if i < mode_choices.size():
+				mode_choices[i].select(PlayerControls.Mode.CLASSIC)
 
 
 ## Rengi uygular; başka oyuncuyla karışıyorsa sonradaki yeniden renklendirilir.
@@ -305,7 +331,7 @@ func _rebuild_players() -> void:
 		name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		line.add_child(name_label)
 		var modes := Segmented.new(_translated(MODE_KEYS), _modes[i])
-		modes.changed.connect(func(mode: int) -> void: _modes[i] = mode)
+		modes.changed.connect(func(mode: int) -> void: _choose_mode(i, mode))
 		line.add_child(modes)
 		mode_choices.append(modes)
 		if i > 0 and i == setup.humans - 1:

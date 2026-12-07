@@ -31,6 +31,9 @@ class Result:
 
 
 static func is_reserved(id: int) -> bool:
+	# Kolda Start her zaman duraklatır.
+	if Binding.kind(id) == Binding.KIND_PAD_BUTTON and id & 0xFFFF == JOY_BUTTON_START:
+		return true
 	for code in RESERVED_KEYS:
 		if id == Binding.key(code):
 			return true

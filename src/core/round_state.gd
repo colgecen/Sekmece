@@ -16,10 +16,18 @@ var _alive: int = 0
 
 ## `time_scale`: bitiş sırasında oyunun oynatılacağı hız; süre gerçek saniye cinsinden sabit kalır.
 func _init(config: Config, tank_count: int, time_scale: float) -> void:
-	var seconds := config.get_float("round.end_delay")
-	_end_ticks = maxi(roundi(seconds * time_scale * config.get_int("sim.tick_hz")), 1)
+	set_time_scale(config, time_scale)
 	# Tek tanklı turda (rakipsiz) tur ancak o da ölünce biter.
 	_threshold = 1 if tank_count >= 2 else 0
+
+
+## Oynatma hızı değişirse (ayar) bitiş süresi yine aynı gerçek süre kadar kalır.
+func set_time_scale(config: Config, time_scale: float) -> void:
+	var seconds := config.get_float("round.end_delay")
+	var ticks := maxi(roundi(seconds * time_scale * config.get_int("sim.tick_hz")), 1)
+	if _countdown > 0:
+		_countdown = maxi(roundi(float(_countdown) * ticks / _end_ticks), 1)
+	_end_ticks = ticks
 
 
 ## Bitiş süresi işliyor mu (ağır çekim bu sırada uygulanır).

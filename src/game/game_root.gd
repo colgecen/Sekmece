@@ -145,8 +145,10 @@ func on_pad_changed(device: int, connected: bool) -> void:
 	if connected:
 		var player := router.pad_connected(device)
 		if player >= 0:
-			pad_paused = false
-			hud.show_notice(tr("pad.connected") % (player + 1), NOTICE_SECONDS)
+			# Birden çok kol çıkmışsa hepsi dönene kadar (ya da Enter'a dek) beklenir.
+			pad_paused = pad_paused and router.has_lost_pads()
+			if not pad_paused:
+				hud.show_notice(tr("pad.connected") % (player + 1), NOTICE_SECONDS)
 	else:
 		var player := router.pad_disconnected(device)
 		if player >= 0:
@@ -222,9 +224,10 @@ func resume() -> void:
 ## Ayarlar maç sırasında değişmiş olabilir: kontroller, seçenekler ve dil yeniden uygulanır.
 func apply_settings() -> void:
 	I18n.apply(settings.language)
-	router = InputRouter.new(options.controls(settings))
-	router.set_maze(_maze)
-	router.assign_pads(PackedInt32Array(Input.get_connected_joypads()))
+	# Yönlendirici korunur: tak-çıkarla yapılan kol dağılımı, nişan ve hedef kaybolmaz.
+	router.set_players(options.controls(settings))
+	round_state.set_time_scale(config, _slow_scale())
+	time_scale = _slow_scale() if round_state.is_ending() else 1.0
 	_collect_inputs()
 	for i in match_config.humans:
 		sim.tanks[i].instant_turn = router.players[i].instant_turn
@@ -266,7 +269,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if hotkey != null and hotkey.pressed and not hotkey.echo and hotkey.physical_keycode == KEY_F3:
 		_toggle_debug()
 		return
-	if _is_pause(event) and not match_state.is_over():
+	# Duraklamışken Esc / Start paneli yöneten arayüzündür: burada tüketilmez.
+	if _is_pause(event) and not user_paused and not match_state.is_over():
 		get_viewport().set_input_as_handled()
 		pause()
 		return

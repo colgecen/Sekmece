@@ -105,7 +105,7 @@ static func from_dict(config: Config, data: Dictionary) -> MatchConfig:
 	if code is String:
 		setup.seed_code = code
 	var custom: Variant = data.get("custom_size")
-	if custom is Array and custom.size() == 2 and str(custom[0]).is_valid_float():
+	if custom is Array and custom.size() == 2 and _is_number(custom[0]) and _is_number(custom[1]):
 		setup.custom_size = MazeSize.clamp_size(config, Vector2i(int(custom[0]), int(custom[1])))
 	var saved: Variant = data.get("colors")
 	if saved is Array:
@@ -113,6 +113,10 @@ static func from_dict(config: Config, data: Dictionary) -> MatchConfig:
 			if saved[i] is String and Color.html_is_valid(saved[i]):
 				setup.colors[i] = ColorRules.clamp_custom(Color.html(saved[i]))
 	return setup
+
+
+static func _is_number(value: Variant) -> bool:
+	return value is int or value is float
 
 
 static func _number(data: Dictionary, key: String, fallback: int) -> int:
