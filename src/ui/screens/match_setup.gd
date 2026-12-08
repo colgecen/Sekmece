@@ -56,6 +56,8 @@ func _init(owner_app: App) -> void:
 func _ready() -> void:
 	start_button.grab_focus()
 	resized.connect(_fit_preview)
+	# Oyuncu ekleyip çıkarmak da seçimlerin genişliğini değiştirir.
+	_form.minimum_size_changed.connect(_fit_preview)
 	_fit_preview()
 
 
