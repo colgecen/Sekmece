@@ -7,6 +7,9 @@ var walls: MazeWalls
 var top_inset: float = 0.0
 
 var _thickness: float = 0.0
+# Sığdırılmış konum ve üstüne binen sarsıntı (hücre).
+var _origin: Vector2 = Vector2.ZERO
+var _shake: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -20,6 +23,17 @@ func show_walls(new_walls: MazeWalls, thickness: float) -> void:
 	if is_inside_tree():
 		_fit_to_viewport()
 	queue_redraw()
+
+
+## Haritayı `offset` hücre kaydırır (sıfır: yerinde).
+func set_shake(offset: Vector2) -> void:
+	_shake = offset
+	position = _origin + offset * scale
+
+
+## Ekran noktasının hücre koordinatı; sarsıntıdan etkilenmez (nişan titremesin).
+func cell_at(screen: Vector2) -> Vector2:
+	return (screen - _origin) / scale
 
 
 func _draw() -> void:
@@ -37,5 +51,6 @@ func _fit_to_viewport() -> void:
 	var area := get_viewport_rect().size - Vector2(0.0, top_inset)
 	var margin := Tokens.SPACE_L if top_inset == 0.0 else Tokens.SPACE_M
 	var fit := MazeFit.compute(Vector2i(walls.width, walls.height), _thickness, area, margin)
-	position = fit.origin + Vector2(0.0, top_inset)
+	_origin = fit.origin + Vector2(0.0, top_inset)
 	scale = Vector2(fit.scale, fit.scale)
+	position = _origin + _shake * scale

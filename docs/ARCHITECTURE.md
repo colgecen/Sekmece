@@ -54,7 +54,7 @@ src/game/
   input_router.gd       klavye/fare/gamepad -> InputFrame
   binding.gd, binding_editor.gd, player_controls.gd, pad_sticks.gd, settings.gd
   tank_view.gd, bullets_view.gd, arsenal_view.gd, maze_view.gd, board_view.gd
-  effects.gd (namlu dumanı), wreckage.gd (parçalanma, yanık izi), track_view.gd (palet izi)
+  effects.gd (namlu dumanı), wreckage.gd (parçalanma, yanık izi), track_view.gd (palet izi), screen_shake.gd
   aim_path.gd           antrenman nişan yolu
   replay_store.gd, replay_player.gd   (kayıt biçimi çekirdekte: core/replay.gd)
 src/ui/

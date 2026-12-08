@@ -210,7 +210,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-090** `feat(game): add smoke, debris, scorch marks and track trails` ← T-034
   Kabul: TANKS §5-6; kozmetik RNG ayrı (determinizm testi yeşil); 8 tank maliyeti bütçe içinde.
 
-- [ ] **T-091** `feat(game): add screen shake and slow motion with toggles` ← T-036
+- [x] **T-091** `feat(game): add screen shake and slow motion with toggles` ← T-036
   Kabul: son ölümde 1.0 sn / 0.3x ve 0.25 sn sarsıntı; erişilebilirlik ayarları kapatır.
 
 - [ ] **T-092** `feat(audio): generate sound effects with a script` ← T-001

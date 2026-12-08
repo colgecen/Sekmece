@@ -48,6 +48,8 @@ var round_state: RoundState
 var round_number: int = 0
 ## 1 normal; tur biterken ağır çekim.
 var time_scale: float = 1.0
+## Son ölümde ekran sarsıntısı.
+var shake: ScreenShake
 var match_state: MatchState
 ## Maç sonu unvanları için sayaçlar.
 var tally: MatchTally
@@ -93,6 +95,7 @@ func _ready() -> void:
 		options.seed_value = random_seed
 	options.players = match_config.humans
 	router = InputRouter.new(options.controls(settings))
+	shake = ScreenShake.new(config)
 	maze_view = MazeView.new()
 	maze_view.name = "MazeView"
 	maze_view.top_inset = Tokens.HUD_HEIGHT
@@ -220,6 +223,8 @@ func advance(delta: float) -> void:
 	if user_paused:
 		return
 	hud.refresh(delta)
+	if not paused and not pad_paused:
+		maze_view.set_shake(shake.advance(delta))
 	if match_state.is_over():
 		# Sonuç ekranının arkasında animasyonlar sürer, oyun ilerlemez.
 		board.refresh(sim, 1.0, delta)
@@ -239,6 +244,8 @@ func advance(delta: float) -> void:
 			last_step_usec = Time.get_ticks_usec() - started
 		tally.record(sim.events)
 		board.on_events(sim)
+		if settings.screen_shake and _last_death():
+			shake.start()
 		if round_state.update(sim):
 			_finish_round(round_state.winner)
 			break
@@ -284,6 +291,9 @@ func apply_settings() -> void:
 	for i in match_config.humans:
 		sim.tanks[i].instant_turn = router.players[i].instant_turn
 	_apply_cosmetics()
+	if not settings.screen_shake:
+		shake.stop()
+		maze_view.set_shake(Vector2.ZERO)
 	_setup_hud()
 
 
@@ -348,9 +358,19 @@ func _notification(what: int) -> void:
 
 
 func _track_mouse(screen: Vector2) -> void:
-	var cell := maze_view.to_local(screen)
+	var cell := maze_view.cell_at(screen)
 	router.set_mouse(cell.x, cell.y)
 	_crosshair.position = screen
+
+
+## Bu adımda biri öldü ve ayakta en çok bir tank kaldı mı (turu bitiren ölüm).
+func _last_death() -> bool:
+	if sim.tanks.size() < 2 or sim.alive_count() > 1:
+		return false
+	for e in sim.events.count:
+		if sim.events.type[e] == EventQueue.Type.DEATH:
+			return true
+	return false
 
 
 ## Tek tank kaldıysa ve bu turun puanı onu hedefe ulaştırıyorsa o tank; yoksa -1.
