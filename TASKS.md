@@ -213,7 +213,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-091** `feat(game): add screen shake and slow motion with toggles` ← T-036
   Kabul: son ölümde 1.0 sn / 0.3x ve 0.25 sn sarsıntı; erişilebilirlik ayarları kapatır.
 
-- [ ] **T-092** `feat(audio): generate sound effects with a script` ← T-001
+- [x] **T-092** `feat(audio): generate sound effects with a script` ← T-001
   Kabul: `tools/gen_sfx.py` (numpy/wave ile özgün efektler: atış, sekme, patlama, kutu alma, menü); orijinal oyundan hiçbir ses yok; `assets/audio/` + üretim betiği commit'li.
 
 - [ ] **T-093** `feat(audio): add audio bus and play events` ← T-092, T-033
