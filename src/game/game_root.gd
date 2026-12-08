@@ -15,6 +15,8 @@ var config: Config
 ## Maçın kuralları: temel ayarın üstüne seçilen kural seti; maç boyunca sabittir.
 var rules: Config
 var settings: Settings
+## Uygulamanın ses çaları; yoksa (sahne tek başına) sessizdir.
+var sfx: Sfx
 ## Antrenman: tek ölümsüz tank, nişan yolu; tur bitmez, kayıt tutulmaz (SPEC §9).
 var practice: bool = false
 ## Yalnız antrenmanda; yoksa null.
@@ -244,6 +246,8 @@ func advance(delta: float) -> void:
 			last_step_usec = Time.get_ticks_usec() - started
 		tally.record(sim.events)
 		board.on_events(sim)
+		if sfx != null:
+			sfx.on_events(sim.events)
 		if settings.screen_shake and _last_death():
 			shake.start()
 		if round_state.update(sim):
@@ -258,6 +262,8 @@ func advance(delta: float) -> void:
 			# Ağır çekim ölüm anında başlar: karenin kalan normal hızlı adımları bırakılır.
 			time_scale = _slow_scale()
 			break
+	if sfx != null:
+		sfx.flush()
 	board.refresh(sim, stepper.alpha(), delta * time_scale)
 	if aim_path != null:
 		aim_path.refresh(sim.tanks[0])

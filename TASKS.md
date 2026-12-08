@@ -216,7 +216,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-092** `feat(audio): generate sound effects with a script` ← T-001
   Kabul: `tools/gen_sfx.py` (numpy/wave ile özgün efektler: atış, sekme, patlama, kutu alma, menü); orijinal oyundan hiçbir ses yok; `assets/audio/` + üretim betiği commit'li.
 
-- [ ] **T-093** `feat(audio): add audio bus and play events` ← T-092, T-033
+- [x] **T-093** `feat(audio): add audio bus and play events` ← T-092, T-033
   Kabul: Ana/Efekt veri yolları ve ayarlar; olay kuyruğundan tetikleme; sekme sesi aynı karede çok kez çalmaz (sınırlama).
 
 ## Faz 10: Cila ve yayın

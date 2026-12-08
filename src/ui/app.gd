@@ -16,6 +16,8 @@ var stats: Stats
 var screen: Node
 ## Testlerde kapatılır.
 var quit_enabled: bool = true
+## Menü tıkları ve oyun sesleri.
+var sfx: Sfx
 ## Son uygulanan arayüz ölçeği.
 var applied_scale: float = 1.0
 ## Oyunun üstündeki panel (duraklatma, ayarlar, maç sonu); yoksa null.
@@ -39,6 +41,11 @@ func _ready() -> void:
 	_load_files()
 	I18n.apply(settings.language)
 	apply_video()
+	sfx = Sfx.new()
+	add_child(sfx)
+	apply_audio()
+	# Her düğme tıklar: ekranlar kurulurken eklenen düğmeler tek yerden bağlanır.
+	get_tree().node_added.connect(_hear_button)
 	_root.theme = UiTheme.build()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -107,6 +114,7 @@ func start_game(setup: MatchConfig = null, random_seed: int = -1, practice: bool
 	game.practice = practice
 	game.random_seed = random_seed
 	game.settings = settings
+	game.sfx = sfx
 	game.settings_path = settings_path
 	# Gerçek ayar dosyası kullanılmıyorsa (testler) tur kayıtları da diske yazılmaz.
 	game.replay_dir = "" if settings_path.is_empty() else REPLAY_DIR
@@ -147,6 +155,16 @@ func apply_video() -> void:
 		DisplayServer.VSYNC_ENABLED if settings.vsync else DisplayServer.VSYNC_DISABLED
 	)
 	get_window().content_scale_factor = settings.ui_scale
+
+
+func apply_audio() -> void:
+	Sfx.apply_volumes(settings.master_volume, settings.sfx_volume)
+
+
+func _hear_button(node: Node) -> void:
+	var button := node as BaseButton
+	if button != null and is_ancestor_of(button):
+		button.pressed.connect(sfx.play.bind("menu"))
 
 
 ## F11: tam ekran (sabit tuş).

@@ -260,7 +260,6 @@ func _fill_tab() -> void:
 		1:
 			_slider("audio.master", 0, 100, app.settings.master_volume, "master_volume")
 			_slider("audio.sfx", 0, 100, app.settings.sfx_volume, "sfx_volume")
-			_note("settings.audio_later")
 		2:
 			_toggle("video.fullscreen", "fullscreen")
 			_toggle("video.vsync", "vsync")
@@ -321,6 +320,11 @@ func _slider(key: String, low: int, high: int, ratio: float, property: String) -
 			readout.text = "%d%%" % value
 			app.settings.set(property, value / 100.0)
 			app.save_settings()
+			if property.ends_with("_volume"):
+				app.apply_audio()
+				# Yeni düzey duyulsun.
+				app.sfx.play("menu")
+				return
 			# Fareyle sürüklerken ölçek uygulanırsa kaydırıcı elin altından kayar;
 			# klavye / kol adımları hemen uygulanır.
 			if property != "ui_scale" or not _dragging:

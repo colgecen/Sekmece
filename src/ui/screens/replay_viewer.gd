@@ -83,9 +83,11 @@ func advance(delta: float) -> void:
 	for step in _stepper.advance(delta, scale_now):
 		player.step()
 		_board.on_events(player.sim)
+		app.sfx.on_events(player.sim.events)
 		if player.finished():
 			_status.text = tr("replay.done" if player.matches() else "replay.mismatch")
 			break
+	app.sfx.flush()
 	_board.refresh(player.sim, _stepper.alpha(), delta * scale_now)
 
 

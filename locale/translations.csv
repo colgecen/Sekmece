@@ -119,7 +119,6 @@ ctl.gamepad,Gamepad,Oyun Kolu
 ctl.gamepad_none,None,Yok
 ctl.gamepad_number,Pad %d,Kol %d
 settings.reset_confirm,Press again to reset,Sıfırlamak için tekrar bas
-settings.audio_later,Sound effects arrive later,Ses efektleri henüz yok
 settings.numbers_later,Tank numbers are not drawn yet,Tank numaraları henüz çizilmiyor
 access.shake,Screen Shake,Ekran Sarsıntısı
 access.slowmo,Slow Motion,Ağır Çekim
