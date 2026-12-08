@@ -59,6 +59,7 @@ func restart() -> void:
 	_maze_view.show_walls(player.sim.walls, rules.get_float("grid.wall_thickness"))
 	_board.bullets.high_contrast = app.settings.high_contrast
 	_board.bullets.sparks_enabled = app.settings.bounce_sparks
+	_board.tracks.enabled = app.settings.track_trails
 	_board.setup_round(player.sim, rules, -1, colors)
 	_status.text = ""
 

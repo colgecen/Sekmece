@@ -1,5 +1,6 @@
 extends GutTest
-## P-VIEW-1: 8 tank + mermilerin görünüm güncelleme süresi (bütçe 1 ms); aşım "UYARI" yazar.
+## P-VIEW-1: 8 tank, mermi, parça ve izlerin görünüm güncellemesi (bütçe 1 ms).
+## Aşım testi düşürmez, "UYARI" yazar.
 
 const FRAMES := 600
 
@@ -24,6 +25,9 @@ func test_p_view_1_eight_tanks() -> void:
 		for input in inputs:
 			input.fire_pressed = frame % 20 == 0
 		sim.step(inputs)
+		# Sürekli parçalanma da ölçüme girsin: her yarım saniyede bir tank "ölür".
+		if frame % 30 == 0:
+			sim.kill(frame / 30 % 8, -1, sim.tanks[frame / 30 % 8].x, sim.tanks[frame / 30 % 8].y)
 		var start := Time.get_ticks_usec()
 		board.on_events(sim)
 		board.refresh(sim, 0.5, 1.0 / 60.0)

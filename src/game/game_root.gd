@@ -102,8 +102,7 @@ func _ready() -> void:
 	if practice:
 		aim_path = AimPath.new()
 		maze_view.add_child(aim_path)
-	board.bullets.high_contrast = settings.high_contrast
-	board.bullets.sparks_enabled = settings.bounce_sparks
+	_apply_cosmetics()
 	_crosshair = Crosshair.new()
 	add_child(_crosshair)
 	hud = Hud.new()
@@ -127,6 +126,13 @@ func _load_settings() -> void:
 	# İlk açılışta (ya da bozuk dosyadan sonra) elle düzenlenebilsin diye dosya yazılır.
 	if not FileAccess.file_exists(settings_path):
 		settings.save_to(settings_path)
+
+
+## Yalnız görünümü etkileyen ayarlar.
+func _apply_cosmetics() -> void:
+	board.bullets.high_contrast = settings.high_contrast
+	board.bullets.sparks_enabled = settings.bounce_sparks
+	board.tracks.enabled = settings.track_trails
 
 
 ## Ağır çekim kapalıysa tur bitişi normal hızda oynar.
@@ -277,8 +283,7 @@ func apply_settings() -> void:
 	_collect_inputs()
 	for i in match_config.humans:
 		sim.tanks[i].instant_turn = router.players[i].instant_turn
-	board.bullets.high_contrast = settings.high_contrast
-	board.bullets.sparks_enabled = settings.bounce_sparks
+	_apply_cosmetics()
 	_setup_hud()
 
 

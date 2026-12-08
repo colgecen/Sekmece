@@ -1,6 +1,6 @@
 extends Node2D
-## Tank önizleme sahnesi (TANKS §7): 12 renk x (duran, ateş, kalkan) x (1x, 0.5x, 0.25x).
-## Ölüm animasyonu T-090'da eklenir. Ekran görüntüsü için:
+## Tank önizleme sahnesi (TANKS §7): 12 renk x (duran, ateş, kalkan, ölüm) x (1x, 0.5x, 0.25x).
+## Ekran görüntüsü için:
 ## godot --path . tools/tank_preview.tscn -- /tam/yol.png
 
 const CELL_PX := 90.0
@@ -30,7 +30,7 @@ func _ready() -> void:
 func _build(parent: Node) -> void:
 	var config := Config.load_default()
 	var scales: Array[float] = [1.0, 0.5, 0.25]
-	var tops: Array[float] = [40.0, 430.0, 640.0]
+	var tops: Array[float] = [10.0, 420.0, 610.0]
 	for s in scales.size():
 		for state in 3:
 			for c in TankPalette.COLORS.size():
@@ -50,3 +50,22 @@ func _build(parent: Node) -> void:
 				)
 				holder.add_child(view)
 				parent.add_child(holder)
+		for c in TankPalette.COLORS.size():
+			parent.add_child(_dead(config, TankPalette.COLORS[c], scales[s], c, tops[s]))
+
+
+## Ölümden 0.15 sn sonrası: savrulan parçalar, yanık izi, duman.
+func _dead(config: Config, color: Color, size: float, column: int, top: float) -> Node2D:
+	var holder := Node2D.new()
+	holder.scale = Vector2.ONE * CELL_PX * size
+	holder.position = Vector2(
+		70.0 + column * 105.0, top + 3.0 * maxf(110.0 * size, 28.0) + 40.0 * size
+	)
+	var wreck := Wreckage.new()
+	wreck.setup_round(null, config)
+	holder.add_child(wreck.ground)
+	holder.add_child(wreck)
+	wreck.explode(0.0, 0.0, -PI / 4.0, color, Vector2.ZERO)
+	for frame in 5:
+		wreck.refresh(0.03)
+	return holder

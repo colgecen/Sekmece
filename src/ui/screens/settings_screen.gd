@@ -266,13 +266,12 @@ func _fill_tab() -> void:
 			_toggle("video.vsync", "vsync")
 			_slider("video.scale", 90, 150, app.settings.ui_scale, "ui_scale")
 			_toggle("video.tracks", "track_trails")
-			_note("settings.effects_later")
 		3:
 			_toggle("access.shake", "screen_shake")
 			_toggle("access.slowmo", "slow_motion")
 			_toggle("access.contrast", "high_contrast")
 			_toggle("access.numbers", "tank_numbers")
-			_note("settings.effects_later")
+			_note("settings.numbers_later")
 		4:
 			_language_tab()
 		5:

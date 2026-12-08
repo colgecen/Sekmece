@@ -207,7 +207,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 
 ## Faz 9: His ve ses
 
-- [ ] **T-090** `feat(game): add smoke, debris, scorch marks and track trails` ← T-034
+- [x] **T-090** `feat(game): add smoke, debris, scorch marks and track trails` ← T-034
   Kabul: TANKS §5-6; kozmetik RNG ayrı (determinizm testi yeşil); 8 tank maliyeti bütçe içinde.
 
 - [ ] **T-091** `feat(game): add screen shake and slow motion with toggles` ← T-036

@@ -8,10 +8,18 @@ var tank_views: Array[TankView] = []
 var effects: Effects = Effects.new()
 var bullets: BulletsView = BulletsView.new()
 var arsenal: ArsenalView = ArsenalView.new()
+var tracks: TrackView = TrackView.new()
+var wreckage: Wreckage = Wreckage.new()
+
+var _colors: Array[Color] = []
 
 
 func _init() -> void:
+	# Alttan üste: palet izi, yanık izi, kutular, tanklar, parçalar, mermiler, duman.
+	add_child(tracks)
+	add_child(wreckage.ground)
 	add_child(arsenal)
+	add_child(wreckage)
 	add_child(bullets)
 	add_child(effects)
 
@@ -26,6 +34,9 @@ func setup_round(
 	tank_views.clear()
 	effects.clear()
 	bullets.clear()
+	_colors = colors
+	tracks.setup_round(sim.tanks.size(), config)
+	wreckage.setup_round(sim.walls, config)
 	bullets.radius = sim.bullets.radius
 	bullets.colors = colors
 	arsenal.colors = colors
@@ -36,6 +47,7 @@ func setup_round(
 		view.spawn(i == local_index)
 		view.refresh(sim.tanks[i], 1.0, 0.0)
 		tank_views.append(view)
+	move_child(wreckage, -1)
 	move_child(bullets, -1)
 	move_child(effects, -1)
 	arsenal.setup_round(sim)
@@ -56,11 +68,27 @@ func on_events(sim: Simulation) -> void:
 			var shooter := events.a[e]
 			tank_views[shooter].fire()
 			effects.smoke(events.x[e], events.y[e], sim.tanks[shooter].turret_angle)
+		elif events.type[e] == EventQueue.Type.DEATH:
+			_wreck(sim, events.a[e], events.b[e], Vector2(events.x[e], events.y[e]))
 
 
 func refresh(sim: Simulation, alpha: float, delta: float) -> void:
 	for i in tank_views.size():
 		tank_views[i].refresh(sim.tanks[i], alpha, delta)
+	tracks.refresh(sim, delta)
+	wreckage.refresh(delta)
 	bullets.refresh(sim, alpha, delta)
 	effects.refresh(delta)
 	arsenal.refresh(sim, delta, alpha)
+
+
+## Parçalar merminin gittiği yöne savrulur: vuruş noktasından tank merkezine doğru. Lazer ve
+## patlama olayı merkezi bildirir; o zaman vuranın yönü alınır.
+func _wreck(sim: Simulation, victim: int, killer: int, hit: Vector2) -> void:
+	var tank := sim.tanks[victim]
+	var centre := Vector2(tank.x, tank.y)
+	var push := centre - hit
+	if push.length() < 0.01 and killer >= 0 and killer != victim:
+		push = centre - Vector2(sim.tanks[killer].x, sim.tanks[killer].y)
+	var color := _colors[victim] if victim < _colors.size() else TankPalette.default_for(victim)
+	wreckage.explode(tank.x, tank.y, tank.angle, color, push.normalized())
