@@ -52,6 +52,12 @@ func _init() -> void:
 	_caster = BulletPool.new(0, PIECE_RADIUS, 0)
 
 
+## Kimsenin altına eklenmemiş yanık izi katmanı sahibiyle birlikte silinir.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(ground) and ground.get_parent() == null:
+		ground.free()
+
+
 func setup_round(walls: MazeWalls, config: Config) -> void:
 	_walls = walls
 	_life = config.get_float("effects.debris_life")
