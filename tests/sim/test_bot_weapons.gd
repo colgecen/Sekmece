@@ -93,25 +93,28 @@ func test_bots_use_every_weapon_in_full_games() -> void:
 	var used := {}
 	var rng := Pcg32.new(74)
 	var kinds := Weapon.available()
-	for map_seed in 25:
+	for map_seed in 40:
 		var sim := _duel(Vector2i(8, 5), map_seed, 4, true)
 		var squad := _squad(sim, [0, 1, 2, 3], ["hard", "hard", "normal", "easy"], map_seed)
 		var frames := _frames(sim)
-		var held := PackedInt32Array([0, 0, 0, 0])
 		for tick in 120 * 20:
 			# Kutu şansını beklemeden silah dağıtılır.
 			if tick % 240 == 0:
 				for i in 4:
 					if sim.tanks[i].alive and sim.tanks[i].weapon == Weapon.Kind.NONE:
 						sim.give_weapon(i, kinds[rng.next_bounded(kinds.size())])
-						held[i] = sim.tanks[i].weapon
+			var before := PackedInt32Array()
+			for tank in sim.tanks:
+				before.append(tank.weapon)
 			squad.update(sim, frames)
 			sim.step(frames)
-			for i in 4:
-				var now := sim.tanks[i].weapon
-				if now == Weapon.Kind.NONE and held[i] != 0 and sim.tanks[i].alive:
-					used[held[i]] = true
-				held[i] = now
+			# Silah kullanıldı: o tank bu adımda (silahı elindeyken) atış ya da ışın üretti.
+			for e in sim.events.count:
+				var type := sim.events.type[e]
+				if type == EventQueue.Type.FIRE or type == EventQueue.Type.LASER:
+					var shooter := sim.events.a[e]
+					if before[shooter] != Weapon.Kind.NONE:
+						used[before[shooter]] = true
 			if sim.alive_count() < 2:
 				break
 	gut.p("kullanılan silahlar=%s" % [used.keys()])

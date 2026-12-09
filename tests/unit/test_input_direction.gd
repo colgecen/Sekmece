@@ -45,8 +45,9 @@ func test_eight_directions_map_to_screen_headings() -> void:
 		var expected := deg_to_rad(row[1])
 		assert_almost_eq(angle_difference(tank.angle, expected), 0.0, 1e-9, "%s" % [row])
 		# Anında modda hareket aynı tick'te yeni yöne başlar.
-		assert_almost_eq(tank.x, 4.0 + cos(expected) * 1.5 * DT, 1e-9, "%s x" % [row])
-		assert_almost_eq(tank.y, 4.0 + sin(expected) * 1.5 * DT, 1e-9, "%s y" % [row])
+		var speed := Config.load_default().get_float("tank.speed_forward")
+		assert_almost_eq(tank.x, 4.0 + cos(expected) * speed * DT, 1e-9, "%s x" % [row])
+		assert_almost_eq(tank.y, 4.0 + sin(expected) * speed * DT, 1e-9, "%s y" % [row])
 
 
 func test_opposite_keys_cancel_and_heading_is_kept() -> void:
@@ -66,16 +67,18 @@ func test_smooth_turn_rotates_at_the_turn_rate_and_slows_by_cosine() -> void:
 	var sim := _open_sim(false, 0.0)
 	router.handle_event(_key(KEY_S, true))
 	sim.step(router.sample())
-	var step := deg_to_rad(200.0) * DT
+	var config := Config.load_default()
+	var speed := config.get_float("tank.speed_forward")
+	var step := deg_to_rad(config.get_float("tank.turn_rate_deg")) * DT
 	var tank := sim.tanks[0]
-	assert_almost_eq(tank.angle, step, 1e-12, "tick başına 200/120 derece")
-	var expected_speed := 1.5 * cos(PI / 2.0 - step)
+	assert_almost_eq(tank.angle, step, 1e-12, "tick başına dönüş hızı / 120")
+	var expected_speed := speed * cos(PI / 2.0 - step)
 	# Vector2 32-bit olduğundan hız büyüklüğü elle (64-bit) hesaplanır.
 	assert_almost_eq(sqrt(tank.vx * tank.vx + tank.vy * tank.vy), expected_speed, 1e-9)
 	for tick in 120:
 		sim.step(router.sample())
 	assert_almost_eq(tank.angle, PI / 2.0, 1e-9, "hedefte durur, aşmaz")
-	assert_almost_eq(tank.vy, 1.5, 1e-9, "hizalanınca tam hız")
+	assert_almost_eq(tank.vy, speed, 1e-9, "hizalanınca tam hız")
 
 
 func test_smooth_turn_takes_the_short_way_and_waits_when_facing_back() -> void:

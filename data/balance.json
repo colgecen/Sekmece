@@ -21,9 +21,9 @@
   "tank": {
     "hull_length": 0.40,
     "hull_width": 0.28,
-    "speed_forward": 1.5,
-    "speed_backward": 1.0,
-    "turn_rate_deg": 200,
+    "speed_forward": 1.8,
+    "speed_backward": 1.2,
+    "turn_rate_deg": 300,
     "spawn_min_distance_cells": 3,
     "max_total": 8
   },

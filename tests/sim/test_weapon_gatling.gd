@@ -74,14 +74,15 @@ func test_tank_is_slower_only_while_firing() -> void:
 	var sim := _armed()
 	var frames := _frames(sim)
 	frames[0].thrust = -1
+	var full := _config().get_float("tank.speed_backward")
 	_run(sim, frames, 30)
-	assert_almost_eq(sim.tanks[0].vx, -1.0, 1e-9, "silah elde ama ateş yok: tam hız")
+	assert_almost_eq(sim.tanks[0].vx, -full, 1e-9, "silah elde ama ateş yok: tam hız")
 	_pull(frames, 0)
 	_run(sim, frames, 30)
-	assert_almost_eq(sim.tanks[0].vx, -0.6, 1e-9)
+	assert_almost_eq(sim.tanks[0].vx, -full * 0.6, 1e-9)
 	_release(frames, 0)
 	_run(sim, frames, 2)
-	assert_almost_eq(sim.tanks[0].vx, -1.0, 1e-9)
+	assert_almost_eq(sim.tanks[0].vx, -full, 1e-9)
 
 
 func test_firing_into_a_wall_never_puts_pellets_behind_it() -> void:

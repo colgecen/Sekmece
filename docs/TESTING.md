@@ -61,7 +61,7 @@
 | S-TNK-1 | **Duvara sızma yok:** rastgele girdilerle 60 sn tank sür, 200 labirent | tank OBB'si duvarla `ε`'dan fazla kesişmez |
 | S-TNK-2 | **Kayma:** duvara çapraz sürüş, teğet hız korunur | ≥ %50 |
 | S-TNK-3 | **Köşede takılma yok:** duvar köşesine çapraz sür | 2 sn içinde geçer |
-| S-TNK-4 | **Yön modu anında dönüş:** dar koridorda 8 yön ardışık dönüş + duvara yaslı dönüşler | sızma/karşıya geçme yok; ortadaki tankta itme 0, yaslıyken ≤ 0.11c |
+| S-TNK-4 | **Yön modu anında dönüş:** dar koridorda 8 yön ardışık dönüş + duvara yaslı dönüşler | sızma/karşıya geçme yok; ortadaki tankta itme 0, yaslıyken ≤ 0.115c |
 | S-TNK-5 | Tank-tank itişme, sıkışma çözümü | kimse duvara gömülmez |
 | S-HIT-1 | Mermi-tank isabeti: hareketli tank, yüksek hız | kaçırma yok (kapalı form ile doğrula) |
 | S-HIT-2 | Kalkan: mermi yansır, tank ölmez, süre sonunda ölür | tam |

@@ -2,7 +2,8 @@ extends TankTestBase
 ## S-TNK-4: yön modunda anında dönüş. Sızma ve karşıya geçme yok; itme sınırlı.
 
 ## Duvara yaslı anında dönüşte izin verilen en büyük itme (TESTING S-TNK-4).
-const MAX_PUSH := 0.11
+## Anında dönüşte gövdenin en çok itildiği yol. Hız arttıkça tick başı ilerleme büyür.
+const MAX_PUSH := 0.115
 const EIGHT: Array = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]]
 
 

@@ -9,12 +9,14 @@ func test_forward_speed_and_reverse_without_turning() -> void:
 	var walls := _box(Vector2i(12, 7))
 	var physics := _physics()
 	var tank := _tank(6.0, 3.5, 0.0)
+	var forward := _config().get_float("tank.speed_forward")
+	var backward := _config().get_float("tank.speed_backward")
 	for tick in 120:
 		physics.move(tank, _frame(1), walls, DT)
-	assert_almost_eq(tank.x, 6.0 + 1.5, 1e-9, "ileri 1.5 hücre/sn")
+	assert_almost_eq(tank.x, 6.0 + forward, 1e-9, "ileri hız (hücre/sn)")
 	for tick in 120:
 		physics.move(tank, _frame(-1), walls, DT)
-	assert_almost_eq(tank.x, 6.0 + 1.5 - 1.0, 1e-9, "geri 1.0 hücre/sn")
+	assert_almost_eq(tank.x, 6.0 + forward - backward, 1e-9, "geri hız (hücre/sn)")
 	assert_eq(tank.angle, 0.0, "geri giderken yüz dönmez")
 	assert_eq(tank.y, 3.5)
 
@@ -23,14 +25,17 @@ func test_turn_rate_and_direction() -> void:
 	var walls := _box(Vector2i(12, 7))
 	var physics := _physics()
 	var tank := _tank(6.0, 3.5, 0.0)
-	for tick in 54:
+	# Çeyrek tur ve tam tur için gereken tick, dönüş hızından hesaplanır.
+	var per_tick := _config().get_float("tank.turn_rate_deg") * DT
+	var quarter := roundi(90.0 / per_tick)
+	for tick in quarter:
 		physics.move(tank, _frame(0, 1), walls, DT)
-	# 200 derece/sn x 54/120 sn = 90 derece; +1 = sağa (ekranda saat yönü, açı artar).
+	# +1 = sağa (ekranda saat yönü, açı artar).
 	assert_almost_eq(tank.angle, PI / 2.0, 1e-9)
 	assert_almost_eq(tank.turret_angle, tank.angle, 1e-12)
-	for tick in 216:
+	for tick in quarter * 4:
 		physics.move(tank, _frame(0, -1), walls, DT)
-	assert_almost_eq(tank.angle, PI / 2.0, 1e-9, "216 tick sola = tam tur")
+	assert_almost_eq(tank.angle, PI / 2.0, 1e-9, "dört çeyrek sola = tam tur")
 
 
 func test_previous_pose_is_kept_for_interpolation() -> void:
@@ -112,7 +117,7 @@ func test_driving_diagonally_into_a_wall_slides_along_it() -> void:
 		var from_x := tank.x
 		for tick in 120:
 			physics.move(tank, _frame(1), walls, DT)
-		var share := (tank.x - from_x) / 1.5
+		var share := (tank.x - from_x) / _config().get_float("tank.speed_forward")
 		gut.p("%d derece: teğet hız oranı %.3f" % [degrees, share])
 		assert_almost_eq(share, cos(deg_to_rad(degrees)), 0.01, "teğet bileşen aynen korunur")
 		assert_false(_embedded(walls, tank))

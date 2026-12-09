@@ -61,7 +61,9 @@ func test_bullets_only_never_spawns_a_crate() -> void:
 func test_fast_scales_speeds_and_shortens_the_round_end() -> void:
 	var rules := MatchRules.apply(_base(), "fast")
 	assert_true(rules.is_valid(), "%s" % rules.errors)
-	assert_almost_eq(rules.get_float("tank.speed_forward"), 1.5 * 1.3, 1e-9)
+	assert_almost_eq(
+		rules.get_float("tank.speed_forward"), _base().get_float("tank.speed_forward") * 1.3, 1e-9
+	)
 	assert_almost_eq(
 		rules.get_float("tank.speed_backward"), _base().get_float("tank.speed_backward") * 1.3, 1e-9
 	)
@@ -110,7 +112,7 @@ func test_custom_values_reach_the_simulation() -> void:
 	var sim := _sim(rules)
 	assert_eq(sim.gun.max_per_tank, 2)
 	assert_eq(sim.bullets.lifetime_ticks, 480)
-	assert_almost_eq(sim.physics.speed_forward, 0.75, 1e-9)
+	assert_almost_eq(sim.physics.speed_forward, _base().get_float("tank.speed_forward") * 0.5, 1e-9)
 	assert_almost_eq(sim.gun.bullet_speed, 5.25, 1e-9)
 	assert_almost_eq(sim.pickups.interval_scale, 1.6, 1e-12)
 

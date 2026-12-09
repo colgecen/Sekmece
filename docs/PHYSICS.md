@@ -104,7 +104,7 @@ Neden "en büyük": dik bir duvarın kare ucu, düz duvarın yüzüyle aynı hiz
 
 - SAT, 4 eksen (OBB 2 + AABB 2). MTV = en küçük penetrasyonlu eksen.
 - Kayma doğal çıkar: normal bileşeni silinir, teğet bileşen korunur.
-- Dönüş sırasında (yerinde dönüş) köşe duvara girerse MTV tankı geri iter. Dönüş tick'i başına en çok 200°/120 = 1.67° olduğundan itme çok küçüktür, ince duvardan karşıya geçme mümkün değil (penetrasyon << `T`).
+- Dönüş sırasında (yerinde dönüş) köşe duvara girerse MTV tankı geri iter. Dönüş tick'i başına en çok 300°/120 = 2.5° olduğundan itme çok küçüktür, ince duvardan karşıya geçme mümkün değil (penetrasyon << `T`).
 - Köşede takılma testi: tankı duvar köşesine çapraz sürerek 2 sn ilerlet, hızın en az %50'si korunmalı.
 
 ## 6. Tank - tank

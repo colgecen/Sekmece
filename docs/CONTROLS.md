@@ -25,8 +25,8 @@ Tüm modlar bu yapıya çevrilir. Çeviri `src/game/input_router.gd` içinde, ç
 
 | Eylem | Etki |
 |---|---|
-| Sol / Sağ | olduğu yerde döner (200°/sn) |
-| İleri | baktığı yöne 1.5 hücre/sn |
+| Sol / Sağ | olduğu yerde döner (300°/sn) |
+| İleri | baktığı yöne 1.8 hücre/sn |
 | Geri | **yüzü dönmeden** geriye 1.0 hücre/sn |
 | Ateş | mermi |
 
@@ -39,14 +39,14 @@ Dört tuş **harita yönleridir**: Kuzey (yukarı), Güney (aşağı), Doğu (sa
 - Tuşa basınca tank **o yöne döner ve o yöne gider**. "Geri" diye bir şey yok: Güney tuşu ekranda aşağı demektir.
 - İki bitişik yön birlikte basılırsa çapraz (8 yön). Karşıt yönler (K+G, D+B) birbirini iptal eder.
 - Hiç tuş basılı değilse durur, **yönü korur**.
-- Hız her yönde ileri hız (1.5 hücre/sn).
+- Hız her yönde ileri hız (1.8 hücre/sn).
 
 **Dönüş stili** (ayar, oyuncu başına):
 
 | Stil | Davranış |
 |---|---|
 | **Anında** (varsayılan öneri) | Tuşa basılan tick'te yön hedefe atlar. Süre kaybı yok. Hareket aynı tick'te başlar |
-| Akıcı | Hedef yöne en kısa yoldan 200°/sn ile döner. Hız çarpanı = `clamp(cos(açı_farkı), 0, 1)` (hizalanana kadar yavaş) |
+| Akıcı | Hedef yöne en kısa yoldan 300°/sn ile döner. Hız çarpanı = `clamp(cos(açı_farkı), 0, 1)` (hizalanana kadar yavaş) |
 
 Anında modda yön değişince gövde OBB'si bir tick içinde döner. Duvar çözümü (PHYSICS §5) itmeyi halleder, ince koridorda köşe çok küçük itilir ama içeri geçmez. Bu mod için "dar koridorda 8 yönde ardışık dönüş" testi zorunlu (TESTING).
 

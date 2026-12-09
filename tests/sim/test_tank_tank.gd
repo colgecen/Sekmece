@@ -122,7 +122,8 @@ func test_dead_tanks_do_not_block() -> void:
 	for tick in 120:
 		physics.move(_tanks[0], _frame(1), walls, DT)
 		physics.resolve_tanks(_tanks, walls, DT)
-	assert_almost_eq(_tanks[0].x, 3.5, 1e-9, "enkaz yolu kesmez")
+	var forward := _config().get_float("tank.speed_forward")
+	assert_almost_eq(_tanks[0].x, 2.0 + forward, 1e-9, "enkaz yolu kesmez")
 	assert_eq(_tanks[1].x, 3.0)
 
 

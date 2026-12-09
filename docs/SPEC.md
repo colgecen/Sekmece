@@ -72,7 +72,7 @@ Tur sayısı çarkı ("kasa şifresi"): her hane için yukarı/aşağı ok, 4 ha
 
 - Tek gövde tasarımı, **renk seçilebilir** (bkz. `TANKS.md`). 12 hazır renk + özel renk. Aynı renkli iki tank oluşursa sonradan eklenen otomatik farklı renge geçer.
 - Tek vuruşta ölür. Can sistemi yok.
-- Hareket ve ateş sayıları `balance.json`: ileri 1.5 hücre/sn, geri 1.0, dönüş 200°/sn; mermi 3.5 hücre/sn, ömür 10 sn, tank başına en çok 5 mermi, atışlar arası ≥ 0.25 sn, kendini vurma gecikmesi 0.1 sn.
+- Hareket ve ateş sayıları `balance.json`: ileri 1.8 hücre/sn, geri 1.2, dönüş 300°/sn; mermi 3.5 hücre/sn, ömür 10 sn, tank başına en çok 5 mermi, atışlar arası ≥ 0.25 sn, kendini vurma gecikmesi 0.1 sn.
 - Kontrol modları: Klasik, Yön, Fare (bkz. `CONTROLS.md`).
 
 ## 9. Ekstra özellikler (onaylananlar)
