@@ -146,7 +146,6 @@ const SCHEMA: Dictionary = {
 	{
 		"shake_duration": "num",
 		"shake_amplitude": "num",
-		"debris_pieces": "int",
 		"debris_life": "num+",
 		"track_max_points": "int+",
 		"local_marker_time": "num",

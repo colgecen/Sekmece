@@ -129,7 +129,6 @@
   "effects": {
     "shake_duration": 0.25,
     "shake_amplitude": 0.02,
-    "debris_pieces": 6,
     "debris_life": 2.5,
     "track_max_points": 200,
     "local_marker_time": 0.8
