@@ -7,7 +7,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 bin="${1:?kullanım: build-appimage.sh <girdi.x86_64> <çıktı.AppImage>}"
 out="${2:?kullanım: build-appimage.sh <girdi.x86_64> <çıktı.AppImage>}"
-name="TankTrouble"   # yayın öncesi özgün oyun adıyla değiştir (README R4)
+name="Sekmece"
 
 command -v appimagetool >/dev/null 2>&1 || { echo "appimagetool yok" >&2; exit 2; }
 [ -f "$bin" ] || { echo "girdi yok: $bin" >&2; exit 1; }

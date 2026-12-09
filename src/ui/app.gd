@@ -183,6 +183,9 @@ func quit() -> void:
 
 
 func _load_files() -> void:
+	# Yalnız gerçek oyunda (testler kendi yollarını verir ya da boş bırakır).
+	if settings == null and settings_path == Settings.DEFAULT_PATH:
+		UserDataMigration.migrate(UserDataMigration.old_directory(), "user://")
 	if settings == null:
 		settings = (
 			Settings.new() if settings_path.is_empty() else Settings.load_from(settings_path)
