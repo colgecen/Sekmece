@@ -221,7 +221,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 
 ## Faz 10: Cila ve yayın
 
-- [ ] **T-100** `feat(ui): add accessibility options` ← T-056
+- [x] **T-100** `feat(ui): add accessibility options` ← T-056
   Kabul: tank numaraları, desen işareti, sarsıntı/ağır çekim kapatma, yüksek kontrast mermi.
 
 - [ ] **T-101** `perf(core): profile and optimize hot paths` ← T-027

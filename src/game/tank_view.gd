@@ -20,11 +20,15 @@ const SPAWN_SCALE: float = 0.6
 const OUTLINE: float = 0.01
 
 var color: Color
+## Kaçıncı tank (0 tabanlı); rozet ve desen buna göre seçilir.
+var tank_index: int = 0
 var hull: Node2D
 var turret: Node2D
 var flash: Polygon2D
 var marker: Line2D
 var shield: Line2D
+var badge: TankBadge
+var pattern: TankPattern
 
 var _barrel: Node2D
 var _marks: Array[Polygon2D] = []
@@ -46,6 +50,7 @@ func setup(tank_color: Color, config: Config) -> void:
 	)
 	_build_hull()
 	_build_turret()
+	_build_marks()
 	marker = Shapes.outline(Shapes.circle(Vector2.ZERO, 0.32), Tokens.TEXT, OUTLINE * 1.5)
 	marker.visible = false
 	add_child(marker)
@@ -136,6 +141,24 @@ func _build_hull() -> void:
 	hull.add_child(Shapes.polygon(Shapes.rect(0.14, -0.075, 0.17, 0.075), color.lightened(0.2)))
 	hull.add_child(Shapes.outline(body, color.darkened(0.35), OUTLINE))
 	_scroll_marks()
+
+
+## Erişilebilirlik: numara dik durur, desen kuleyle döner. İkisi de varsayılan kapalıdır.
+func _build_marks() -> void:
+	var dome_color := color.lightened(0.12)
+	pattern = TankPattern.new()
+	pattern.visible = false
+	pattern.show_pattern(tank_index, dome_color)
+	turret.add_child(pattern)
+	badge = TankBadge.new()
+	badge.position = TankPattern.CENTRE
+	badge.show_number(tank_index + 1, dome_color)
+	add_child(badge)
+
+
+func set_marks(numbers: bool, patterns: bool) -> void:
+	badge.visible = numbers
+	pattern.visible = patterns
 
 
 func _build_turret() -> void:

@@ -270,7 +270,7 @@ func _fill_tab() -> void:
 			_toggle("access.slowmo", "slow_motion")
 			_toggle("access.contrast", "high_contrast")
 			_toggle("access.numbers", "tank_numbers")
-			_note("settings.numbers_later")
+			_toggle("access.patterns", "tank_patterns")
 		4:
 			_language_tab()
 		5:

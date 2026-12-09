@@ -44,7 +44,7 @@ Koyu zeminde ve birbirleriyle ayırt edilebilir olacak şekilde seçildi (renk k
 - Varsayılan atama: Oyuncu 1 **Mavi**, Oyuncu 2 **Kırmızı**, 3 **Yeşil**, 4 **Sarı**; botlar kalan paletten sırayla.
 - Özel renk: HSV seçici. Çok koyu (V < 0.35) renkler zeminle karıştığı için seçici V'yi 0.35'e sıkıştırır, çok soluk (S < 0.15 ve V > 0.9 dışında) uyarı verir.
 - Çakışma kuralı: iki tank aynı renkteyse (ΔE < 12) sonradan gelen otomatik sıradaki boş palet rengine geçer ve bir bildirim satırı gösterilir.
-- **Erişilebilirlik:** "Tank Numaraları" açıkken §1 katman 7 çizilir. Ayrıca her tankın kulesinde renkten bağımsız **desen** işareti (varsayılan kapalı): 1 nokta, 2 nokta, çizgi, vb. (T-100).
+- **Erişilebilirlik:** "Tank Numaraları" açıkken §1 katman 7 çizilir (gövdeyle dönmez, hep dik). "Tank Desenleri" açıkken kulede renkten bağımsız işaret çizilir (kuleyle döner), sırasıyla: 1 nokta, 2 nokta, 3 nokta, halka, çizgi, artı, üçgen, kare. İkisi de varsayılan kapalı (`tank_marks.gd`, `tank_badge.gd`, `tank_pattern.gd`).
 
 ## 3. Mermi
 

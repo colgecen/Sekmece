@@ -11,6 +11,9 @@ var arsenal: ArsenalView = ArsenalView.new()
 var tracks: TrackView = TrackView.new()
 var wreckage: Wreckage = Wreckage.new()
 
+var show_numbers: bool = false
+var show_patterns: bool = false
+
 var _colors: Array[Color] = []
 
 
@@ -42,7 +45,9 @@ func setup_round(
 	arsenal.colors = colors
 	for i in sim.tanks.size():
 		var view := TankView.new()
+		view.tank_index = i
 		view.setup(colors[i] if i < colors.size() else TankPalette.default_for(i), config)
+		view.set_marks(show_numbers, show_patterns)
 		add_child(view)
 		view.spawn(i == local_index)
 		view.refresh(sim.tanks[i], 1.0, 0.0)
@@ -51,6 +56,14 @@ func setup_round(
 	move_child(bullets, -1)
 	move_child(effects, -1)
 	arsenal.setup_round(sim)
+
+
+## Tank numarası ve desen işaretlerini (erişilebilirlik) açar ya da kapatır.
+func set_marks(numbers: bool, patterns: bool) -> void:
+	show_numbers = numbers
+	show_patterns = patterns
+	for view in tank_views:
+		view.set_marks(numbers, patterns)
 
 
 ## Bir tick'in olaylarını görsele çevirir.

@@ -25,6 +25,8 @@ var screen_shake: bool = true
 var slow_motion: bool = true
 var track_trails: bool = true
 var tank_numbers: bool = false
+## Renkten bağımsız desen işareti (renk körlüğü).
+var tank_patterns: bool = false
 var high_contrast: bool = false
 var bounce_sparks: bool = true
 var players: Array[PlayerControls] = []
@@ -82,6 +84,7 @@ func to_dict() -> Dictionary:
 		"accessibility":
 		{
 			"tank_numbers": tank_numbers,
+			"tank_patterns": tank_patterns,
 			"high_contrast": high_contrast,
 			"bounce_sparks": bounce_sparks,
 		},
@@ -111,6 +114,7 @@ static func from_dict(data: Dictionary) -> Settings:
 	s.track_trails = s._read(video, "track_trails", s.track_trails)
 	var access: Dictionary = s._read(data, "accessibility", {})
 	s.tank_numbers = s._read(access, "tank_numbers", s.tank_numbers)
+	s.tank_patterns = s._read(access, "tank_patterns", s.tank_patterns)
 	s.high_contrast = s._read(access, "high_contrast", s.high_contrast)
 	s.bounce_sparks = s._read(access, "bounce_sparks", s.bounce_sparks)
 	var controls: Dictionary = s._read(data, "controls", {})

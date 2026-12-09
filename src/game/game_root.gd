@@ -138,6 +138,7 @@ func _apply_cosmetics() -> void:
 	board.bullets.high_contrast = settings.high_contrast
 	board.bullets.sparks_enabled = settings.bounce_sparks
 	board.tracks.enabled = settings.track_trails
+	board.set_marks(settings.tank_numbers, settings.tank_patterns)
 
 
 ## Ağır çekim kapalıysa tur bitişi normal hızda oynar.
