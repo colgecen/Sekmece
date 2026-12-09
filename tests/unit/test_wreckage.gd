@@ -183,3 +183,36 @@ func test_wreckage_layers_under_and_over_the_tanks() -> void:
 	assert_lt(board.tracks.get_index(), tank_at)
 	assert_lt(board.wreckage.ground.get_index(), tank_at, "yanık izi yerde")
 	assert_gt(board.wreckage.get_index(), tank_at, "parçalar üstte")
+
+
+## Yön modunda gövde bir anda döner: izler tankın içinden çapraz geçmemeli.
+func test_instant_turns_do_not_cross_or_jump_the_tracks() -> void:
+	var view: TrackView = add_child_autofree(TrackView.new())
+	view.setup_round(1, _config())
+	var sim := Simulation.new(_config(), _walls(), 1)
+	sim.add_tank(1.0, 1.0, 0.0)
+	var tank := sim.tanks[0]
+	for frame in 40:
+		tank.x += 0.025
+		view.refresh(sim, 1.0 / 60.0)
+	# 180 derece: sola doğru geri döner.
+	tank.angle = PI
+	for frame in 20:
+		tank.x -= 0.025
+		view.refresh(sim, 1.0 / 60.0)
+	var left := view.line(0, 0).points
+	var right := view.line(0, 1).points
+	for i in left.size():
+		assert_almost_eq(absf(left[i].y - 1.0), 0.105, 1e-3)
+		assert_true((left[i].y - 1.0) * (left[0].y - 1.0) > 0.0, "sol iz taraf değiştirmez")
+	# 90 derece: güneye. Köşe yumuşak olmalı, iki nokta arası sıçrama olmamalı.
+	tank.angle = PI / 2.0
+	for frame in 40:
+		tank.y += 0.025
+		view.refresh(sim, 1.0 / 60.0)
+	var longest := 0.0
+	for line: PackedVector2Array in [view.line(0, 0).points, view.line(0, 1).points]:
+		for i in range(1, line.size()):
+			longest = maxf(longest, line[i].distance_to(line[i - 1]))
+	assert_lt(longest, 0.12)
+	assert_gt(right.size(), 10)

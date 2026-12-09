@@ -10,6 +10,9 @@ const LIFE: float = 3.0
 const SPACING: float = 0.06
 ## Palet merkezinin gövde eksenine uzaklığı (TANKS §1).
 const OFFSET: float = 0.105
+## İzin yönü gövdeyi en çok bu hızla izler (rad/sn). Normal dönüşten hızlıdır; yalnız yön
+## modundaki anlık dönüşü yumuşatır, yoksa iz tankın içinden sıçrardı.
+const FOLLOW: float = 8.0
 ## Solmayı izleyen renk durağı sayısı.
 const STOPS: int = 5
 const COLOR := Color("#8B929B")
@@ -25,6 +28,8 @@ var _max_points: int = 200
 var _lines: Array[Line2D] = []
 var _points: Array[PackedVector2Array] = []
 var _ages: Array[PackedFloat64Array] = []
+# Tank başına izlerin yönü (NAN: henüz görülmedi).
+var _headings: PackedFloat64Array = PackedFloat64Array()
 
 
 func setup_round(tank_count: int, config: Config) -> void:
@@ -35,6 +40,8 @@ func setup_round(tank_count: int, config: Config) -> void:
 	_lines.clear()
 	_points.clear()
 	_ages.clear()
+	_headings.resize(tank_count)
+	_headings.fill(NAN)
 	for i in tank_count * 2:
 		var line := Line2D.new()
 		line.width = WIDTH
@@ -68,11 +75,25 @@ func refresh(sim: Simulation, delta: float) -> void:
 		return
 	for tank in sim.tanks.size():
 		var state := sim.tanks[tank]
-		var side := Vector2.from_angle(state.angle).orthogonal() * OFFSET
+		var side := Vector2.from_angle(_follow(tank, state.angle, delta)).orthogonal() * OFFSET
 		var centre := Vector2(state.x, state.y)
 		for track in 2:
 			var at := centre + (side if track == 0 else -side)
 			_update(tank * 2 + track, at, state.alive, delta)
+
+
+## Paletlerin ekseni: ileri ile geri aynı eksendir, bu yüzden yarım turluk dönüş sol ve sağ
+## izin yerini değiştirmez.
+func _follow(tank: int, angle: float, delta: float) -> float:
+	var heading := _headings[tank]
+	if is_nan(heading):
+		heading = angle
+	var off := angle_difference(heading, angle)
+	if absf(off) > PI / 2.0:
+		off = angle_difference(heading, angle + PI)
+	heading += clampf(off, -FOLLOW * delta, FOLLOW * delta)
+	_headings[tank] = heading
+	return heading
 
 
 func _update(i: int, at: Vector2, alive: bool, delta: float) -> void:
@@ -119,6 +140,7 @@ func _fade(line: Line2D, ages: PackedFloat64Array) -> void:
 
 
 func _forget_all() -> void:
+	_headings.fill(NAN)
 	for i in _lines.size():
 		_points[i] = PackedVector2Array()
 		_ages[i] = PackedFloat64Array()
