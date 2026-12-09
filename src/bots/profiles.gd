@@ -21,6 +21,8 @@ var lead: float = 0.0
 var self_check_time: float = 0.0
 ## Koridor kesişiminde durup kollama olasılığı.
 var pause_chance: float = 0.0
+## Başkasının mermisinden kaçmaya çalışma olasılığı (kendi mermisinden hep kaçar).
+var dodge_chance: float = 1.0
 
 
 static func from_config(config: Config, difficulty: String) -> BotProfile:
@@ -39,4 +41,5 @@ static func from_config(config: Config, difficulty: String) -> BotProfile:
 	profile.lead = config.get_float(base + "lead")
 	profile.self_check_time = config.get_float(base + "self_check_time")
 	profile.pause_chance = config.get_float(base + "pause_chance")
+	profile.dodge_chance = config.get_float(base + "dodge_chance")
 	return profile

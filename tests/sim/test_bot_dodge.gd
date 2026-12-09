@@ -29,10 +29,12 @@ func test_hard_bot_dodges_what_a_still_tank_cannot() -> void:
 	var normal := _survivals("normal")
 	var easy := _survivals("easy")
 	gut.p("hayatta kalma (100 atış): zor=%d normal=%d kolay=%d" % [hard, normal, easy])
+	# Tek nişanlı mermi: Zor neredeyse hep kaçar, Normal çoğu kez vurulabilir, Kolay çoğu kez vurulur.
 	assert_gte(hard, 90)
-	assert_gte(normal, 75)
-	assert_lt(easy, hard)
-	assert_gt(easy, 5, "Kolay da ara sıra kaçar")
+	assert_between(normal, 40, 80)
+	assert_between(easy, 8, 50)
+	assert_lt(easy, normal)
+	assert_lt(normal, hard)
 
 
 func test_forecast_follows_the_real_bullet_through_bounces() -> void:

@@ -134,6 +134,7 @@ const SCHEMA: Dictionary = {
 				"lead": "num",
 				"self_check_time": "num",
 				"pause_chance": "num",
+				"dodge_chance": "num",
 			},
 		},
 		"default_difficulty": "str",

@@ -116,9 +116,9 @@
   "bots": {
     "max_bots": 7,
     "difficulties": {
-      "easy":   { "reaction": 0.45, "aim_error_deg": 8.0, "predict_bounces": 1, "dodge_horizon": 0.5, "think_hz": 10, "bullets_out": 2, "lead": 0.0, "self_check_time": 0.6, "pause_chance": 0.4 },
-      "normal": { "reaction": 0.25, "aim_error_deg": 4.0, "predict_bounces": 2, "dodge_horizon": 1.0, "think_hz": 20, "bullets_out": 3, "lead": 0.5, "self_check_time": 2.0, "pause_chance": 0.2 },
-      "hard":   { "reaction": 0.12, "aim_error_deg": 1.5, "predict_bounces": 3, "dodge_horizon": 1.5, "think_hz": 30, "bullets_out": 3, "lead": 1.0, "self_check_time": 4.0, "pause_chance": 0.1 }
+      "easy":   { "reaction": 0.45, "aim_error_deg": 8.0, "predict_bounces": 1, "dodge_horizon": 0.5, "think_hz": 10, "bullets_out": 2, "lead": 0.0, "self_check_time": 0.6, "pause_chance": 0.4, "dodge_chance": 0.2 },
+      "normal": { "reaction": 0.25, "aim_error_deg": 4.0, "predict_bounces": 2, "dodge_horizon": 1.0, "think_hz": 20, "bullets_out": 3, "lead": 0.5, "self_check_time": 2.0, "pause_chance": 0.2, "dodge_chance": 0.5 },
+      "hard":   { "reaction": 0.12, "aim_error_deg": 1.5, "predict_bounces": 3, "dodge_horizon": 1.5, "think_hz": 30, "bullets_out": 3, "lead": 1.0, "self_check_time": 4.0, "pause_chance": 0.1, "dodge_chance": 0.97 }
     },
     "default_difficulty": "normal",
     "angle_scan_step_deg": 5,

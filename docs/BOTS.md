@@ -17,6 +17,7 @@ Botlar **klasik kontrolü** kullanır (dön, ileri, geri, ateş): kule gövdeye 
 | Hedefin önüne nişan (0-1) | 0 | 0.5 | 1 |
 | Kendine dönüş denetimi (sn) | 0.6 | 2.0 | 4.0 |
 | Kesişimde duraksama olasılığı | 0.4 | 0.2 | 0.1 |
+| Başkasının mermisinden kaçmaya çalışma olasılığı | 0.2 | 0.5 | 0.97 |
 | Silah kullanımı | basit | normal | gelişmiş |
 
 ## 2. Karar döngüsü (her düşünme tick'inde)

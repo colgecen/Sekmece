@@ -71,6 +71,8 @@ var _dodge_turn: int = 0
 var _dodge_thrust: int = 0
 # Tehdidin ilk görüldüğü tick (-1: tehdit yok).
 var _threat_since: int = -1
+# Bu tehdit anında kaçınılacak mı (başkasının mermisinde zar atılır).
+var _will_dodge: bool = true
 # Bu tick'te lazer bilerek bırakıldı (iptal sayılmasın).
 var _released: bool = false
 var _planned_turn: int = 0
@@ -173,9 +175,10 @@ func _watch_bullets(sim: Simulation, squad: BotSquad) -> void:
 	# zaten bilir.
 	if _threat_since < 0:
 		_threat_since = sim.tick
+		_will_dodge = _rng.next_float() < profile.dodge_chance
 	@warning_ignore("integer_division")
 	var notice := profile.reaction_ticks / 2
-	if not dodger.has_own and sim.tick - _threat_since < notice:
+	if not dodger.has_own and (not _will_dodge or sim.tick - _threat_since < notice):
 		return
 	dodger.choose(sim, index)
 	_dodge = profile.think_period
