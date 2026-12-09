@@ -6,6 +6,8 @@ extends Node
 ## Efektlerin veri yolu; Ana veri yoluna bağlanır.
 const BUS: String = "Effects"
 const FOLDER: String = "res://assets/audio/"
+## Üst üste binen sesler bu düzeyi aşamaz (dB).
+const CEILING_DB: float = -0.5
 ## Ses başına aynı anda en çok bu kadar çalan örnek.
 const VOICES: int = 4
 ## Aynı sesin iki çalınışı arası en az süre (sn).
@@ -51,6 +53,10 @@ static func ensure_bus() -> void:
 	var index := AudioServer.bus_count - 1
 	AudioServer.set_bus_name(index, BUS)
 	AudioServer.set_bus_send(index, "Master")
+	# Patlama + atış + lazer aynı anda çalınca toplam 1.0'ı aşıp kırpılırdı.
+	var limiter := AudioEffectHardLimiter.new()
+	limiter.ceiling_db = CEILING_DB
+	AudioServer.add_bus_effect(index, limiter)
 
 
 ## Ayarlardaki ana ve efekt düzeyi (0..1); sıfır susturur.

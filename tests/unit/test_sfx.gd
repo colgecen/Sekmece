@@ -144,3 +144,17 @@ func test_a_game_plays_its_events() -> void:
 	game._unhandled_input(_key(KEY_Q, true))
 	game.advance(FRAME)
 	assert_eq(app.sfx.played.get("fire", 0), 1)
+
+
+func test_a_limiter_keeps_stacked_sounds_from_clipping() -> void:
+	_sfx()
+	_sfx()
+	var bus := AudioServer.get_bus_index(Sfx.BUS)
+	var limiters := 0
+	for i in AudioServer.get_bus_effect_count(bus):
+		var limiter := AudioServer.get_bus_effect(bus, i) as AudioEffectHardLimiter
+		if limiter != null:
+			limiters += 1
+			assert_lte(limiter.ceiling_db, 0.0)
+			assert_true(AudioServer.is_bus_effect_enabled(bus, i))
+	assert_eq(limiters, 1)
