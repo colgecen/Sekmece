@@ -51,6 +51,11 @@ func setup(tank_color: Color, config: Config) -> void:
 	add_child(marker)
 	shield = Shapes.outline(Shapes.circle(Vector2.ZERO, 0.30), Color(color, 0.9), OUTLINE * 2.0)
 	shield.visible = false
+	# Halkanın içi soluk dolu: kalkanlı tank bir bakışta ayırt edilir (vuruş neden öldürmedi?).
+	var bubble := Polygon2D.new()
+	bubble.polygon = Shapes.circle(Vector2.ZERO, 0.30)
+	bubble.color = Color(color, 0.16)
+	shield.add_child(bubble)
 	add_child(shield)
 
 

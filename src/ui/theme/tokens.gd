@@ -37,3 +37,19 @@ const FONT_SCORE: int = 64
 
 ## Maç sonu ve duraklatma arkasındaki karartma.
 const DIM: float = 0.55
+
+
+## WCAG göreli parlaklığı (0 siyah, 1 beyaz); renk kanalları doğrusallaştırılır.
+static func relative_luminance(color: Color) -> float:
+	var linear: Array[float] = []
+	for channel in [color.r, color.g, color.b]:
+		linear.append(
+			channel / 12.92 if channel <= 0.04045 else pow((channel + 0.055) / 1.055, 2.4)
+		)
+	return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+## Zemin üstünde en okunur mürekkep: koyu zeminde beyaz, açık zeminde siyah (mermi, kıvılcım).
+## Eşik, iki yönün kontrastının eşitlendiği parlaklıktır (yaklaşık 0.18).
+static func ink_for(background: Color) -> Color:
+	return Color.WHITE if relative_luminance(background) < 0.179 else Color.BLACK

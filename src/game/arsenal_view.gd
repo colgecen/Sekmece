@@ -149,7 +149,8 @@ func _draw_specials() -> void:
 		var tint := _color(specials.owner[i])
 		if specials.type[i] == Specials.Type.BOMB:
 			var r := specials.bomb_radius
-			overlay.draw_circle(at, r, Tokens.SURFACE_2, true, -1.0, true)
+			# Dolgu düz çizilir, yumuşatmayı halka yapar (BulletsView'daki gibi).
+			overlay.draw_circle(at, r, Tokens.SURFACE_2)
 			overlay.draw_arc(at, r, 0.0, TAU, 24, tint, 0.018, true)
 		else:
 			_draw_missile(at, atan2(specials.vy[i], specials.vx[i]), tint)

@@ -44,10 +44,13 @@ func clear() -> void:
 	queue_redraw()
 
 
-func fill_color(owner_index: int) -> Color:
-	if high_contrast:
-		return Color.WHITE
-	return owner_color(owner_index).lightened(0.1)
+## Top zeminin mürekkep rengidir (koyu zeminde beyaz, açıkta siyah); sahibi halka ve iz belirtir.
+func fill_color(_owner_index: int) -> Color:
+	return Tokens.ink_for(Tokens.BG)
+
+
+func ring_color(owner_index: int) -> Color:
+	return owner_color(owner_index)
 
 
 func owner_color(owner_index: int) -> Color:
@@ -132,7 +135,7 @@ func _draw() -> void:
 				draw_line(
 					_spark_at[i] + direction * 0.02,
 					_spark_at[i] + direction * 0.08,
-					Color.WHITE,
+					Tokens.ink_for(Tokens.BG),
 					0.012,
 					true
 				)
@@ -161,6 +164,8 @@ func _draw_bullet(pool: BulletPool, i: int) -> void:
 		var fade := TRAIL_ALPHA * (k + 1) / size
 		draw_line(points[k], points[k + 1], Color(tint, fade), radius, true)
 	var r := drawn_radius(pool.radius_of(i))
-	draw_circle(at, r, fill_color(pool.owner[i]), true, -1.0, true)
-	var ring := tint if high_contrast else tint.darkened(0.45)
-	draw_arc(at, r, 0.0, TAU, 20, ring, 0.014 if high_contrast else 0.008, true)
+	# Küçük dairede kenar yumuşatmalı dolgu sönük kalır (ölçüldü): dolgu düz, yumuşatmayı halka yapar.
+	draw_circle(at, r, fill_color(pool.owner[i]))
+	draw_arc(
+		at, r, 0.0, TAU, 20, ring_color(pool.owner[i]), 0.016 if high_contrast else 0.012, true
+	)

@@ -48,8 +48,8 @@ Koyu zeminde ve birbirleriyle ayırt edilebilir olacak şekilde seçildi (renk k
 
 ## 3. Mermi
 
-- Daire, yarıçap **0.045c** (4 px), dolgu: sahibinin tank rengi %10 açık, ince koyu kontur.
-- **Yüksek kontrast** ayarı açıkken: dolgu beyaz, dış halka sahibinin rengi, yarıçap +%25.
+- Daire, yarıçap **0.045c** (4 px). Dolgu **zeminin mürekkep rengi**: koyu zeminde beyaz, açık zeminde siyah (`Tokens.ink_for`). Sahibini renkli halka (0.012c) ve iz belirtir.
+- **Yüksek kontrast** ayarı açıkken: yarıçap +%25, halka daha kalın (0.016c).
 - İz (trail): son 6 konum, opaklık 0.35 → 0, çizgi kalınlığı mermiden ince. Sekme anında iz kırılır (düz çizgi bükülür, ışınlanma izi yok).
 - Sekme: duvarda 2 kare süren küçük beyaz kıvılcım (3 çizgi parçası), isteğe bağlı kapatılabilir.
 - Frag parçacıkları ve makineli tüfek mermisi: yarıçap 0.03c, aynı stil.
@@ -64,7 +64,7 @@ Koyu zeminde ve birbirleriyle ayırt edilebilir olacak şekilde seçildi (renk k
 | Ateş | küçük duman: 3 yarı saydam daire, büyüyüp solar | 0.5 sn |
 | Doğuş | gövde ölçeği 0.6 → 1.0 (kontrol anında açık) | 0.25 sn |
 | Yerel oyuncu işareti | tur başında tank çevresinde ince halka (yarıçap 0.32c) | 0.8 sn |
-| Kalkan | tank çevresinde halka yarıçap 0.30c, 2 px, oyuncu rengi %90, 2 Hz nabız | süre boyunca, son 1 sn yanıp söner |
+| Kalkan | tank çevresinde halka yarıçap 0.30c, 2 px, oyuncu rengi %90, içi %16 dolu, 2 Hz nabız | süre boyunca, son 1 sn yanıp söner |
 | Ölüm | bkz. §5 | 2.5 sn |
 
 ## 5. Ölüm (parçalanma)

@@ -16,14 +16,32 @@ func _view() -> BulletsView:
 	return add_child_autofree(BulletsView.new())
 
 
-func test_style_follows_owner_and_high_contrast() -> void:
+func test_ball_is_ink_on_the_background_and_the_owner_is_the_ring() -> void:
 	var view := _view()
 	view.radius = 0.045
-	assert_eq(view.fill_color(0), TankPalette.default_for(0).lightened(0.1))
+	# Koyu zeminde beyaz top; sahibini halka ve iz belirtir.
+	assert_eq(view.fill_color(0), Color.WHITE)
+	assert_eq(view.fill_color(1), view.fill_color(0))
+	assert_eq(view.ring_color(0), TankPalette.default_for(0))
+	assert_ne(view.ring_color(0), view.ring_color(1))
 	assert_almost_eq(view.drawn_radius(), 0.045, 1e-9)
 	view.high_contrast = true
 	assert_eq(view.fill_color(0), Color.WHITE)
 	assert_almost_eq(view.drawn_radius(), 0.045 * 1.25, 1e-9)
+
+
+func test_ink_follows_the_background_brightness() -> void:
+	assert_eq(Tokens.ink_for(Tokens.BG), Color.WHITE, "karanlık zemin: beyaz")
+	assert_eq(Tokens.ink_for(Color("#F4F4F2")), Color.BLACK, "açık zemin: siyah")
+	assert_eq(Tokens.ink_for(Color("#808080")), Color.BLACK, "orta gri: siyah daha okunur")
+	# Her iki yönde de mürekkep zeminden en az 7:1 ayrışmalı (WCAG AAA).
+	for background: Color in [Tokens.BG, Color("#F4F4F2"), Color("#202020"), Color("#E0E0E0")]:
+		var ink := Tokens.ink_for(background)
+		var light := maxf(Tokens.relative_luminance(ink), Tokens.relative_luminance(background))
+		var dark := minf(Tokens.relative_luminance(ink), Tokens.relative_luminance(background))
+		light += 0.05
+		dark += 0.05
+		assert_gte(light / dark, 7.0, "%s" % background)
 
 
 func test_trail_keeps_at_most_six_points() -> void:
