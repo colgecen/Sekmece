@@ -229,15 +229,19 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 
 - [ ] **T-102** `build(release): add windows export preset` ← T-001
   Kabul: `export_presets.cfg`; "Windows Desktop" preseti tek `.exe` (PCK gömülü); başka makinede çalışır. **R3 için erken dene.**
+  > NOT: preset ve tek `.exe` hazır; gerçek Windows'ta çalıştığı doğrulanmadı.
 
-- [ ] **T-103** `build(release): add linux export and appimage script` ← T-102
+- [x] **T-103** `build(release): add linux export and appimage script` ← T-102
   Kabul: `.x86_64` + `scripts/build-appimage.sh` → `.AppImage`; eski bir dağıtımda ve yeni birinde açılır.
+  > NOT: Ubuntu 20.04 ve 24.04 container'larında başsız, Fedora masaüstünde pencereli açıldı.
 
 - [ ] **T-104** `ci(release): add release workflow and changelog generation` ← T-102, T-103
   Kabul: etiket `vX.Y.Z` → artifact'lar GitHub Release'e; `cliff.toml`; `scripts/check-version.sh` etiket ile `project.godot` sürümünü karşılaştırır.
+  > NOT: iş akışı, `cliff.toml` ve sürüm denetimi yazılı ve yerelde denendi; GitHub Actions (faturalama) hiç çalışmadığı için etiketle yayın doğrulanmadı.
 
 - [ ] **T-105** `docs: complete manual qa checklist` ← hepsi
   Kabul: `TESTING.md` §4 listesi gerçek donanımda bitirildi, bulgular `docs/QA-LOG.md`'de; açık kritik hata yok.
+  > NOT: günlük açıldı; elle ve gerçek donanımda denenecek maddeler geliştiriciyi bekliyor.
 
 - [ ] **T-106** `docs: finalize readme, license and game name` ← T-105
   Kabul: özgün oyun adı, lisans (**Apache-2.0 seçildi**, `LICENSE` eklendi; burada yalnız README'nin tutarlılığı doğrulanır), ekran görüntüleri, README güncel; üçüncü taraf lisanslar listelendi (`THIRD_PARTY.md`).
