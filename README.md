@@ -9,7 +9,7 @@ Labirentte seken mermilerle tank savaşı. Tek vuruş öldürür, kendi mermin d
 - 1-4 yerel oyuncu, 7'ye kadar bot (üç zorluk), en çok 8 tank
 - Klavye, fare ve oyun kolu; oyuncu başına klasik / yön / fare kontrolü, tuş atama
 - Her turda yeni labirent; harita kodu ile aynı haritayı paylaşma
-- Silahlar: lazer, parça bombası, makineli tüfek, güdümlü füze, uzaktan füze, kalkan
+- Silahlar: lazer, parça bombası, makineli tüfek, güdümlü füze, uzaktan füze, kalkan, duvar delen matkap; kutular geride kalanın yanında çıkar
 - Kural setleri: Klasik, Kaos, Sadece Mermi, Hızlı, Özel
 - Antrenman modu (3 sekmelik nişan yolu), son turu tekrar izleme
 - Erişilebilirlik: tank numaraları, renkten bağımsız desenler, yüksek kontrast mermi, sarsıntı ve ağır çekimi kapatma
