@@ -4,9 +4,15 @@ extends Node2D
 ## Kutuda ikon yoktur (WEAPONS §1): ne çıktığı alınınca tankın üstünde yazar.
 
 const CRATE_HALF: float = 0.13
-const POPUP_TIME: float = 1.0
-## Yazının tank merkezinden yüksekliği (hücre).
-const POPUP_LIFT: float = 0.34
+## Ad bu kadar saniye görünür; son POPUP_FADE saniyede solar ve POPUP_RISE hücre yükselir.
+const POPUP_TIME: float = 1.2
+const POPUP_FADE: float = 0.4
+const POPUP_RISE: float = 0.12
+const POPUP_FONT: int = 26
+const POPUP_OUTLINE: int = 8
+## Yazının tankın merkezinden boşluğu ve mermiden uzak sayılma payı (hücre).
+const POPUP_GAP: float = 0.3
+const POPUP_CLEAR: float = 0.15
 ## Nişan çizgisi soluk; atılan ışın dolu.
 const PREVIEW_ALPHA: float = 0.35
 const PREVIEW_WIDTH: float = 0.012
@@ -29,6 +35,9 @@ var _alpha: float = 1.0
 var _popups: Array[Label] = []
 var _popup_left: PackedFloat64Array = PackedFloat64Array()
 var _holes: PackedVector2Array = PackedVector2Array()
+# Tank başına yazının tanka göre yeri (alınırken seçilir) ve silah türü.
+var _popup_side: PackedVector2Array = PackedVector2Array()
+var _popup_kind: PackedInt32Array = PackedInt32Array()
 
 
 func _init() -> void:
@@ -39,9 +48,8 @@ func _init() -> void:
 
 ## Tema değişince: etiket renkleri ve çizimler yenilenir.
 func restyle() -> void:
-	for label in _popups:
-		label.add_theme_color_override("font_color", Tokens.TEXT)
-		label.add_theme_color_override("font_outline_color", Tokens.BG)
+	for i in _popups.size():
+		_paint_popup(i)
 	queue_redraw()
 	overlay.queue_redraw()
 
@@ -55,6 +63,9 @@ func setup_round(sim: Simulation) -> void:
 	_popups.clear()
 	_popup_left.resize(sim.tanks.size())
 	_popup_left.fill(0.0)
+	_popup_side.resize(sim.tanks.size())
+	_popup_kind.resize(sim.tanks.size())
+	_popup_kind.fill(Weapon.Kind.NONE)
 	_previews.clear()
 	_holes.clear()
 	for i in sim.tanks.size():
@@ -63,10 +74,8 @@ func setup_round(sim: Simulation) -> void:
 		var label := Label.new()
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		label.add_theme_font_override("font", UiTheme.SEMIBOLD)
-		label.add_theme_font_size_override("font_size", Tokens.FONT_BODY)
-		label.add_theme_color_override("font_color", Tokens.TEXT)
-		label.add_theme_color_override("font_outline_color", Tokens.BG)
-		label.add_theme_constant_override("outline_size", 4)
+		label.add_theme_font_size_override("font_size", POPUP_FONT)
+		label.add_theme_constant_override("outline_size", POPUP_OUTLINE)
 		label.visible = false
 		overlay.add_child(label)
 		_popups.append(label)
@@ -79,6 +88,9 @@ func on_events(sim: Simulation) -> void:
 			var tank := sim.events.a[e]
 			_popups[tank].text = tr(Weapon.KEYS[sim.events.b[e]])
 			_popup_left[tank] = POPUP_TIME
+			_popup_kind[tank] = sim.events.b[e]
+			_paint_popup(tank)
+			_popup_side[tank] = _clear_side(sim, tank)
 
 
 func refresh(sim: Simulation, delta: float, alpha: float = 1.0) -> void:
@@ -96,10 +108,11 @@ func refresh(sim: Simulation, delta: float, alpha: float = 1.0) -> void:
 		var label := _popups[i]
 		label.visible = _popup_left[i] > 0.0 and sim.tanks[i].alive
 		if label.visible:
+			var faded := clampf(_popup_left[i] / POPUP_FADE, 0.0, 1.0)
+			label.modulate.a = faded
 			label.scale = unscale
-			var size := label.get_minimum_size() * unscale
-			var at := Vector2(sim.tanks[i].x, sim.tanks[i].y - POPUP_LIFT)
-			label.position = at - Vector2(size.x / 2.0, size.y)
+			var area := _area_at(sim, i, _popup_side[i])
+			label.position = area.position - Vector2(0.0, POPUP_RISE * (1.0 - faded))
 	_redraw()
 
 
@@ -168,6 +181,55 @@ func _redraw() -> void:
 
 func popup_text(tank: int) -> String:
 	return _popups[tank].text if _popups[tank].visible else ""
+
+
+func popup_font_size(tank: int) -> int:
+	return _popups[tank].get_theme_font_size("font_size")
+
+
+func popup_alpha(tank: int) -> float:
+	return _popups[tank].modulate.a
+
+
+## Yazının hücre birimindeki kutusu.
+func popup_area(tank: int) -> Rect2:
+	var label := _popups[tank]
+	return Rect2(label.position, label.get_minimum_size() * label.scale)
+
+
+func _paint_popup(tank: int) -> void:
+	if _popup_kind[tank] == Weapon.Kind.NONE:
+		return
+	var label := _popups[tank]
+	label.add_theme_color_override("font_color", WeaponColors.fill(_popup_kind[tank]))
+	label.add_theme_color_override("font_outline_color", WeaponColors.outline())
+
+
+## Yazı tankın `side` yanında olsaydı kaplayacağı kutu; harita dışına taşmaz.
+func _area_at(sim: Simulation, tank: int, side: Vector2) -> Rect2:
+	var scale_now := Vector2.ONE / global_scale if is_inside_tree() else Vector2.ONE
+	var size := _popups[tank].get_minimum_size() * scale_now
+	var centre := Vector2(sim.tanks[tank].x, sim.tanks[tank].y)
+	var middle := centre + side * (Vector2.ONE * POPUP_GAP + size / 2.0)
+	var map := Vector2(sim.walls.width, sim.walls.height)
+	var corner := (middle - size / 2.0).clamp(Vector2.ZERO, (map - size).max(Vector2.ZERO))
+	return Rect2(corner, size)
+
+
+## Üst, alt, sağ, sol içinden en az mermi olanı (eşitse bu sırayla ilki).
+func _clear_side(sim: Simulation, tank: int) -> Vector2:
+	var best := Vector2.UP
+	var fewest := -1
+	for side: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT]:
+		var area := _area_at(sim, tank, side).grow(POPUP_CLEAR)
+		var found := 0
+		for i in sim.bullets.count:
+			if area.has_point(Vector2(sim.bullets.x[i], sim.bullets.y[i])):
+				found += 1
+		if fewest < 0 or found < fewest:
+			best = side
+			fewest = found
+	return best
 
 
 func preview_points(tank: int) -> PackedFloat64Array:

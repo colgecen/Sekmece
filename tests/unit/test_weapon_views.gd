@@ -19,7 +19,7 @@ func _board(sim: Simulation) -> BoardView:
 	return board
 
 
-func test_pickup_shows_the_weapon_name_above_the_tank_for_one_second() -> void:
+func test_pickup_shows_the_weapon_name_near_the_tank_for_a_moment() -> void:
 	var sim := _sim()
 	var board := _board(sim)
 	sim.pickups.kinds = PackedInt32Array([Weapon.Kind.LASER])
@@ -30,8 +30,8 @@ func test_pickup_shows_the_weapon_name_above_the_tank_for_one_second() -> void:
 	assert_eq(board.arsenal.popup_text(0), tr("weapon.laser"))
 	board.refresh(sim, 1.0, 0.9)
 	assert_ne(board.arsenal.popup_text(0), "", "1 sn dolmadan")
-	board.refresh(sim, 1.0, 0.2)
-	assert_eq(board.arsenal.popup_text(0), "")
+	board.refresh(sim, 1.0, 0.4)
+	assert_eq(board.arsenal.popup_text(0), "", "1.2 sn sonra")
 
 
 func test_crates_follow_the_simulation() -> void:

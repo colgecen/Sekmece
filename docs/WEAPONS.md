@@ -9,7 +9,7 @@ Sayılar `data/balance.json` → `weapons`. Tank **bir silah** taşır. Kutu al�
 - Sıklık: ortalama **8 ± 3 sn**'de bir yeni kutu, haritada en çok **2** kutu. Sıklık ayarı: Seyrek (x1.6 aralık), Normal, Sık (x0.6 aralık). "Sadece Mermi" setinde kapalı.
 - Kutu ömrü 20 sn, dolunca kaybolur. Alınca silah rastgele seçilir (eşit olasılık, ardışık aynı silah olmaz).
 - Kutu hitbox'ı: daire 0.18c. Tank gövdesi dokununca alınır.
-- Görünüm: düz kare kutu, ortasında silahın **basit ikonu yok**, bunun yerine kutu rengi sabit (`text_muted`) ve alındığında tankın üstünde silah adı 1 sn görünür. (Oyuncu neyi aldığını bilir, sürpriz kutu hissi korunur.)
+- Görünüm: düz kare kutu, ortasında silahın **basit ikonu yok**, bunun yerine kutu rengi sabit (`text_muted`) ve alındığında tankın yakınında, mermi olmayan yanında silah adı büyük yazıyla 1.2 sn görünür ve son 0.4 sn'de solar; içi silaha özel renkte, kenarı koyu temada beyaz, açık temada siyahtır. (Oyuncu neyi aldığını bilir, sürpriz kutu hissi korunur.)
 - Rastgelelik çekirdek RNG'siyle (determinist).
 
 ## 2. Silahlar

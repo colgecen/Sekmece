@@ -259,6 +259,9 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-109** `feat(weapons): drop crates near the trailing tank` ← T-108
   Kabul: kutu geride kalanın / iki kişi kalınca baskı altındakinin yakınında doğar; tekrar kaydı skorları taşır.
 
+- [x] **T-110** `feat(game): show picked weapons in large coloured letters` ← T-108
+  Kabul: büyük, silaha özel renkte, temaya göre kenarlı; mermisiz yanda; solarak kaybolur.
+
 ---
 
 ## Öneriler (yapılmaz, sorulur)
