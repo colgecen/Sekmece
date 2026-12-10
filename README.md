@@ -3,8 +3,10 @@
 <p align="center">Offline top-down tank battle where every shell bounces off the maze walls, and one hit ends the round.</p>
 
 <p align="center">
-  <video src="docs/img/gameplay.webm" width="800" controls loop muted playsinline alt="Gameplay: 1v1, 4 players and 5 players"></video>
+  <a href="docs/img/gameplay.webm"><img src="docs/img/gameplay-poster.svg" alt="Gameplay video: 1v1, 4 players and 5 players (20 s)" width="800"></a>
 </p>
+
+<p align="center">One match each at 1v1, 4 and 5 players, with the game's own sound.</p>
 
 ## Screenshots
 

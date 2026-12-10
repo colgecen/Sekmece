@@ -93,6 +93,18 @@ def window_svg(title: str, png: pathlib.Path) -> str:
 """
 
 
+def poster(frame: pathlib.Path, title: str) -> str:
+    """A window frame around one video frame, with a play badge and a label."""
+    svg = window_svg(title, frame)
+    badge = (
+        f'<circle cx="{WIDTH / 2}" cy="{BAR + HEIGHT / 2}" r="54" fill="#00000066"/>'
+        f'<path d="M{WIDTH / 2 - 14} {BAR + HEIGHT / 2 - 24} '
+        f'L{WIDTH / 2 + 26} {BAR + HEIGHT / 2} '
+        f'L{WIDTH / 2 - 14} {BAR + HEIGHT / 2 + 24} Z" fill="#ffffff"/>'
+    )
+    return svg.replace("</g>\n  ", badge + "</g>\n  ")
+
+
 def screenshots() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
@@ -198,7 +210,16 @@ def video() -> None:
              "-i", str(listing), "-c", "copy", "-movflags", "+faststart", str(out)],
             check=True,
         )
+        # Poster for the README: one frame of the clip, with a play badge.
+        frame = work / "poster.png"
+        subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", "-ss", "10.5", "-i", str(out),
+             "-frames:v", "1", str(frame)],
+            check=True,
+        )
+        (OUT / "gameplay-poster.svg").write_text(poster(frame, "Gameplay"), encoding="utf-8")
         print(f"docs/img/{out.name} ({out.stat().st_size // 1024} KB)")
+        print("docs/img/gameplay-poster.svg")
 
 
 if __name__ == "__main__":
