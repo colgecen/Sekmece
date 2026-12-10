@@ -16,3 +16,5 @@
 *.ttf binary
 *.otf binary
 *.ttr binary
+*.webm binary
+*.svg text eol=lf
