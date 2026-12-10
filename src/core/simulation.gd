@@ -26,6 +26,7 @@ var pickups: Pickups
 var laser: Laser
 var specials: Specials
 var weapons: WeaponSystem
+var drill: Drill
 
 var _alive_before: PackedByteArray = PackedByteArray()
 var _shield_ticks: int = 0
@@ -45,6 +46,7 @@ func _init(config: Config, map: MazeWalls, seed_value: int) -> void:
 	laser = Laser.new(config)
 	specials = Specials.new(config)
 	weapons = WeaponSystem.new(config)
+	drill = Drill.new(config)
 	bullets = BulletPool.new(
 		BULLET_CAPACITY,
 		config.get_float("bullet.radius"),
@@ -89,20 +91,26 @@ func step(inputs: Array[InputFrame]) -> void:
 	for i in count:
 		weapons.fire(self, i, inputs[i], _alive_before[i] != 0)
 	specials.update(self, inputs)
+	drill.update(self, _alive_before)
 	bullets.step(walls, dt, events, tanks)
 	# Sayaç kutulardan önce: yeni alınan kalkan tam süresini yaşar.
 	for tank in tanks:
 		if tank.shield_ticks > 0:
 			tank.shield_ticks -= 1
+		if tank.drill_ticks > 0:
+			tank.drill_ticks -= 1
 	pickups.update(self)
 	tick += 1
 
 
 ## Kutudan alınan silah eskisinin yerine geçer.
-## Kalkan elde tutulmaz: hemen başlar, ateş tuşu normal mermide kalır.
+## Kalkan ve matkap elde tutulmaz: hemen başlar, ateş tuşu normal mermide kalır.
 func give_weapon(index: int, kind: int) -> void:
 	if kind == Weapon.Kind.SHIELD:
 		tanks[index].shield_ticks = _shield_ticks
+		kind = Weapon.Kind.NONE
+	elif kind == Weapon.Kind.DRILL:
+		tanks[index].drill_ticks = drill.duration_ticks
 		kind = Weapon.Kind.NONE
 	tanks[index].weapon = kind
 	tanks[index].charging = false
@@ -149,6 +157,7 @@ func state_hash() -> int:
 		data.put_32(tank.ammo)
 		data.put_u8(1 if tank.frozen else 0)
 		data.put_32(tank.shield_ticks)
+		data.put_32(tank.drill_ticks)
 		data.put_u8(1 if tank.immortal else 0)
 	data.put_32(bullets.count)
 	for i in bullets.count:

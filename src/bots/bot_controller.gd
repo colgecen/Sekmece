@@ -33,6 +33,10 @@ const RC_NEAR_TARGET: float = 0.3
 const RC_SAFE_SELF: float = 0.8
 ## Füzeyi yönetmeyen (Zor olmayan) bot onu bu kadar tick sonra patlatır.
 const RC_BLIND_TICKS: int = 60
+## Matkaplı bot bundan yakın rakibin üstüne döner (hücre).
+const DRILL_ENGAGE: float = 1.2
+## Rakibin matkabından bu uzaklığa kadar kaçılır (hücre).
+const DRILL_FEAR: float = 1.3
 
 var index: int = 0
 var profile: BotProfile
@@ -122,6 +126,10 @@ func update(sim: Simulation, squad: BotSquad, frame: InputFrame) -> void:
 		_dodge -= 1
 		frame.turn = _dodge_turn
 		frame.thrust = _dodge_thrust
+	elif tank.shield_ticks == 0 and _flee_drill(sim, tank, frame):
+		pass
+	elif tank.drill_ticks > 0:
+		_use_drill(sim, tank, frame)
 	if tank.weapon == Weapon.Kind.FRAG and tank.remote >= 0:
 		_detonate_bomb(sim, tank, frame)
 	# Çözümü kaybolan lazer nişanı ateşlenmeden bırakılır.
@@ -131,6 +139,38 @@ func update(sim: Simulation, squad: BotSquad, frame: InputFrame) -> void:
 		_drive_ticks += 1
 	if frame.fire:
 		_idle_windows = 0
+
+
+## Yakında matkaplı rakip varsa ondan uzağa sürer; true döner.
+func _flee_drill(sim: Simulation, tank: TankState, frame: InputFrame) -> bool:
+	for other in sim.tanks.size():
+		var enemy := sim.tanks[other]
+		if other == index or not enemy.alive or enemy.drill_ticks <= 0:
+			continue
+		var dx := enemy.x - tank.x
+		var dy := enemy.y - tank.y
+		if dx * dx + dy * dy > DRILL_FEAR * DRILL_FEAR:
+			continue
+		# Rakip öndeyse geri, arkadaysa ileri.
+		frame.thrust = -1 if absf(angle_difference(tank.angle, atan2(dy, dx))) < PI / 2.0 else 1
+		return true
+	return false
+
+
+## Hedef yakındaysa (duvar ardında olsa da) namluyu ona çevirip sokulur.
+func _use_drill(sim: Simulation, tank: TankState, frame: InputFrame) -> void:
+	if target < 0 or not sim.tanks[target].alive:
+		return
+	var dx := sim.tanks[target].x - tank.x
+	var dy := sim.tanks[target].y - tank.y
+	var gap := sqrt(dx * dx + dy * dy)
+	if gap > DRILL_ENGAGE:
+		return
+	var off := angle_difference(tank.angle, atan2(dy, dx))
+	frame.turn = 0
+	if absf(off) > 0.05:
+		frame.turn = 1 if off > 0.0 else -1
+	frame.thrust = 1 if absf(off) < DRIVE_CONE and gap > sim.drill.start + sim.drill.length else 0
 
 
 static func _clear(frame: InputFrame) -> void:

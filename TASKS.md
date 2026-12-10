@@ -253,6 +253,9 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-107** `feat(ui): add a light theme and simplify the settings screen` ← T-056
   Kabul: Görüntü sekmesinde Koyu / Açık seçimi, anında uygulanır ve kalıcıdır; açık temada mermi siyah, metin kontrastı ≥ 4.5:1; ayarlar ekranında altı çizili sekmeler, tank renkli oyuncu seçici, başlıklı tuş tablosu, ortalanmış sütun.
 
+- [x] **T-108** `feat(weapons): add the drill` ← T-107
+  Kabul: kutudan çıkar; namlu ucundaki çubuk duvardan geçer, dönerken süpürür, en çok 1 rakip öldürür; kalkan korur; duvarda delik izi; botlar kullanır ve kaçar.
+
 ---
 
 ## Öneriler (yapılmaz, sorulur)

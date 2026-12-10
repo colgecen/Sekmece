@@ -12,6 +12,11 @@ const PREVIEW_ALPHA: float = 0.35
 const PREVIEW_WIDTH: float = 0.012
 const BEAM_WIDTH: float = 0.035
 const REMOTE_RING: float = 0.2
+## Duvarda kalan delik izleri: en çok bu kadar nokta, aralarında en az bu uzaklık.
+const MOST_HOLES: int = 600
+const HOLE_SPACING: float = 0.02
+## Matkap bitmeden bu kadar saniye önce çubuk yanıp söner.
+const DRILL_BLINK: float = 1.0
 
 ## Işın, mermiler ve yazılar tankların üstünde çizilir; kutular altında kalır.
 var overlay: Node2D = Node2D.new()
@@ -23,6 +28,7 @@ var _previews: Array[PackedFloat64Array] = []
 var _alpha: float = 1.0
 var _popups: Array[Label] = []
 var _popup_left: PackedFloat64Array = PackedFloat64Array()
+var _holes: PackedVector2Array = PackedVector2Array()
 
 
 func _init() -> void:
@@ -50,6 +56,7 @@ func setup_round(sim: Simulation) -> void:
 	_popup_left.resize(sim.tanks.size())
 	_popup_left.fill(0.0)
 	_previews.clear()
+	_holes.clear()
 	for i in sim.tanks.size():
 		_previews.append(PackedFloat64Array())
 	for i in sim.tanks.size():
@@ -81,6 +88,7 @@ func refresh(sim: Simulation, delta: float, alpha: float = 1.0) -> void:
 		var tank := sim.tanks[i]
 		var aiming := tank.alive and tank.charging
 		_previews[i] = sim.laser.trace(sim, i) if aiming else PackedFloat64Array()
+	_mark_holes(sim)
 	# Yazı hücre ölçeğiyle büyümesin: ana düğümün ölçeği geri alınır.
 	var unscale := Vector2.ONE / global_scale
 	for i in _popups.size():
@@ -93,6 +101,64 @@ func refresh(sim: Simulation, delta: float, alpha: float = 1.0) -> void:
 			var at := Vector2(sim.tanks[i].x, sim.tanks[i].y - POPUP_LIFT)
 			label.position = at - Vector2(size.x / 2.0, size.y)
 	_redraw()
+
+
+## Çubuğun şu an duvarın içinde kalan noktaları iz olarak saklanır.
+func _mark_holes(sim: Simulation) -> void:
+	for i in sim.tanks.size():
+		var tank := sim.tanks[i]
+		if not tank.alive or tank.drill_ticks <= 0:
+			continue
+		var forward := Vector2.from_angle(tank.turret_angle)
+		var from := Vector2(tank.x, tank.y) + forward * sim.drill.start
+		var steps := ceili(sim.drill.length / HOLE_SPACING)
+		for step in steps + 1:
+			var at := from + forward * sim.drill.length * step / steps
+			if _holes.size() < MOST_HOLES and _in_wall(sim.walls, at) and not _marked(at):
+				_holes.append(at)
+
+
+func _marked(at: Vector2) -> bool:
+	for hole in _holes:
+		if hole.distance_squared_to(at) < HOLE_SPACING * HOLE_SPACING:
+			return true
+	return false
+
+
+static func _in_wall(walls: MazeWalls, at: Vector2) -> bool:
+	var cell := (
+		clampi(floori(at.y), 0, walls.height - 1) * walls.width
+		+ clampi(floori(at.x), 0, walls.width - 1)
+	)
+	for k in range(walls.cell_start[cell], walls.cell_start[cell + 1]):
+		var w := walls.cell_items[k]
+		if at.x >= walls.min_x[w] and at.x <= walls.max_x[w]:
+			if at.y >= walls.min_y[w] and at.y <= walls.max_y[w]:
+				return true
+	return false
+
+
+func hole_count() -> int:
+	return _holes.size()
+
+
+## Namlu ucundaki çubuk: zemine zıt mürekkep, sahibinin renginde kenar.
+func _draw_drills() -> void:
+	for i in _sim.tanks.size():
+		var tank := _sim.tanks[i]
+		if not tank.alive or tank.drill_ticks <= 0:
+			continue
+		var left := tank.drill_ticks * _sim.dt
+		if left <= DRILL_BLINK and fmod(left, 0.2) < 0.08:
+			continue
+		var angle := Interp.angle(tank.prev_turret_angle, tank.turret_angle, _alpha)
+		var forward := Vector2.from_angle(angle)
+		var centre := Interp.position(tank.prev_x, tank.prev_y, tank.x, tank.y, _alpha)
+		var from := centre + forward * _sim.drill.start
+		var to := from + forward * _sim.drill.length
+		var width := _sim.drill.radius * 2.0
+		overlay.draw_line(from, to, _color(i), width + 0.024, true)
+		overlay.draw_line(from, to, Tokens.ink_for(Tokens.BG), width, true)
 
 
 func _redraw() -> void:
@@ -188,6 +254,9 @@ func crate_count() -> int:
 func _draw() -> void:
 	if _sim == null:
 		return
+	# Delik izi: duvarın üstüne zemin rengi; duvar çekirdekte sağlamdır.
+	for hole in _holes:
+		draw_circle(hole, _sim.drill.radius, Tokens.BG)
 	var pickups := _sim.pickups
 	var side := Vector2.ONE * CRATE_HALF * 2.0
 	for i in pickups.count:
@@ -205,4 +274,5 @@ func _draw_overlay() -> void:
 		var beam := beam_points(i)
 		if not beam.is_empty():
 			_draw_path(beam, _color(i), BEAM_WIDTH)
+	_draw_drills()
 	_draw_specials()

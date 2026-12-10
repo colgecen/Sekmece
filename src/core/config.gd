@@ -114,6 +114,7 @@ const SCHEMA: Dictionary = {
 			"blast_radius": "num+",
 		},
 		"shield": {"duration": "num+", "blink_last": "num", "radius": "num+"},
+		"drill": {"duration": "num+", "start": "num+", "length": "num+", "radius": "num+"},
 	},
 	"custom_rules":
 	{"max_per_tank": "pair_int+", "lifetime": "pair_int+", "speed_percent": "pair_int+"},

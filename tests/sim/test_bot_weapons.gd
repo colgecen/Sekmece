@@ -119,5 +119,6 @@ func test_bots_use_every_weapon_in_full_games() -> void:
 				break
 	gut.p("kullanılan silahlar=%s" % [used.keys()])
 	for kind: int in kinds:
-		if kind != Weapon.Kind.SHIELD:
+		# Kalkan ve matkap ateş tuşu kullanmaz: alınır alınmaz çalışır.
+		if kind != Weapon.Kind.SHIELD and kind != Weapon.Kind.DRILL:
 			assert_true(used.has(kind), "silah %d kullanılmadı" % kind)
