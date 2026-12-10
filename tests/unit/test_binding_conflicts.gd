@@ -116,10 +116,14 @@ func test_clear_and_reset_to_defaults() -> void:
 	var players := _players()
 	BindingEditor.clear(players, 0, CLASSIC, "fire", 0)
 	assert_eq(_text(players, 0, "fire"), "")
-	# P2 boşa çıkan Q'yu alır; P1 varsayılana dönünce çakışma bildirilir.
-	BindingEditor.assign(players, 1, CLASSIC, "fire", 1, Binding.key(KEY_Q))
+	# P2 boştaki W'yu alır (P1 klasikte W'yu bırakınca); P1 varsayılana (fare + WASD) dönünce
+	# çakışma bildirilir.
+	BindingEditor.clear(players, 0, CLASSIC, "forward", 0)
+	BindingEditor.assign(players, 1, CLASSIC, "fire", 1, Binding.key(KEY_W))
 	var conflicts := BindingEditor.reset_player(players, 0)
-	assert_eq(_text(players, 0, "fire"), "key:Q")
+	assert_eq(players[0].mode, PlayerControls.Mode.MOUSE)
+	assert_eq(Binding.to_text(players[0].get_binding(CLASSIC, "fire", 0)), "key:Q")
+	assert_eq(_text(players, 0, "north"), "key:W")
 	assert_eq(conflicts.size(), 1, "sıfırlama sessiz çift atama bırakmaz, bildirir")
 
 

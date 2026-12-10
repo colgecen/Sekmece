@@ -262,6 +262,9 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-110** `feat(game): show picked weapons in large coloured letters` ← T-108
   Kabul: büyük, silaha özel renkte, temaya göre kenarlı; mermisiz yanda; solarak kaybolur.
 
+- [x] **T-111** `feat(input): make mouse mode the default for player one` ← T-056
+  Kabul: ayar yapmadan WASD + sol tık; dokunulmamış eski ayar dosyası da taşınır; kol takılıyken fare çalışır.
+
 ---
 
 ## Öneriler (yapılmaz, sorulur)

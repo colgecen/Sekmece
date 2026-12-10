@@ -7,8 +7,16 @@ func _app() -> App:
 	var app: App = load("res://src/ui/app.tscn").instantiate()
 	app.settings_path = ""
 	app.stats_path = ""
+	app.settings = _classic_settings()
 	add_child_autofree(app)
 	return app
+
+
+## Testler 1. oyuncuyu klavyeden (W S A D, Q) sürer; varsayılan fare modu ayrıca sınanır.
+func _classic_settings() -> Settings:
+	var settings := Settings.new()
+	settings.players[0].mode = PlayerControls.Mode.CLASSIC
+	return settings
 
 
 ## İki insan, botsuz maç: iki oyunculu davranışları sınayan testler için.

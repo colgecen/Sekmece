@@ -12,6 +12,8 @@ func _real_app() -> App:
 	var app: App = load("res://src/ui/app.tscn").instantiate()
 	app.settings_path = ""
 	app.stats_path = ""
+	app.settings = Settings.new()
+	app.settings.players[0].mode = PlayerControls.Mode.CLASSIC
 	_view.add_child(app)
 	return app
 

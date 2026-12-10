@@ -75,6 +75,8 @@ func _play_match(winner: int) -> App:
 	var app: App = load("res://src/ui/app.tscn").instantiate()
 	app.settings_path = ""
 	app.stats_path = PATH
+	app.settings = Settings.new()
+	app.settings.players[0].mode = PlayerControls.Mode.CLASSIC
 	add_child_autofree(app)
 	var setup := MatchConfig.defaults(app.config)
 	setup.target = 1

@@ -73,9 +73,9 @@ func test_round_trip_keeps_every_value() -> void:
 func test_file_matches_the_documented_shape() -> void:
 	Settings.new().save_to(PATH)
 	var data: Dictionary = JSON.parse_string(_read(PATH))
-	assert_eq(int(data.version), 1)
+	assert_eq(int(data.version), 2)
 	var first: Dictionary = data.controls.players[0]
-	assert_eq(first.mode, "classic")
+	assert_eq(first.mode, "mouse")
 	assert_eq(first.turn_style, "instant")
 	assert_eq(first.mouse_move, "keys")
 	assert_eq(first.gamepad, "auto")

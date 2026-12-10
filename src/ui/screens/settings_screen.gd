@@ -633,11 +633,12 @@ func _on_reset() -> void:
 	_reset_armed = false
 	var conflicts := BindingEditor.reset_player(app.settings.players, player)
 	app.save_settings()
-	reset_button.text = tr("settings.reset")
+	# Mod da değişmiş olabilir: satırlar yeni moda göre kurulur.
+	_fill_tab()
+	reset_button.grab_focus()
 	if not conflicts.is_empty():
 		var other := conflicts[0]
 		_message.text = (
 			tr("bind.conflict")
 			% ("%s · %s" % [tr("setup.player") % (other.player + 1), tr("action." + other.action)])
 		)
-	_refresh_bindings()

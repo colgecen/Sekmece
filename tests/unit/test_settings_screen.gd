@@ -26,6 +26,7 @@ func _open() -> Array:
 	app.settings_path = PATH
 	app.stats_path = ""
 	add_child_autofree(app)
+	app.settings.players[0].mode = CLASSIC
 	app.show_screen(&"settings")
 	await wait_process_frames(2)
 	return [app, app.screen as SettingsScreen]
@@ -146,6 +147,8 @@ func test_reset_needs_a_second_press() -> void:
 	assert_eq(screen.reset_button.text, tr("settings.reset_confirm"))
 	screen.reset_button.pressed.emit()
 	assert_eq(_text(pair[0], 0, "fire"), "key:Q")
+	assert_eq((pair[0] as App).settings.players[0].mode, PlayerControls.Mode.MOUSE)
+	await wait_process_frames(2)
 
 
 func test_mode_dependent_options_appear() -> void:

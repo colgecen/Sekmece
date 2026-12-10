@@ -64,6 +64,8 @@ Klasik ve Yön modlarında kule, gövdeyle aynı yöne bakar (`turret_angle = hu
 
 ## 3. Varsayılan tuşlar
 
+**1. oyuncu varsayılan olarak Fare modundadır** (WASD hareket, sol tık ateş); 2-4. oyuncular Klasik moddadır. Kolu kendiliğinden atanan fare oyuncusu fareyi de kullanmayı sürdürür; nişanı en son oynatılan alır.
+
 Tüm atamalar değiştirilebilir. İlk açılış varsayılanları:
 
 | Oyuncu | Mod | Tuşlar | Ateş |

@@ -36,6 +36,7 @@ func test_first_start_writes_a_default_file() -> void:
 
 func test_saved_bindings_and_options_are_used() -> void:
 	var settings := Settings.new()
+	settings.players[0].mode = PlayerControls.Mode.CLASSIC
 	settings.players[0].set_binding(PlayerControls.Mode.CLASSIC, "fire", 0, Binding.key(KEY_SPACE))
 	settings.high_contrast = true
 	settings.bounce_sparks = false
@@ -60,7 +61,7 @@ func test_launch_modes_override_without_changing_the_saved_settings() -> void:
 	var controls := options.controls(settings)
 	assert_eq(controls[0].mode, PlayerControls.Mode.DIRECTION)
 	assert_eq(controls[1].mode, PlayerControls.Mode.MOUSE)
-	assert_eq(settings.players[0].mode, PlayerControls.Mode.CLASSIC, "ayar aynen kalır")
+	assert_eq(settings.players[0].mode, PlayerControls.Mode.MOUSE, "ayar aynen kalır")
 
 
 func test_damaged_file_still_starts_and_says_so() -> void:

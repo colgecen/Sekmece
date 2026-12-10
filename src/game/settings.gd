@@ -6,7 +6,7 @@ extends RefCounted
 ## duruma düşmez: bozuk dosya .bak olarak saklanır; tek bir bozuk değer yalnız o değeri
 ## varsayılana döndürür ve dosyanın aslı yine yedeklenir.
 
-const VERSION: int = 1
+const VERSION: int = 2
 const DEFAULT_PATH: String = "user://settings.json"
 const PLAYERS: int = 4
 const MIN_UI_SCALE: float = 0.9
@@ -42,6 +42,12 @@ var recovered: bool = false
 func _init() -> void:
 	for i in PLAYERS:
 		players.append(PlayerControls.defaults(i))
+		players[i].mode = default_mode(i)
+
+
+## 1. oyuncu hiç ayar yapmadan WASD + fare ile oynar; diğerleri klavyede klasiktir.
+static func default_mode(player_index: int) -> PlayerControls.Mode:
+	return PlayerControls.Mode.MOUSE if player_index == 0 else PlayerControls.Mode.CLASSIC
 
 
 static func load_from(path: String) -> Settings:
@@ -238,11 +244,30 @@ static func _version_of(data: Variant) -> int:
 
 
 ## Eski biçimleri sırayla güncel sürüme taşır. 0 -> 1: yalnız sürüm alanı eklenir.
+## 1 -> 2: kontrollerine hiç dokunmamış 1. oyuncu yeni varsayılana (fare) geçer.
 static func _migrate(data: Dictionary, version: int) -> Dictionary:
 	var result := data.duplicate(true)
 	if version < 1:
 		result["version"] = 1
+	if version < 2:
+		_adopt_mouse_default(result)
+		result["version"] = 2
 	return result
+
+
+## Klasik mod ve klasik tuşlar hâlâ ilk haliyse oyuncu seçim yapmamıştır.
+static func _adopt_mouse_default(data: Dictionary) -> void:
+	var controls: Variant = data.get("controls")
+	var players_list: Variant = controls.get("players") if controls is Dictionary else null
+	if not (players_list is Array) or (players_list as Array).is_empty():
+		return
+	var first: Variant = players_list[0]
+	if not (first is Dictionary) or str(first.get("mode", "classic")) != "classic":
+		return
+	var bindings: Variant = first.get("bindings", {})
+	var untouched: Dictionary = _player_to_dict(PlayerControls.defaults(0)).bindings.classic
+	if bindings is Dictionary and bindings.get("classic", untouched) == untouched:
+		first["mode"] = "mouse"
 
 
 ## JSON tüm sayıları float okur; tam olanları int'e döndürür (gidiş-dönüş eşitliği).

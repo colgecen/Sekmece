@@ -23,6 +23,8 @@ var _cancelled: PackedByteArray = PackedByteArray()
 var _mouse_x: float = 0.0
 var _mouse_y: float = 0.0
 var _has_mouse: bool = false
+# Fare oyuncusunun kolu da varsa nişanı en son oynatılan alır.
+var _pad_aims: bool = false
 var _maze: Maze
 var _flow: FlowField = FlowField.new()
 var _goal: Vector2i = Vector2i(-1, -1)
@@ -50,6 +52,7 @@ func set_mouse(cell_x: float, cell_y: float) -> void:
 	_mouse_x = cell_x
 	_mouse_y = cell_y
 	_has_mouse = true
+	_pad_aims = false
 
 
 ## Yeni tur: "sağ tıkla git" yolu bu haritada hesaplanır, eski hedef ve nişan silinir.
@@ -172,7 +175,7 @@ func sample(tanks: Array[TankState] = []) -> Array[InputFrame]:
 		_cancelled[i] = 0
 		if _pads[i] >= 0:
 			_fill_pad(i, frames[i])
-		if i == mouse_player and i < tanks.size():
+		if i == mouse_player and i < tanks.size() and not (_pads[i] >= 0 and _pad_aims):
 			_fill_mouse(players[i], frames[i], tanks[i])
 	_tapped.clear()
 	return frames
@@ -290,6 +293,8 @@ func _fill_pad(player: int, frame: InputFrame) -> void:
 		var aim := _sticks.angle(device, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
 		if not is_nan(aim):
 			_pad_aim[player] = _quantise(aim)
+			if player == mouse_player:
+				_pad_aims = true
 		frame.aim_angle = _pad_aim[player]
 
 
@@ -311,6 +316,12 @@ func _choose_mouse_player() -> void:
 	mouse_player = -1
 	for i in players.size():
 		if players[i].mode == PlayerControls.Mode.MOUSE and _pads[i] < 0:
+			mouse_player = i
+			return
+	# Hepsinin kolu varsa: kolu kendiliğinden atanan fare oyuncusu fareyi de kullanır.
+	for i in players.size():
+		var automatic := players[i].gamepad == PlayerControls.PAD_AUTO
+		if players[i].mode == PlayerControls.Mode.MOUSE and automatic:
 			mouse_player = i
 			return
 

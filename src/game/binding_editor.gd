@@ -129,6 +129,7 @@ static func all_conflicts(players: Array[PlayerControls]) -> Array[Slot]:
 ## Oyuncunun tüm modlarını varsayılana döndürür; doğan çakışmaları döner.
 static func reset_player(players: Array[PlayerControls], player: int) -> Array[Slot]:
 	var fresh := PlayerControls.defaults(player)
+	players[player].mode = Settings.default_mode(player)
 	for mode: PlayerControls.Mode in PlayerControls.Mode.values():
 		for action in PlayerControls.actions(mode):
 			for slot in PlayerControls.SLOTS:
