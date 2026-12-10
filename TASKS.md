@@ -268,6 +268,9 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-112** `feat(weapons): crates only every few rounds` ← T-109
   Kabul: kutulu eller 3-5 elde bir; Kaos ve Antrenman her el; tekrar kaydı bunu taşır.
 
+- [x] **T-113** `chore(game): simplify the icon to the tank alone` ← T-106
+  Kabul: yalnız tank, saydam zemin (çerçeve, arka plan, mermi ve izi yok); aynı poz ve renk; kırpılmadan en büyük boy.
+
 ---
 
 ## Öneriler (yapılmaz, sorulur)
