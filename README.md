@@ -1,56 +1,86 @@
-# TankTrouble
+# Sekmece
 
-Offline masaüstü tank oyunu: labirent, seken mermiler, tek vuruşta ölüm. 1-4 yerel oyuncu, botlar, gamepad, Türkçe/İngilizce, karanlık tema. Windows (`.exe`) ve Linux (`.AppImage`).
+Labirentte seken mermilerle tank savaşı. Tek vuruş öldürür, kendi mermin de dahil. İnternet gerektirmez; Linux (`.AppImage`) ve Windows (`.exe`) için tek dosya.
 
-> **Yasal not:** "TankTrouble" bu depo için çalışma adıdır. Orijinal oyunun adı, görselleri ve sesleri başkasına aittir. Bu projede hiçbiri kullanılmaz, her varlık özgündür. Yayına çıkmadan önce oyuna **farklı bir ad** ver (bkz. `docs/ARCHITECTURE.md` R4).
+![Oyun içi](docs/screenshots/gameplay.png)
 
-## Hızlı başlangıç
+## Özellikler
 
-Gerekenler:
+- 1-4 yerel oyuncu, 7'ye kadar bot (üç zorluk), en çok 8 tank
+- Klavye, fare ve oyun kolu; oyuncu başına klasik / yön / fare kontrolü, tuş atama
+- Her turda yeni labirent; harita kodu ile aynı haritayı paylaşma
+- Silahlar: lazer, parça bombası, makineli tüfek, güdümlü füze, uzaktan füze, kalkan
+- Kural setleri: Klasik, Kaos, Sadece Mermi, Hızlı, Özel
+- Antrenman modu (3 sekmelik nişan yolu), son turu tekrar izleme
+- Erişilebilirlik: tank numaraları, renkten bağımsız desenler, yüksek kontrast mermi, sarsıntı ve ağır çekimi kapatma
+- Türkçe ve İngilizce, karanlık tema
 
-- Godot **4.7.x** (sürüm `.godot-version` dosyasında, T-001'de doğrulanıp sabitlenir)
-- Python 3.10+ ve `pip install "gdtoolkit==4.*"` (`gdformat`, `gdlint`)
-- GUT 9.x (test çerçevesi, T-002'de `addons/gut` altına eklenir)
-- `git`, `gh` (GitHub CLI)
+![Maç ayarları](docs/screenshots/ui_setup_tr_1280x720.png)
+
+## Oynama
+
+Henüz yayınlanmış bir sürüm yok; kaynaktan çalıştırın ya da derleyin.
 
 ```bash
-git clone git@github.com:<kullanici>/TankTrouble.git
-cd TankTrouble
-scripts/install-hooks.sh        # commit-msg, pre-commit, pre-push hook'ları
-export GODOT=/yol/godot         # PATH'te "godot" yoksa
-scripts/verify.sh full          # her şey yeşil olmalı
+godot --path .            # Godot 4.7.2 (sürüm .godot-version dosyasında)
 ```
 
-## Belgeler
+| Oyuncu | İleri / geri / sol / sağ | Ateş |
+|---|---|---|
+| 1 | W S A D | Q |
+| 2 | Ok tuşları | Sağ Shift |
+| 3 | I K J L | O |
+| 4 | Sayısal tuş takımı 8 5 4 6 | 0 |
 
-| Dosya | İçerik |
-|---|---|
-| `CLAUDE.md` | AI ajanı için çalışma kuralları |
-| `TASKS.md` | Sıralı görev listesi (T-001 …) |
-| `docs/SPEC.md` | Ürün şartnamesi |
-| `docs/PHYSICS.md` | Fizik çekirdeği |
-| `docs/CONTROLS.md` | Kontrol modları, tuş atama |
-| `docs/UI.md` | Arayüz tasarımı ve yasaklar |
-| `docs/TANKS.md` | Tank ve mermi görsel tasarımı |
-| `docs/WEAPONS.md`, `docs/BOTS.md` | Silahlar ve yapay zeka |
-| `docs/ARCHITECTURE.md` | Mimari, riskler, kararlar |
-| `docs/TESTING.md` | Test kataloğu, elle QA listesi |
-| `docs/WORKFLOW.md` | Commit, doğrulama, push, sürüm |
+Fare modunda sol tık ateş eder; oyun kolunda A ya da sağ tetik. `Esc` duraklatır, `F11` tam ekran, `F3` tanı bilgisi. Tuşlar Ayarlar > Kontroller'den değiştirilebilir.
 
-## Klasörler
+## Derleme
+
+Godot dışa aktarma şablonları (4.7.2) kurulu olmalı.
+
+```bash
+godot --headless --path . --import
+godot --headless --path . --export-release "Linux" build/Sekmece.x86_64
+godot --headless --path . --export-release "Windows Desktop" build/Sekmece.exe
+scripts/build-appimage.sh build/Sekmece.x86_64 build/Sekmece.AppImage   # appimagetool gerekir
+```
+
+`.AppImage` glibc 2.28 ve üstü ister (Ubuntu 20.04, Debian 10 ve sonrası).
+
+## Geliştirme
+
+Gerekenler: Godot 4.7.2, Python 3.10+, `pip install "gdtoolkit==4.*"`. GUT depoda (`addons/gut`).
+
+```bash
+scripts/install-hooks.sh        # commit-msg, pre-commit, pre-push kancaları
+scripts/verify.sh full          # biçim, lint, tüm testler
+scripts/verify.sh bench         # performans ölçümleri
+scripts/verify.sh fuzz          # büyük mermi fuzz'ı ve bot turnuvası
+scripts/ci-local.sh HEAD        # CI akışını temiz bir container'da koşar (podman)
+godot --headless --audio-driver Dummy --path . -s tools/soak.gd -- 30   # uzun oyun / bellek testi
+```
 
 ```
-src/core/    saf mantık: fizik, harita, rastgele, ayar şemaları (Node yok)
-src/game/    sahne, tank/mermi görünümü, tur/maç akışı
+src/core/    saf mantık: fizik, harita, rastgele, silahlar (Node yok)
+src/bots/    bot yapay zekâsı
+src/game/    oyun sahnesi, görünümler, girdi, ayarlar
 src/ui/      menüler, bileşenler, tema
-src/bots/    bot yapay zekası
 tests/       unit/ sim/ perf/
 data/        balance.json (tüm oynanış sayıları)
 locale/      translations.csv (tr, en)
-scripts/     verify.sh, hook'lar, AppImage betiği
-tools/       geliştirme araçları (ses üretici, tank önizleme)
+tools/       ses ve simge üreticileri, ekran görüntüsü araçları
 ```
+
+| Belge | İçerik |
+|---|---|
+| `docs/SPEC.md` | Ürün şartnamesi |
+| `docs/PHYSICS.md` | Fizik çekirdeği |
+| `docs/CONTROLS.md`, `docs/UI.md`, `docs/TANKS.md` | Kontroller, arayüz, görseller |
+| `docs/WEAPONS.md`, `docs/BOTS.md` | Silahlar ve botlar |
+| `docs/ARCHITECTURE.md` | Mimari ve kararlar |
+| `docs/TESTING.md`, `docs/QA-LOG.md` | Test kataloğu, elle denetim |
+| `TASKS.md`, `CLAUDE.md`, `docs/WORKFLOW.md` | Görevler ve çalışma kuralları |
 
 ## Lisans
 
-Proje kodu **Apache License 2.0** altındadır, metin `LICENSE` dosyasındadır. Üçüncü taraf bileşenler (GUT, yazı tipi) kendi lisanslarıyla `assets/` ve `addons/` altında tutulur, liste T-106'da `THIRD_PARTY.md` olarak çıkar.
+Kod **Apache License 2.0** (`LICENSE`). Tank, labirent, ses ve simge dahil bütün görsel ve işitsel varlıklar bu projeye özgüdür. Üçüncü taraf bileşenler ve lisansları: [`THIRD_PARTY.md`](THIRD_PARTY.md).
