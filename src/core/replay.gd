@@ -7,7 +7,7 @@ extends RefCounted
 ##   1. bayt: move_x, move_y, turn, thrust (ikişer bit, değer + 1)
 ##   2. bayt: ateş, ateş basışı, iptal, nişan var, anında dönüş
 
-const MAGIC: String = "TTR2"
+const MAGIC: String = "TTR3"
 const MOST_TANKS: int = 8
 ## Bozuk dosyanın belleği şişirmesini önleyen üst sınır (yaklaşık 9 saatlik 8 tanklık tur).
 const MOST_BYTES: int = 64 * 1024 * 1024
@@ -34,6 +34,8 @@ var colors: PackedStringArray = PackedStringArray()
 var bots: PackedStringArray = PackedStringArray()
 ## Tur başındaki maç skorları: kutuların doğduğu yeri etkiler.
 var scores: PackedInt32Array = PackedInt32Array()
+## Bu elde silah kutusu çıkıyor mu.
+var crates: bool = true
 var ticks: int = 0
 var final_hash: int = 0
 var inputs: PackedByteArray = PackedByteArray()
@@ -86,6 +88,13 @@ func create_simulation(base: Config) -> Simulation:
 	var sim := Simulation.new(rules, walls, seed_value)
 	Spawner.place_tanks(sim, colors.size(), rules)
 	sim.pickups.scores = scores.duplicate()
+	if crates:
+		# Seyrek gelen kutulu elde ilk kutu bekletilmez.
+		sim.pickups.countdown = roundi(
+			rules.get_float("pickups.first_delay") * rules.get_int("sim.tick_hz")
+		)
+	else:
+		sim.pickups.kinds = PackedInt32Array()
 	return sim
 
 
@@ -159,6 +168,7 @@ func to_bytes() -> PackedByteArray:
 		body.put_utf8_string(colors[i])
 		body.put_utf8_string(bots[i])
 		body.put_u32(scores[i] if i < scores.size() else 0)
+	body.put_u8(1 if crates else 0)
 	body.put_u32(ticks)
 	body.put_64(final_hash)
 	body.put_u32(inputs.size())
@@ -245,8 +255,9 @@ func _read_tanks(body: StreamPeerBuffer) -> bool:
 
 
 func _read_totals(body: StreamPeerBuffer) -> bool:
-	if body.get_available_bytes() < 16:
+	if body.get_available_bytes() < 17:
 		return false
+	crates = body.get_u8() != 0
 	ticks = body.get_u32()
 	final_hash = body.get_64()
 	return true

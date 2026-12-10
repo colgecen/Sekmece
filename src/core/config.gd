@@ -72,6 +72,9 @@ const SCHEMA: Dictionary = {
 		"near_min_cells": "int",
 		"near_max_cells": "int",
 		"pressure_radius": "num+",
+		"round_gap_min": "int+",
+		"round_gap_max": "int+",
+		"first_delay": "num+",
 		"frequency_scale": {"*": "num+"},
 	},
 	"weapons":

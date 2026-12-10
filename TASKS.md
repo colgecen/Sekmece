@@ -265,6 +265,9 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-111** `feat(input): make mouse mode the default for player one` ← T-056
   Kabul: ayar yapmadan WASD + sol tık; dokunulmamış eski ayar dosyası da taşınır; kol takılıyken fare çalışır.
 
+- [x] **T-112** `feat(weapons): crates only every few rounds` ← T-109
+  Kabul: kutulu eller 3-5 elde bir; Kaos ve Antrenman her el; tekrar kaydı bunu taşır.
+
 ---
 
 ## Öneriler (yapılmaz, sorulur)

@@ -428,6 +428,9 @@ func _start_round() -> void:
 	round_seed = _next_seed()
 	recording = _new_recording()
 	recording.scores = match_state.scores.duplicate()
+	# Antrenman silah denemek içindir: her elde kutu vardır.
+	var base_seed := match_config.seed_value(options.seed_value)
+	recording.crates = practice or MatchState.is_crate_round(rules, base_seed, round_number)
 	# Tur kaydın kendi kurucusuyla kurulur: oynatma aynı başlangıcı üretir.
 	sim = recording.create_simulation(config)
 	var walls := sim.walls

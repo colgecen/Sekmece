@@ -103,10 +103,10 @@ func _process(delta: float) -> void:
 ## 5. Replay biçimi (`.ttr`)
 
 ```
-magic "TTR2" | sağlama (FNV-1a, kalanın tamamı)
+magic "TTR3" | sağlama (FNV-1a, kalanın tamamı)
 build_version | seed(u64) | harita genişlik, yükseklik | kural seti + özel değerler | config_hash
 tank_count | tank başına renk, bot zorluğu ("" = insan) ve tur başındaki skor (u32)
-tick_count (u32) | state_hash (doğrulama) | girdi uzunluğu | zstd ile sıkıştırılmış girdiler
+silah kutulu el mi (u8) | tick_count (u32) | state_hash (doğrulama) | girdi uzunluğu | zstd ile sıkıştırılmış girdiler
 ```
 
 Girdi, tick başına tank başına: 1 bayt hareket (`move_x`, `move_y`, `turn`, `thrust`), 1 bayt bayrak (ateş, ateş basışı, iptal, nişan var, anında dönüş), nişan varsa u16.
