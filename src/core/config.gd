@@ -69,6 +69,9 @@ const SCHEMA: Dictionary = {
 		"radius": "num+",
 		"min_dist_from_tank_cells": "int",
 		"min_dist_from_pickup_cells": "int",
+		"near_min_cells": "int",
+		"near_max_cells": "int",
+		"pressure_radius": "num+",
 		"frequency_scale": {"*": "num+"},
 	},
 	"weapons":

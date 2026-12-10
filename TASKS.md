@@ -256,6 +256,9 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-108** `feat(weapons): add the drill` ← T-107
   Kabul: kutudan çıkar; namlu ucundaki çubuk duvardan geçer, dönerken süpürür, en çok 1 rakip öldürür; kalkan korur; duvarda delik izi; botlar kullanır ve kaçar.
 
+- [x] **T-109** `feat(weapons): drop crates near the trailing tank` ← T-108
+  Kabul: kutu geride kalanın / iki kişi kalınca baskı altındakinin yakınında doğar; tekrar kaydı skorları taşır.
+
 ---
 
 ## Öneriler (yapılmaz, sorulur)

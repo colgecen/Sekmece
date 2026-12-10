@@ -427,6 +427,7 @@ func _start_round() -> void:
 	time_scale = 1.0
 	round_seed = _next_seed()
 	recording = _new_recording()
+	recording.scores = match_state.scores.duplicate()
 	# Tur kaydın kendi kurucusuyla kurulur: oynatma aynı başlangıcı üretir.
 	sim = recording.create_simulation(config)
 	var walls := sim.walls

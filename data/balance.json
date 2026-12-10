@@ -55,6 +55,9 @@
     "radius": 0.18,
     "min_dist_from_tank_cells": 2,
     "min_dist_from_pickup_cells": 3,
+    "near_min_cells": 2,
+    "near_max_cells": 4,
+    "pressure_radius": 2.0,
     "frequency_scale": { "rare": 1.6, "normal": 1.0, "often": 0.6 }
   },
   "weapons": {

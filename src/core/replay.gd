@@ -7,7 +7,7 @@ extends RefCounted
 ##   1. bayt: move_x, move_y, turn, thrust (ikişer bit, değer + 1)
 ##   2. bayt: ateş, ateş basışı, iptal, nişan var, anında dönüş
 
-const MAGIC: String = "TTR1"
+const MAGIC: String = "TTR2"
 const MOST_TANKS: int = 8
 ## Bozuk dosyanın belleği şişirmesini önleyen üst sınır (yaklaşık 9 saatlik 8 tanklık tur).
 const MOST_BYTES: int = 64 * 1024 * 1024
@@ -32,6 +32,8 @@ var config_hash: int = 0
 ## Tank başına renk (html) ve bot zorluğu ("" = insan).
 var colors: PackedStringArray = PackedStringArray()
 var bots: PackedStringArray = PackedStringArray()
+## Tur başındaki maç skorları: kutuların doğduğu yeri etkiler.
+var scores: PackedInt32Array = PackedInt32Array()
 var ticks: int = 0
 var final_hash: int = 0
 var inputs: PackedByteArray = PackedByteArray()
@@ -83,6 +85,7 @@ func create_simulation(base: Config) -> Simulation:
 	var walls := MazeWalls.build(maze, rules.get_float("grid.wall_thickness"))
 	var sim := Simulation.new(rules, walls, seed_value)
 	Spawner.place_tanks(sim, colors.size(), rules)
+	sim.pickups.scores = scores.duplicate()
 	return sim
 
 
@@ -155,6 +158,7 @@ func to_bytes() -> PackedByteArray:
 	for i in colors.size():
 		body.put_utf8_string(colors[i])
 		body.put_utf8_string(bots[i])
+		body.put_u32(scores[i] if i < scores.size() else 0)
 	body.put_u32(ticks)
 	body.put_64(final_hash)
 	body.put_u32(inputs.size())
@@ -232,8 +236,11 @@ func _read_tanks(body: StreamPeerBuffer) -> bool:
 			return false
 		if not Color.html_is_valid(color) or not LEVELS.has(level):
 			return false
+		if body.get_available_bytes() < 4:
+			return false
 		colors.append(color)
 		bots.append(level)
+		scores.append(body.get_u32())
 	return true
 
 

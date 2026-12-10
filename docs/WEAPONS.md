@@ -5,6 +5,7 @@ Sayılar `data/balance.json` → `weapons`. Tank **bir silah** taşır. Kutu al�
 ## 1. Silah kutuları
 
 - Boş bir hücre merkezinde belirir (tanklara ≥ 2 hücre uzak, başka kutuya ≥ 3 hücre).
+- **Geride kalana yardım:** ikiden çok tank ayaktayken kutu maç skoru en düşük tankın, iki tank kalınca üstüne en çok rakip mermisi gelenin (yarıçap 2c; eşitse düşük skorlunun) yakınında doğar: yol uzaklığı 2-4 hücre ve her rakibe daha uzak. Uygun hücre yoksa rastgele.
 - Sıklık: ortalama **8 ± 3 sn**'de bir yeni kutu, haritada en çok **2** kutu. Sıklık ayarı: Seyrek (x1.6 aralık), Normal, Sık (x0.6 aralık). "Sadece Mermi" setinde kapalı.
 - Kutu ömrü 20 sn, dolunca kaybolur. Alınca silah rastgele seçilir (eşit olasılık, ardışık aynı silah olmaz).
 - Kutu hitbox'ı: daire 0.18c. Tank gövdesi dokununca alınır.

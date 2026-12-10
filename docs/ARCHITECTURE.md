@@ -103,9 +103,9 @@ func _process(delta: float) -> void:
 ## 5. Replay biçimi (`.ttr`)
 
 ```
-magic "TTR1" | sağlama (FNV-1a, kalanın tamamı)
+magic "TTR2" | sağlama (FNV-1a, kalanın tamamı)
 build_version | seed(u64) | harita genişlik, yükseklik | kural seti + özel değerler | config_hash
-tank_count | tank başına renk ve bot zorluğu ("" = insan)
+tank_count | tank başına renk, bot zorluğu ("" = insan) ve tur başındaki skor (u32)
 tick_count (u32) | state_hash (doğrulama) | girdi uzunluğu | zstd ile sıkıştırılmış girdiler
 ```
 
