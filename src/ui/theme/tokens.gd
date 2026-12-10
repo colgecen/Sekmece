@@ -2,19 +2,23 @@ class_name Tokens
 extends RefCounted
 ## Tasarım belirteçleri (docs/UI.md §2). Arayüzde renk ve boyut yalnız buradan gelir.
 
-const BG := Color("#121417")
-const SURFACE := Color("#1A1D21")
-const SURFACE_2 := Color("#22262B")
-const BORDER := Color("#2E333A")
-const TEXT := Color("#E6E8EB")
-const TEXT_MUTED := Color("#8B929B")
+# Renkler temayla değişen sabitlerdir: sabit gibi okunsun diye adları büyük harfle kalır.
+# gdlint: disable=class-variable-name,class-definitions-order
+## Renkler temaya göre değişir; yalnız apply() ile atanır.
+static var BG := Color("#121417")
+static var SURFACE := Color("#1A1D21")
+static var SURFACE_2 := Color("#22262B")
+static var BORDER := Color("#2E333A")
+static var TEXT := Color("#E6E8EB")
+static var TEXT_MUTED := Color("#8B929B")
 ## Tek vurgu: seçili öğe, odak, ana düğme.
-const ACCENT := Color("#5EA1FF")
+static var ACCENT := Color("#5EA1FF")
 ## Yalnız anlam renkleri (maç sonu).
-const WIN := Color("#4ADE80")
-const LOSE := Color("#F87171")
-## Duvarlar için ayrı bir renk yoktur: ikincil metin rengi koyu zeminde net okunur.
-const WALL := TEXT_MUTED
+static var WIN := Color("#4ADE80")
+static var LOSE := Color("#F87171")
+## Duvarlar için ayrı bir renk yoktur: ikincil metin rengi iki temada da net okunur.
+static var WALL := Color("#8B929B")
+static var light: bool = false
 
 const RADIUS: int = 4
 const BORDER_W: int = 1
@@ -37,6 +41,28 @@ const FONT_SCORE: int = 64
 
 ## Maç sonu ve duraklatma arkasındaki karartma.
 const DIM: float = 0.55
+## Açık temada örtü daha yoğundur: arkadaki koyu duvarlar yazıya karışmasın.
+const DIM_LIGHT: float = 0.8
+
+
+## Koyu (varsayılan) ya da açık palet (UI §2).
+static func apply(use_light: bool) -> void:
+	light = use_light
+	BG = Color("#F3F4F6" if use_light else "#121417")
+	SURFACE = Color("#E8EAEE" if use_light else "#1A1D21")
+	SURFACE_2 = Color("#FFFFFF" if use_light else "#22262B")
+	BORDER = Color("#C3C8D0" if use_light else "#2E333A")
+	TEXT = Color("#16181C" if use_light else "#E6E8EB")
+	TEXT_MUTED = Color("#565E69" if use_light else "#8B929B")
+	ACCENT = Color("#1A63CC" if use_light else "#5EA1FF")
+	WIN = Color("#126C34" if use_light else "#4ADE80")
+	LOSE = Color("#B91C1C" if use_light else "#F87171")
+	WALL = TEXT_MUTED
+
+
+## Panel arkasındaki örtü: koyu temada karartır, açık temada ağartır (koyu yazı okunur kalsın).
+static func dim_color() -> Color:
+	return Color(BG, DIM_LIGHT) if light else Color(0.0, 0.0, 0.0, DIM)
 
 
 ## WCAG göreli parlaklığı (0 siyah, 1 beyaz); renk kanalları doğrusallaştırılır.

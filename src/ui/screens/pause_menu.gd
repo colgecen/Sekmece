@@ -14,7 +14,7 @@ var _resume: Button
 func _init(owner_app: App) -> void:
 	super(owner_app)
 	var dim := ColorRect.new()
-	dim.color = Color(0.0, 0.0, 0.0, Tokens.DIM)
+	dim.color = Tokens.dim_color()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var list := column()

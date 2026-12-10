@@ -145,3 +145,9 @@ replay.slow,Slow,Yavaş
 replay.restart,Restart,Baştan
 replay.done,Round over,Tur bitti
 replay.mismatch,The recording does not match the original round,Kayıt asıl turla uyuşmadı
+video.theme,Theme,Tema
+video.theme_dark,Dark,Koyu
+video.theme_light,Light,Açık
+bind.action,Action,Eylem
+bind.primary,Key,Tuş
+bind.secondary,Second Key,İkinci Tuş

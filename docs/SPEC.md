@@ -103,7 +103,7 @@ Türkçe ve İngilizce. Açılışta işletim sistemi dili okunur: `tr` ise Tür
 
 ## 14. Tema
 
-Karanlık tema (tek tema). Bkz. `UI.md`.
+Koyu (varsayılan) ve açık tema; Ayarlar > Görüntü'den seçilir. Bkz. `UI.md`.
 
 ## 15. Ayarlar (özet)
 

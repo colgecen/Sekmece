@@ -19,6 +19,7 @@ var master_volume: float = 1.0
 var sfx_volume: float = 1.0
 var fullscreen: bool = false
 var vsync: bool = true
+var light_theme: bool = false
 ## Arayüz ölçeği (UI §7).
 var ui_scale: float = 1.0
 var screen_shake: bool = true
@@ -76,6 +77,7 @@ func to_dict() -> Dictionary:
 		{
 			"fullscreen": fullscreen,
 			"vsync": vsync,
+			"light_theme": light_theme,
 			"ui_scale": ui_scale,
 			"screen_shake": screen_shake,
 			"slow_motion": slow_motion,
@@ -108,6 +110,7 @@ static func from_dict(data: Dictionary) -> Settings:
 	var video: Dictionary = s._read(data, "video", {})
 	s.fullscreen = s._read(video, "fullscreen", s.fullscreen)
 	s.vsync = s._read(video, "vsync", s.vsync)
+	s.light_theme = s._read(video, "light_theme", s.light_theme)
 	s.ui_scale = clampf(s._read(video, "ui_scale", 1.0), MIN_UI_SCALE, MAX_UI_SCALE)
 	s.screen_shake = s._read(video, "screen_shake", s.screen_shake)
 	s.slow_motion = s._read(video, "slow_motion", s.slow_motion)

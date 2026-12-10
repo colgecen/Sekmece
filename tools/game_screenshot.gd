@@ -1,6 +1,6 @@
 extends Node
 ## Oyunun birkaç saniyelik rastgele oyundan ekran görüntüsü (görsel denetim için).
-## godot --path . tools/game_screenshot.tscn -- /tam/yol.png [saniye]
+## godot --path . tools/game_screenshot.tscn -- /tam/yol.png [saniye] [light]
 
 const SIZE := Vector2i(1280, 720)
 
@@ -8,6 +8,7 @@ const SIZE := Vector2i(1280, 720)
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	var seconds := args[1].to_float() if args.size() > 1 else 1.2
+	Tokens.apply(args.has("light"))
 	var target := SubViewport.new()
 	target.size = SIZE
 	target.render_target_update_mode = SubViewport.UPDATE_ALWAYS

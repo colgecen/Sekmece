@@ -1,6 +1,6 @@
 extends Node
 ## Bir arayüz ekranının görüntüsünü ekran dışı viewport'ta alır.
-## godot --path . tools/ui_screenshot.tscn -- <ekran> <tr|en> <GxY> <çıktı.png> [arayüz ölçeği]
+## godot --path . tools/ui_screenshot.tscn -- <ekran> <tr|en> <GxY> <çıktı.png> [ölçek] [light]
 ## Ekranlar: font (yazı örneği), menu ve App.show_screen'in tanıdığı diğer adlar.
 
 
@@ -34,6 +34,7 @@ func _build(screen: String, language: String, target: SubViewport) -> void:
 	app.stats_path = ""
 	app.settings = Settings.new()
 	app.settings.language = language
+	app.settings.light_theme = OS.get_cmdline_user_args().has("light")
 	app.stats = Stats.new()
 	app.stats.matches = 1042
 	app.stats.wins = 627
@@ -41,6 +42,9 @@ func _build(screen: String, language: String, target: SubViewport) -> void:
 	target.add_child(app)
 	if screen == "end":
 		_finish_a_match(app)
+	elif screen.begins_with("settings:"):
+		app.show_screen("settings")
+		(app.screen as SettingsScreen).show_tab(screen.get_slice(":", 1).to_int())
 	elif screen != "menu":
 		app.show_screen(screen)
 
@@ -48,7 +52,7 @@ func _build(screen: String, language: String, target: SubViewport) -> void:
 ## Dört tanklı bir maçı elle bitirip sonuç ekranını açar.
 func _finish_a_match(app: App) -> void:
 	var setup := MatchConfig.defaults(app.config)
-	setup.bots = 2
+	setup.bots = 3
 	setup.target = 10
 	app.start_match(setup, 12345)
 	var game := app.screen as GameRoot

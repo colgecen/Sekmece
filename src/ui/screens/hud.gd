@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Üstte ince skor şeridi (UI §4.4): renk kutusu + skor, ortada tur ve hedef.
 
 var _scores: Array[Label] = []
+var _strip: ColorRect
 var _row: HBoxContainer
 var _round: Label
 var _goal: Label
@@ -12,7 +13,7 @@ var _notice_left: float = 0.0
 
 func _init() -> void:
 	var strip := ColorRect.new()
-	strip.color = Tokens.SURFACE
+	_strip = strip
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	strip.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	strip.offset_bottom = Tokens.HUD_HEIGHT
@@ -35,9 +36,22 @@ func _init() -> void:
 	_notice.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_notice.offset_top = -Tokens.HUD_HEIGHT
 	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_notice.add_theme_color_override("font_outline_color", Tokens.BG)
 	_notice.add_theme_constant_override("outline_size", 6)
 	add_child(_notice)
+	restyle()
+
+
+## Renkleri geçerli temadan alır (tema maç sırasında değişebilir).
+func restyle() -> void:
+	_strip.color = Tokens.SURFACE
+	_round.add_theme_color_override("font_color", Tokens.TEXT)
+	_goal.add_theme_color_override("font_color", Tokens.TEXT_MUTED)
+	_notice.add_theme_color_override("font_color", Tokens.TEXT)
+	_notice.add_theme_color_override("font_outline_color", Tokens.BG)
+
+
+func strip_color() -> Color:
+	return _strip.color
 
 
 ## Altta kısa bildirim; `seconds` INF ise yenisi gelene kadar kalır.

@@ -9,14 +9,16 @@ var _buttons: Array[Button] = []
 
 
 ## `labels` çevrilmiş metinlerdir.
-func _init(labels: Array[String], initial: int = 0) -> void:
+func _init(
+	labels: Array[String], initial: int = 0, variation: StringName = UiTheme.SEGMENT
+) -> void:
 	add_theme_constant_override("separation", 4)
 	for i in labels.size():
 		var option := Button.new()
 		option.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		option.text = labels[i]
 		option.toggle_mode = true
-		option.theme_type_variation = UiTheme.SEGMENT
+		option.theme_type_variation = variation
 		option.custom_minimum_size.y = Tokens.CONTROL_HEIGHT
 		option.pressed.connect(choose.bind(i))
 		add_child(option)

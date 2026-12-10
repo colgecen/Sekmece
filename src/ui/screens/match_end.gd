@@ -27,7 +27,7 @@ func _init(owner_app: App, game: GameRoot) -> void:
 	super(owner_app)
 	_has_replay = game.last_replay != null
 	_dim = ColorRect.new()
-	_dim.color = Color(0.0, 0.0, 0.0, 0.0)
+	_dim.color = Color(Tokens.dim_color(), 0.0)
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_dim)
 	var page := column(Tokens.SPACE_L)
@@ -50,7 +50,7 @@ func _ready() -> void:
 	_page.minimum_size_changed.connect(_place_page)
 	resized.connect(_place_page)
 	_place_page()
-	create_tween().tween_property(_dim, "color:a", Tokens.DIM, FADE_SECONDS)
+	create_tween().tween_property(_dim, "color:a", Tokens.dim_color().a, FADE_SECONDS)
 
 
 ## Alçak ekranda (büyük arayüz ölçeği, 8 tank) üst boşluk daralır, düğmeler görünür kalır.

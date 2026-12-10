@@ -15,6 +15,10 @@ const TAB_KEYS: Array[String] = [
 	"settings.match"
 ]
 const LABEL_WIDTH: float = 220.0
+## Ortalanmış içerik sütunu (tuş tablosu sığacak kadar).
+const PAGE_WIDTH: float = 700.0
+const SLOT_WIDTH: float = 200.0
+const CHIP: int = 12
 ## Eksen ataması için gereken sapma (kazara oynamayı sayma).
 const AXIS_CAPTURE: float = 0.6
 
@@ -23,6 +27,10 @@ var mode_choice: Segmented
 var turn_choice: Segmented
 var mouse_choice: Segmented
 var language_choice: Segmented
+var theme_choice: Segmented
+var player_choice: Segmented
+## Duraklatma panelinden açılınca oyunu örten zemin.
+var backdrop: ColorRect
 var frequency_choice: Segmented
 var steppers: Dictionary = {}
 var reset_button: Button
@@ -44,7 +52,6 @@ var _capture_slot: int = 0
 var _pending: int = Binding.NONE
 var _pending_action: String = ""
 var _pending_slot: int = 0
-var _player_choice: Segmented
 var _dragging: bool = false
 var _reset_armed: bool = false
 
@@ -206,14 +213,18 @@ func _refresh_bindings() -> void:
 	for key: String in _bindings:
 		var parts := key.split(":")
 		var id := controls.get_binding(controls.mode, parts[0], parts[1].to_int())
-		(_bindings[key] as Button).text = BindingNames.of(id)
+		var slot := _bindings[key] as Button
+		slot.text = BindingNames.of(id)
+		slot.theme_type_variation = UiTheme.EMPTY_SLOT if id == Binding.NONE else &""
 
 
 func _build_page() -> void:
 	_page = column(Tokens.SPACE_M)
 	_page.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_page.offset_left = Tokens.SPACE_XL
-	_page.offset_right = -Tokens.SPACE_XL
+	_page.anchor_left = 0.5
+	_page.anchor_right = 0.5
+	_page.offset_left = -PAGE_WIDTH / 2.0
+	_page.offset_right = PAGE_WIDTH / 2.0
 	_page.offset_top = Tokens.SPACE_M
 	_page.offset_bottom = -Tokens.SPACE_M
 	add_child(_page)
@@ -221,9 +232,13 @@ func _build_page() -> void:
 	var texts: Array[String] = []
 	for key in TAB_KEYS:
 		texts.append(tr(key))
-	tabs = Segmented.new(texts, tab)
+	tabs = Segmented.new(texts, tab, UiTheme.TAB)
 	tabs.changed.connect(show_tab)
 	_page.add_child(tabs)
+	var rule := ColorRect.new()
+	rule.color = Tokens.BORDER
+	rule.custom_minimum_size.y = Tokens.BORDER_W
+	_page.add_child(rule)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.follow_focus = true
@@ -250,6 +265,8 @@ func _fill_tab() -> void:
 	turn_choice = null
 	mouse_choice = null
 	language_choice = null
+	theme_choice = null
+	player_choice = null
 	conflict_panel = null
 	_capture_action = ""
 	_pending = Binding.NONE
@@ -261,6 +278,7 @@ func _fill_tab() -> void:
 			_slider("audio.master", 0, 100, app.settings.master_volume, "master_volume")
 			_slider("audio.sfx", 0, 100, app.settings.sfx_volume, "sfx_volume")
 		2:
+			_theme_row()
 			_toggle("video.fullscreen", "fullscreen")
 			_toggle("video.vsync", "vsync")
 			_slider("video.scale", 90, 150, app.settings.ui_scale, "ui_scale")
@@ -355,6 +373,24 @@ func _language_tab() -> void:
 	_line("settings.language").add_child(language_choice)
 
 
+func _theme_row() -> void:
+	var texts: Array[String] = [tr("video.theme_dark"), tr("video.theme_light")]
+	theme_choice = Segmented.new(texts, 1 if app.settings.light_theme else 0)
+	theme_choice.changed.connect(
+		func(i: int) -> void:
+			app.settings.light_theme = i == 1
+			app.save_settings()
+			app.apply_theme()
+			_rebuild.call_deferred()
+	)
+	_line("video.theme").add_child(theme_choice)
+
+
+## Ekrana uygulanmış tema (testler için).
+func theme_of_app() -> Theme:
+	return app.ui_theme()
+
+
 ## "Özel" kural setinin değerleri. Bir değeri değiştirmek o seti seçer.
 func _match_tab() -> void:
 	var values := MatchRules.custom_values(app.config, app.settings.match_rules)
@@ -420,8 +456,10 @@ func _reset_rules() -> void:
 	tabs.button(tab).grab_focus.call_deferred()
 
 
-## Dil değişince tüm metinler yeniden kurulur.
+## Dil ya da tema değişince ekran yeniden kurulur.
 func _rebuild() -> void:
+	if backdrop != null:
+		backdrop.color = Tokens.BG
 	remove_child(_page)
 	_page.queue_free()
 	_build_page()
@@ -432,13 +470,14 @@ func _controls_tab() -> void:
 	var names: Array[String] = []
 	for i in Settings.PLAYERS:
 		names.append(tr("setup.player") % (i + 1))
-	_player_choice = Segmented.new(names, player)
-	_player_choice.changed.connect(
+	player_choice = Segmented.new(names, player, UiTheme.TAB)
+	_mark_players()
+	player_choice.changed.connect(
 		func(i: int) -> void:
 			player = i
 			_refill.call_deferred(true)
 	)
-	_content.add_child(_player_choice)
+	_content.add_child(player_choice)
 	var controls := app.settings.players[player]
 	mode_choice = Segmented.new(
 		[tr("mode.classic"), tr("mode.direction"), tr("mode.mouse")], controls.mode
@@ -470,10 +509,21 @@ func _controls_tab() -> void:
 	_binding_rows(controls)
 
 
+## Her oyuncu düğmesine tankının renginde bir kare: kimin tuşları olduğu bir bakışta görülür.
+func _mark_players() -> void:
+	var colors := MatchConfig.from_dict(app.config, app.settings.last_match).colors
+	for i in Settings.PLAYERS:
+		var image := Image.create_empty(CHIP, CHIP, false, Image.FORMAT_RGBA8)
+		image.fill(colors[i])
+		var option := player_choice.button(i)
+		option.icon = ImageTexture.create_from_image(image)
+		option.add_theme_constant_override("h_separation", int(Tokens.SPACE_S))
+
+
 ## Sekmeyi yeniden kurar ve odağı az önce kullanılan seçiciye geri verir.
 func _refill(on_player: bool) -> void:
 	_fill_tab()
-	var choice := _player_choice if on_player else mode_choice
+	var choice := player_choice if on_player else mode_choice
 	choice.button(choice.selected).grab_focus()
 
 
@@ -537,11 +587,18 @@ func _gamepad_row(controls: PlayerControls) -> void:
 
 func _binding_rows(controls: PlayerControls) -> void:
 	_message = label("", Tokens.FONT_SMALL, Tokens.TEXT_MUTED)
+	var header := _line("bind.action")
+	for key: String in ["bind.primary", "bind.secondary"]:
+		var title := label(tr(key), Tokens.FONT_SMALL, Tokens.TEXT_MUTED)
+		title.custom_minimum_size.x = SLOT_WIDTH
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		header.add_child(title)
+	(header.get_child(0) as Label).add_theme_font_size_override("font_size", Tokens.FONT_SMALL)
 	for action in PlayerControls.actions(controls.mode):
 		var line := _line("action." + action)
 		for slot in PlayerControls.SLOTS:
 			var bind := button("")
-			bind.custom_minimum_size.x = 200.0
+			bind.custom_minimum_size.x = SLOT_WIDTH
 			bind.pressed.connect(start_capture.bind(action, slot))
 			line.add_child(bind)
 			_bindings["%s:%d" % [action, slot]] = bind

@@ -66,6 +66,13 @@ func set_marks(numbers: bool, patterns: bool) -> void:
 		view.set_marks(numbers, patterns)
 
 
+## Rengi bir kez alan görünümler temaya göre yenilenir (diğerleri her karede çizilir).
+func restyle() -> void:
+	for view in tank_views:
+		view.marker.default_color = Tokens.TEXT
+	arsenal.restyle()
+
+
 ## Bir tick'in olaylarını görsele çevirir.
 func on_events(sim: Simulation) -> void:
 	var events := sim.events

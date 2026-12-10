@@ -8,6 +8,11 @@ const SEMIBOLD: Font = preload("res://assets/fonts/BarlowSemiCondensed-SemiBold.
 const PRIMARY := &"PrimaryButton"
 const MENU := &"MenuButtonRow"
 const SEGMENT := &"SegmentButton"
+## Sekme: zeminsiz yazı, seçili olanın altı çizili.
+const TAB := &"TabButton"
+## Atanmamış tuş yuvası: çerçevesiz, soluk.
+const EMPTY_SLOT := &"EmptySlotButton"
+const GRABBER: int = 16
 
 
 static func build() -> Theme:
@@ -43,7 +48,9 @@ static func _button_type(
 	theme: Theme, type: StringName, fill: Color, border: Color, text: Color
 ) -> void:
 	theme.set_stylebox("normal", type, box(fill, border, Tokens.BORDER_W))
-	theme.set_stylebox("hover", type, box(fill.lightened(0.06), border, Tokens.BORDER_W))
+	# Açık zeminde açmak görünmez: üzerine gelince koyulaşır.
+	var hover := fill.darkened(0.06) if Tokens.light else fill.lightened(0.06)
+	theme.set_stylebox("hover", type, box(hover, border, Tokens.BORDER_W))
 	theme.set_stylebox("pressed", type, box(fill.darkened(0.08), border, Tokens.BORDER_W))
 	theme.set_stylebox("disabled", type, box(Tokens.SURFACE, Tokens.BORDER, Tokens.BORDER_W))
 	theme.set_stylebox("focus", type, _focus_ring())
@@ -63,6 +70,8 @@ static func _buttons(theme: Theme) -> void:
 	theme.set_stylebox("pressed", SEGMENT, box(Tokens.ACCENT, Tokens.ACCENT, Tokens.BORDER_W))
 	theme.set_color("font_pressed_color", SEGMENT, Tokens.BG)
 	theme.set_color("font_hover_pressed_color", SEGMENT, Tokens.BG)
+	_tabs(theme)
+	_empty_slot(theme)
 	# Menü satırı: zeminsiz, odakta solda 3 px vurgu çubuğu.
 	theme.set_type_variation(MENU, "Button")
 	var plain := box(Color.TRANSPARENT, Color.TRANSPARENT)
@@ -76,10 +85,42 @@ static func _buttons(theme: Theme) -> void:
 	theme.set_font_size("font_size", MENU, Tokens.FONT_HEADING)
 
 
+static func _tabs(theme: Theme) -> void:
+	theme.set_type_variation(TAB, "Button")
+	var idle := box(Color.TRANSPARENT, Color.TRANSPARENT)
+	var chosen := box(Color.TRANSPARENT, Tokens.ACCENT)
+	chosen.set_corner_radius_all(0)
+	chosen.border_width_bottom = Tokens.MARK_W
+	for state in ["normal", "disabled"]:
+		theme.set_stylebox(state, TAB, idle)
+	theme.set_stylebox("hover", TAB, box(Tokens.SURFACE, Color.TRANSPARENT))
+	theme.set_stylebox("pressed", TAB, chosen)
+	theme.set_stylebox("hover_pressed", TAB, chosen)
+	theme.set_stylebox("focus", TAB, _focus_ring())
+	for state in ["font_color", "font_focus_color"]:
+		theme.set_color(state, TAB, Tokens.TEXT_MUTED)
+	for state in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		theme.set_color(state, TAB, Tokens.TEXT)
+
+
+static func _empty_slot(theme: Theme) -> void:
+	theme.set_type_variation(EMPTY_SLOT, "Button")
+	var plain := box(Color.TRANSPARENT, Color.TRANSPARENT)
+	for state in ["normal", "disabled"]:
+		theme.set_stylebox(state, EMPTY_SLOT, plain)
+	for state in ["hover", "pressed"]:
+		theme.set_stylebox(state, EMPTY_SLOT, box(Tokens.SURFACE, Color.TRANSPARENT))
+	theme.set_stylebox("focus", EMPTY_SLOT, _focus_ring())
+	for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+		theme.set_color(state, EMPTY_SLOT, Tokens.TEXT_MUTED)
+
+
 static func _inputs(theme: Theme) -> void:
 	theme.set_stylebox("normal", "LineEdit", box(Tokens.SURFACE_2, Tokens.BORDER, Tokens.BORDER_W))
 	theme.set_stylebox("focus", "LineEdit", _focus_ring())
 	theme.set_color("font_color", "LineEdit", Tokens.TEXT)
+	theme.set_color("font_placeholder_color", "LineEdit", Tokens.TEXT_MUTED)
+	theme.set_color("caret_color", "LineEdit", Tokens.TEXT)
 	var track := box(Tokens.SURFACE_2, Tokens.BORDER, Tokens.BORDER_W)
 	track.content_margin_top = 3.0
 	track.content_margin_bottom = 3.0
@@ -87,3 +128,18 @@ static func _inputs(theme: Theme) -> void:
 	var filled := box(Tokens.ACCENT, Tokens.ACCENT)
 	theme.set_stylebox("grabber_area", "HSlider", filled)
 	theme.set_stylebox("grabber_area_highlight", "HSlider", filled)
+	# Motorun varsayılan tutamağı açık gridir: açık zeminde kaybolur.
+	if Tokens.light:
+		for icon: String in ["grabber", "grabber_highlight", "grabber_disabled"]:
+			theme.set_icon(icon, "HSlider", _dot(Tokens.ACCENT))
+
+
+static func _dot(color: Color) -> ImageTexture:
+	var image := Image.create_empty(GRABBER, GRABBER, false, Image.FORMAT_RGBA8)
+	var centre := Vector2.ONE * GRABBER / 2.0
+	for y in GRABBER:
+		for x in GRABBER:
+			# Kenarda bir piksellik yumuşatma.
+			var inside := GRABBER / 2.0 - centre.distance_to(Vector2(x + 0.5, y + 0.5))
+			image.set_pixel(x, y, Color(color, clampf(inside, 0.0, 1.0)))
+	return ImageTexture.create_from_image(image)

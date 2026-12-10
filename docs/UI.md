@@ -1,6 +1,6 @@
 # Arayüz Tasarımı
 
-Hedef: TankTrouble'ın sade, hızlı, ne yaptığı belli arayüzü, biraz daha gelişmiş. Kullanıcı hiçbir ekranda "şimdi ne yapmalıyım?" diye düşünmemeli. **Karanlık tema, tek tema.**
+Hedef: TankTrouble'ın sade, hızlı, ne yaptığı belli arayüzü, biraz daha gelişmiş. Kullanıcı hiçbir ekranda "şimdi ne yapmalıyım?" diye düşünmemeli. **Koyu tema varsayılandır; açık tema seçilebilir.**
 
 ## 1. Yasaklar (yapay zeka klişesi arayüz yok)
 
@@ -36,6 +36,8 @@ Gerekli olan: net hiyerarşi, tutarlı aralık, klavye/gamepad ile tam gezinti, 
 | `radius` | `4 px` | tüm köşeler |
 | `space` | `8 px` ızgara | aralıklar 8/16/24/32 |
 | `border_w` | `1 px` | |
+
+Yukarıdaki değerler **koyu** temadır (varsayılan). **Açık** tema Ayarlar > Görüntü > Tema'dan seçilir ve aynı belirteçleri şu değerlerle kullanır: `bg #F3F4F6`, `surface #E8EAEE`, `surface_2 #FFFFFF`, `border #C3C8D0`, `text #16181C`, `text_muted #565E69`, `accent #1A63CC`, `win #126C34`, `lose #B91C1C`. Mermi mürekkebi koyu temada beyaz, açık temada siyahtır. Panel arkasındaki örtü koyu temada siyah (%55), açık temada zemin rengidir (%80).
 
 Kontrast: metin/zemin en az **WCAG AA 4.5:1**. Doğrulama T-050'de betikle yapılır.
 
@@ -105,6 +107,10 @@ Gezinti: ↑/↓ satırlar, ←/→ değer, Enter seç, Esc geri. Gamepad: D-pad
 ### 4.3 Ayarlar
 
 Sekmeler: **Kontroller · Ses · Görüntü · Erişilebilirlik · Dil · Gelişmiş Maç**. Kontroller sekmesi `CONTROLS.md` §4.
+
+- İçerik ortalanmış, 700 px genişliğinde tek sütundur.
+- Sekmeler ve oyuncu seçici kutu değil, altı çizili yazıdır; kutular yalnız değer seçimlerinde kullanılır. Oyuncu adlarının yanında tank renginde bir kare durur.
+- Tuş ataması "Eylem · Tuş · İkinci Tuş" başlıklı bir tablodur; boş yuvalar çerçevesiz ve soluktur.
 
 ### 4.4 Oyun içi
 

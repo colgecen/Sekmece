@@ -13,9 +13,11 @@ Labirentte seken mermilerle tank savaşı. Tek vuruş öldürür, kendi mermin d
 - Kural setleri: Klasik, Kaos, Sadece Mermi, Hızlı, Özel
 - Antrenman modu (3 sekmelik nişan yolu), son turu tekrar izleme
 - Erişilebilirlik: tank numaraları, renkten bağımsız desenler, yüksek kontrast mermi, sarsıntı ve ağır çekimi kapatma
-- Türkçe ve İngilizce, karanlık tema
+- Türkçe ve İngilizce, koyu ve açık tema
 
 ![Maç ayarları](docs/screenshots/ui_setup_tr_1280x720.png)
+
+![Açık tema](docs/screenshots/gameplay_light.png)
 
 ## Oynama
 

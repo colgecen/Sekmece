@@ -36,7 +36,6 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	Input.use_accumulated_input = false
-	RenderingServer.set_default_clear_color(Tokens.BG)
 	_add_pad_menu_buttons()
 	_load_files()
 	I18n.apply(settings.language)
@@ -46,16 +45,15 @@ func _ready() -> void:
 	apply_audio()
 	# Her düğme tıklar: ekranlar kurulurken eklenen düğmeler tek yerden bağlanır.
 	get_tree().node_added.connect(_hear_button)
-	_root.theme = UiTheme.build()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 	_overlay_layer.layer = 5
 	add_child(_overlay_layer)
-	_overlay_root.theme = _root.theme
 	_overlay_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay_layer.add_child(_overlay_root)
+	apply_theme()
 	if wants_direct_game(OS.get_cmdline_user_args()):
 		start_game()
 	else:
@@ -157,6 +155,18 @@ func apply_video() -> void:
 	get_window().content_scale_factor = settings.ui_scale
 
 
+## Koyu ya da açık palet; açık ekranlar metin ve renkleriyle yeniden kurulmalıdır.
+func apply_theme() -> void:
+	Tokens.apply(settings.light_theme)
+	RenderingServer.set_default_clear_color(Tokens.BG)
+	_root.theme = UiTheme.build()
+	_overlay_root.theme = _root.theme
+
+
+func ui_theme() -> Theme:
+	return _root.theme
+
+
 func apply_audio() -> void:
 	Sfx.apply_volumes(settings.master_volume, settings.sfx_volume)
 
@@ -245,6 +255,7 @@ func _show_pause_settings() -> void:
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(backdrop)
 	page.move_child(backdrop, 0)
+	page.backdrop = backdrop
 	page.closed.connect(_show_pause, CONNECT_DEFERRED)
 	_set_overlay(page)
 

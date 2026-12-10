@@ -244,6 +244,13 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 
 ---
 
+## Geliştirici isteğiyle eklenenler
+
+- [x] **T-107** `feat(ui): add a light theme and simplify the settings screen` ← T-056
+  Kabul: Görüntü sekmesinde Koyu / Açık seçimi, anında uygulanır ve kalıcıdır; açık temada mermi siyah, metin kontrastı ≥ 4.5:1; ayarlar ekranında altı çizili sekmeler, tank renkli oyuncu seçici, başlıklı tuş tablosu, ortalanmış sütun.
+
+---
+
 ## Öneriler (yapılmaz, sorulur)
 
 _(Ajan buraya `T-???` önerisi ekler. Geliştirici onaylayınca numaralanır.)_

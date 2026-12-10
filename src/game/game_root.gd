@@ -298,10 +298,22 @@ func apply_settings() -> void:
 	for i in match_config.humans:
 		sim.tanks[i].instant_turn = router.players[i].instant_turn
 	_apply_cosmetics()
+	_restyle()
 	if not settings.screen_shake:
 		shake.stop()
 		maze_view.set_shake(Vector2.ZERO)
 	_setup_hud()
+
+
+## Tema duraklatma menüsünden değişmiş olabilir.
+func _restyle() -> void:
+	maze_view.queue_redraw()
+	_crosshair.queue_redraw()
+	hud.restyle()
+	board.restyle()
+	if debug_overlay != null:
+		_toggle_debug()
+		_toggle_debug()
 
 
 ## İnsanlar yönlendiriciden; botların çerçevelerini takım doldurur.

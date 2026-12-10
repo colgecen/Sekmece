@@ -31,6 +31,15 @@ func _init() -> void:
 	add_child(overlay)
 
 
+## Tema değişince: etiket renkleri ve çizimler yenilenir.
+func restyle() -> void:
+	for label in _popups:
+		label.add_theme_color_override("font_color", Tokens.TEXT)
+		label.add_theme_color_override("font_outline_color", Tokens.BG)
+	queue_redraw()
+	overlay.queue_redraw()
+
+
 ## Yeni tur: tank sayısı kadar ad etiketi.
 func setup_round(sim: Simulation) -> void:
 	_sim = sim
