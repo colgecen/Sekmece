@@ -60,6 +60,18 @@ func _ready() -> void:
 		start_game()
 	else:
 		show_screen(&"menu")
+		# Yalnız gerçek açılışta (testler ve araçlar uygulamayı alt düğüm olarak kurar).
+		if get_tree().current_scene == self:
+			_show_splash()
+
+
+func _show_splash() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	var splash := SplashScreen.new()
+	layer.add_child(splash)
+	splash.tree_exited.connect(layer.queue_free)
 
 
 ## Komut satırında oyun seçeneği varsa menü atlanır (geliştirme ve deneme için).

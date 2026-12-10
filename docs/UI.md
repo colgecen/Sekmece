@@ -60,6 +60,10 @@ Gezinti: ↑/↓ satırlar, ←/→ değer, Enter seç, Esc geri. Gamepad: D-pad
 
 ## 4. Ekranlar
 
+### 4.0 Açılış
+
+Simge, altında oyunun adı, altında tek satır tanım; ortalanmış, tema zemininde. 1.2 sn görünür, 0.25 sn'de solar; herhangi bir tuşla geçilir. Motorun logosu gösterilmez (ilk an düz koyu zemin).
+
 ### 4.1 Ana ekran
 
 ```

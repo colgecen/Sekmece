@@ -271,6 +271,9 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-113** `chore(game): simplify the icon to the tank alone` ← T-106
   Kabul: yalnız tank, saydam zemin (çerçeve, arka plan, mermi ve izi yok); aynı poz ve renk; kırpılmadan en büyük boy.
 
+- [x] **T-114** `feat(ui): add a branded splash screen` ← T-113
+  Kabul: Godot logosu yok; simge, ad, kısa tanım; kısa sürer ve tuşla geçilir.
+
 ---
 
 ## Öneriler (yapılmaz, sorulur)
