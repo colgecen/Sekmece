@@ -8,7 +8,7 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  x86_64:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,12 +33,66 @@ jobs:
           use-dotnet: false
           include-templates: true
 
-      # The launcher is the single build entry point; it also writes SHA256SUMS.
-      - name: Build every asset
+      - name: Build x86_64 assets
         run: |
           set -euo pipefail
-          ./sekmece --build linux all all
-          ./sekmece --build windows exe all
+          ./sekmece --build linux appimage targz rpm source x86_64
+          ./sekmece --build windows exe x86_64
+          ./sekmece --build windows exe aarch64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-x86_64
+          path: build/dist/*
+          if-no-files-found: error
+
+  aarch64:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read pinned godot version
+        id: gv
+        run: echo "version=$(tr -d '[:space:]' < .godot-version)" >> "$GITHUB_OUTPUT"
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm imagemagick libfuse2
+
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ steps.gv.outputs.version }}
+          use-dotnet: false
+          include-templates: true
+
+      - name: Build aarch64 assets
+        run: ./sekmece --build linux appimage targz rpm aarch64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-aarch64
+          path: build/dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: [x86_64, aarch64]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: build/dist
+
+      - name: Checksums
+        run: cd build/dist && rm -f SHA256SUMS && sha256sum -- * > SHA256SUMS && ls -la
 
       - name: Release notes
         uses: orhun/git-cliff-action@v4

@@ -358,7 +358,14 @@ Terminal=false
 Type=Application
 Categories=Game;
 DESKTOP
-  rpmbuild --define "_topdir $top" --target "$arch" -bb "$top/SPECS/$APP.spec" >/dev/null
+  if ! rpmbuild --define "_topdir $top" --target "$arch" -bb "$top/SPECS/$APP.spec" >/dev/null; then
+    # rpmbuild başka mimariye derlemez: ARM paketi ARM makinede (CI'daki arm işi) üretilir.
+    if [ "$arch" != "$(uname -m)" ]; then
+      echo "NOTE: $arch RPM needs an $arch machine; skipped here."
+      return 0
+    fi
+    die "rpmbuild failed for $arch"
+  fi
   out="$(asset linux "$arch" rpm)"
   cp "$top/RPMS/$arch/"*.rpm "$out"
   echo "==> $out"
