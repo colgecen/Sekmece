@@ -24,6 +24,8 @@ var applied_scale: float = 1.0
 var overlay: UiScreen
 
 var _root: Control = Control.new()
+# Pencereye en son uygulanan "Tam Ekran" ayarı; açılışta pencere normaldir.
+var _fullscreen_applied: bool = false
 # Oyunun skor şeridinin de üstünde.
 var _overlay_layer: CanvasLayer = CanvasLayer.new()
 var _overlay_root: Control = Control.new()
@@ -142,13 +144,10 @@ func apply_video() -> void:
 	applied_scale = settings.ui_scale
 	if DisplayServer.get_name() == "headless":
 		return
-	var mode := (
-		DisplayServer.WINDOW_MODE_FULLSCREEN
-		if settings.fullscreen
-		else DisplayServer.WINDOW_MODE_WINDOWED
-	)
-	if DisplayServer.window_get_mode() != mode:
-		DisplayServer.window_set_mode(mode)
+	var mode := window_mode_change(settings.fullscreen, _fullscreen_applied)
+	_fullscreen_applied = settings.fullscreen
+	if mode >= 0:
+		DisplayServer.window_set_mode(mode as DisplayServer.WindowMode)
 	DisplayServer.window_set_vsync_mode(
 		DisplayServer.VSYNC_ENABLED if settings.vsync else DisplayServer.VSYNC_DISABLED
 	)
@@ -167,6 +166,13 @@ func ui_theme() -> Theme:
 	return _root.theme
 
 
+## Ayar değiştiyse geçilecek pencere modu; değişmediyse -1 (kullanıcının boyutu korunur).
+static func window_mode_change(wanted: bool, applied: bool) -> int:
+	if wanted == applied:
+		return -1
+	return DisplayServer.WINDOW_MODE_FULLSCREEN if wanted else DisplayServer.WINDOW_MODE_WINDOWED
+
+
 func apply_audio() -> void:
 	Sfx.apply_volumes(settings.master_volume, settings.sfx_volume)
 
@@ -181,7 +187,11 @@ func _hear_button(node: Node) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.physical_keycode == KEY_F11:
-		settings.fullscreen = not settings.fullscreen
+		# Ekrandaki duruma göre: pencere yöneticisiyle tam ekran yapılmışsa F11 çıkarır.
+		_fullscreen_applied = (
+			DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		)
+		settings.fullscreen = not _fullscreen_applied
 		save_settings()
 		apply_video()
 
