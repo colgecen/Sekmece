@@ -1,6 +1,6 @@
 class_name Tokens
 extends RefCounted
-## Tasarım belirteçleri (docs/UI.md §2). Arayüzde renk ve boyut yalnız buradan gelir.
+## Tasarım belirteçleri: arayüzde renk ve boyut yalnız buradan gelir.
 
 # Renkler temayla değişen sabitlerdir: sabit gibi okunsun diye adları büyük harfle kalır.
 # gdlint: disable=class-variable-name,class-definitions-order
@@ -58,6 +58,11 @@ static func apply(use_light: bool) -> void:
 	WIN = Color("#126C34" if use_light else "#4ADE80")
 	LOSE = Color("#B91C1C" if use_light else "#F87171")
 	WALL = TEXT_MUTED
+
+
+## Duman: koyu temada açık gri, açık temada çok açık gri (koyu leke gibi durmasın).
+static func smoke() -> Color:
+	return Color("#B9BFC8") if light else Color("#8B929B")
 
 
 ## Panel arkasındaki örtü: koyu temada karartır, açık temada ağartır (koyu yazı okunur kalsın).

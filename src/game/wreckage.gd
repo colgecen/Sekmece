@@ -6,8 +6,8 @@ extends Node2D
 
 const TREAD := Color("#20242A")
 const BARREL := Color("#3A4048")
-const SCORCH := Color(0.0, 0.0, 0.0, 0.5)
-const SMOKE := Color("#8B929B")
+
+## Duman temaya uyar (Effects.smoke_color).
 const SCORCH_RADIUS: float = 0.2
 const SMOKE_TIME: float = 1.5
 const SMOKE_PUFFS: int = 5
@@ -45,6 +45,11 @@ var _age: PackedFloat64Array = PackedFloat64Array()
 var _scorches: PackedVector2Array = PackedVector2Array()
 var _smoke_at: PackedVector2Array = PackedVector2Array()
 var _smoke_age: PackedFloat64Array = PackedFloat64Array()
+
+
+## Yanık izi: açık zeminde hafif, koyu zeminde belirgin (delik gibi durmasın).
+static func scorch_color() -> Color:
+	return Color(0.0, 0.0, 0.0, 0.12 if Tokens.light else 0.5)
 
 
 func _init() -> void:
@@ -208,11 +213,11 @@ func _draw() -> void:
 			continue
 		var grown := age / SMOKE_TIME
 		var at := _smoke_at[i] + Vector2(0.0, -0.3 * grown)
-		draw_circle(at, 0.03 + 0.07 * grown, Color(SMOKE, 0.3 * (1.0 - grown)))
+		draw_circle(at, 0.03 + 0.07 * grown, Color(Tokens.smoke(), 0.45 * (1.0 - grown)))
 
 
 func _draw_ground() -> void:
 	for at in _scorches:
 		ground.draw_set_transform(at, 0.0, Vector2(1.0, 0.75))
-		ground.draw_circle(Vector2.ZERO, SCORCH_RADIUS, SCORCH)
+		ground.draw_circle(Vector2.ZERO, SCORCH_RADIUS, scorch_color())
 	ground.draw_set_transform(Vector2.ZERO)

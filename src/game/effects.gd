@@ -5,7 +5,6 @@ extends Node2D
 
 const CAPACITY: int = 64
 const SMOKE_TIME: float = 0.5
-const SMOKE := Color("#8B929B")
 
 var active: int = 0
 
@@ -52,6 +51,11 @@ func refresh(delta: float) -> void:
 	queue_redraw()
 
 
+## Duman temaya uyar: koyu zeminde açık gri, açık zeminde koyu gri.
+static func smoke_color(alpha: float) -> Color:
+	return Color(Tokens.smoke(), alpha)
+
+
 func _draw() -> void:
 	for i in CAPACITY:
 		if _age[i] >= SMOKE_TIME:
@@ -63,4 +67,4 @@ func _draw() -> void:
 		for puff in 3:
 			var offset := forward * (0.03 + 0.1 * grown) * (puff + 1) * 0.6
 			var radius := 0.02 + 0.04 * grown + 0.008 * puff
-			draw_circle(at + offset, radius, Color(SMOKE, 0.35 * (1.0 - grown)))
+			draw_circle(at + offset, radius, smoke_color(0.35 * (1.0 - grown)))

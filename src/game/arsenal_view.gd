@@ -323,8 +323,12 @@ func _draw() -> void:
 	var side := Vector2.ONE * CRATE_HALF * 2.0
 	for i in pickups.count:
 		var corner := Vector2(pickups.x[i], pickups.y[i]) - side / 2.0
-		draw_rect(Rect2(corner, side), Tokens.TEXT_MUTED)
-		draw_rect(Rect2(corner, side).grow(-0.025), Tokens.SURFACE_2, false, 0.02)
+		var box := Rect2(corner, side)
+		draw_rect(box, Tokens.SURFACE_2)
+		draw_rect(box, Tokens.TEXT, false, 0.026)
+		# İç işaret: kutunun ne olduğu küçük boyutta da okunsun.
+		var inner := side * 0.32
+		draw_rect(Rect2(box.get_center() - inner / 2.0, inner), Tokens.TEXT_MUTED)
 
 
 func _draw_overlay() -> void:

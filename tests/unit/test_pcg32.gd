@@ -1,5 +1,5 @@
 extends GutTest
-## U-RNG-1 ve U-RNG-2 (docs/TESTING.md) ile çekirdekte global rastgelelik yasağı.
+## Çekirdekte global rastgelelik yasağı: aynı tohum aynı sonucu verir.
 
 const FORBIDDEN_CALLS: Array[String] = [
 	"randf",

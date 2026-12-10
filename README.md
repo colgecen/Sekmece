@@ -1,88 +1,64 @@
-# Sekmece
+<h1 align="center">Sekmece</h1>
 
-Labirentte seken mermilerle tank savaşı. Tek vuruş öldürür, kendi mermin de dahil. İnternet gerektirmez; Linux (`.AppImage`) ve Windows (`.exe`) için tek dosya.
+<p align="center">Offline top-down tank battle where every shell bounces off the maze walls, and one hit ends the round.</p>
 
-![Oyun içi](docs/screenshots/gameplay.png)
+<p align="center">
+  <video src="docs/img/gameplay.webm" width="800" controls loop muted playsinline alt="Gameplay: 1v1, 4 players and 5 players"></video>
+</p>
 
-## Özellikler
+## Screenshots
 
-- 1-4 yerel oyuncu, 7'ye kadar bot (üç zorluk), en çok 8 tank
-- Klavye, fare ve oyun kolu; oyuncu başına klasik / yön / fare kontrolü, tuş atama
-- Her turda yeni labirent; harita kodu ile aynı haritayı paylaşma
-- Silahlar: lazer, parça bombası, makineli tüfek, güdümlü füze, uzaktan füze, kalkan, duvar delen matkap; kutular geride kalanın yanında çıkar
-- Kural setleri: Klasik, Kaos, Sadece Mermi, Hızlı, Özel
-- Antrenman modu (3 sekmelik nişan yolu), son turu tekrar izleme
-- Erişilebilirlik: tank numaraları, renkten bağımsız desenler, yüksek kontrast mermi, sarsıntı ve ağır çekimi kapatma
-- Türkçe ve İngilizce, koyu ve açık tema
+<p align="center">
+  <img src="docs/img/app-game.svg" alt="Sekmece gameplay" width="800">
+</p>
 
-![Maç ayarları](docs/screenshots/ui_setup_tr_1280x720.png)
+<p align="center">
+  <img src="docs/img/app-menu.svg" alt="Sekmece main menu" width="800">
+</p>
 
-![Açık tema](docs/screenshots/gameplay_light.png)
+<p align="center">
+  <img src="docs/img/app-setup.svg" alt="Sekmece match setup" width="800">
+</p>
 
-## Oynama
+## Features
 
-Henüz yayınlanmış bir sürüm yok; kaynaktan çalıştırın ya da derleyin.
+- 1 to 4 local players and up to 7 bots; up to 8 tanks in one match
+- Keyboard, mouse and gamepad; player one plays with `WASD` and the left mouse button out of the box
+- Seven pickups: laser, frag bomb, gatling gun, homing missile, RC missile, shield and a drill that passes through walls
+- A new maze every round, plus shareable map codes for replays of the same map
+- Practice mode with an aiming path, and a replay of the last round
+- Rule presets (classic, chaos, bullets only, fast, custom) and a custom rounds target
+- Dark and light themes, tank numbers and patterns for colour-blind players, Turkish and English
+- `Esc` pauses, `F11` toggles fullscreen, `F3` shows the debug overlay
 
-```bash
-godot --path .            # Godot 4.7.2 (sürüm .godot-version dosyasında)
-```
+## Installation
 
-| Oyuncu | İleri / geri / sol / sağ | Ateş |
-|---|---|---|
-| 1 | W S A D (ekran yönleri) + fare ile nişan | Sol tık |
-| 2 | Ok tuşları | Sağ Shift |
-| 3 | I K J L | O |
-| 4 | Sayısal tuş takımı 8 5 4 6 | 0 |
-
-1. oyuncu hiç ayar yapmadan fareyle oynar; klavyeyle ateş isteyen Klasik moda (W S A D, Q) geçebilir. Oyun kolunda A ya da sağ tetik ateş eder. `Esc` duraklatır, `F11` tam ekran, `F3` tanı bilgisi. Tuşlar Ayarlar > Kontroller'den değiştirilebilir.
-
-## Derleme
-
-Godot dışa aktarma şablonları (4.7.2) kurulu olmalı.
+Build and run from source:
 
 ```bash
-godot --headless --path . --import
-godot --headless --path . --export-release "Linux" build/Sekmece.x86_64
-godot --headless --path . --export-release "Windows Desktop" build/Sekmece.exe
-scripts/build-appimage.sh build/Sekmece.x86_64 build/Sekmece.AppImage   # appimagetool gerekir
+git clone https://github.com/colgecen/Sekmece.git
+cd Sekmece
+./sekmece --install
 ```
 
-`.AppImage` glibc 2.28 ve üstü ister (Ubuntu 20.04, Debian 10 ve sonrası).
-
-## Geliştirme
-
-Gerekenler: Godot 4.7.2, Python 3.10+, `pip install "gdtoolkit==4.*"`. GUT depoda (`addons/gut`).
+`--install` is a one-time step that lets you type `sekmece` (no `./`) to open the build menu:
 
 ```bash
-scripts/install-hooks.sh        # commit-msg, pre-commit, pre-push kancaları
-scripts/verify.sh full          # biçim, lint, tüm testler
-scripts/verify.sh bench         # performans ölçümleri
-scripts/verify.sh fuzz          # büyük mermi fuzz'ı ve bot turnuvası
-scripts/ci-local.sh HEAD        # CI akışını temiz bir container'da koşar (podman)
-godot --headless --audio-driver Dummy --path . -s tools/soak.gd -- 30   # uzun oyun / bellek testi
+sekmece
 ```
 
+Prebuilt binaries are available on the [Releases](https://github.com/colgecen/Sekmece/releases) page.
+
+## Usage
+
+Run the app straight from source (press `Ctrl+C` to stop):
+
+```bash
+./sekmece
 ```
-src/core/    saf mantık: fizik, harita, rastgele, silahlar (Node yok)
-src/bots/    bot yapay zekâsı
-src/game/    oyun sahnesi, görünümler, girdi, ayarlar
-src/ui/      menüler, bileşenler, tema
-tests/       unit/ sim/ perf/
-data/        balance.json (tüm oynanış sayıları)
-locale/      translations.csv (tr, en)
-tools/       ses ve simge üreticileri, ekran görüntüsü araçları
-```
 
-| Belge | İçerik |
-|---|---|
-| `docs/SPEC.md` | Ürün şartnamesi |
-| `docs/PHYSICS.md` | Fizik çekirdeği |
-| `docs/CONTROLS.md`, `docs/UI.md`, `docs/TANKS.md` | Kontroller, arayüz, görseller |
-| `docs/WEAPONS.md`, `docs/BOTS.md` | Silahlar ve botlar |
-| `docs/ARCHITECTURE.md` | Mimari ve kararlar |
-| `docs/TESTING.md`, `docs/QA-LOG.md` | Test kataloğu, elle denetim |
-| `TASKS.md`, `CLAUDE.md`, `docs/WORKFLOW.md` | Görevler ve çalışma kuralları |
+The menu opens with **Play** selected: choose players, bots, maze size and a rule preset, then press `Start`. Player one drives with `WASD` and aims and fires with the mouse; other players use the arrow keys, `I J K L` or the keypad, and gamepads are picked up automatically. Settings (controls, sound, video, accessibility, language) open from the main menu or the pause screen, and changing the theme, language or bindings takes effect at once. Matches, stats, settings and the last three rounds are stored in the game's user data folder.
 
-## Lisans
+## License
 
-Kod **Apache License 2.0** (`LICENSE`). Tank, labirent, ses ve simge dahil bütün görsel ve işitsel varlıklar bu projeye özgüdür. Üçüncü taraf bileşenler ve lisansları: [`THIRD_PARTY.md`](THIRD_PARTY.md).
+This project is licensed under the [Apache-2.0](LICENSE) license.
