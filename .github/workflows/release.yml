@@ -40,9 +40,12 @@ jobs:
           set -euo pipefail
           echo "::group::appimage"
           timeout 900 ./sekmece --build linux appimage x86_64
+          # appimagetool is x86_64 only; it packages the arm runtime from here.
+          timeout 900 ./sekmece --build linux appimage aarch64
           echo "::endgroup::"
           echo "::group::targz"
           timeout 600 ./sekmece --build linux targz x86_64
+          timeout 600 ./sekmece --build linux targz aarch64
           echo "::endgroup::"
           echo "::group::rpm"
           timeout 600 ./sekmece --build linux rpm x86_64
@@ -83,15 +86,9 @@ jobs:
           use-dotnet: false
           include-templates: true
 
-      - name: Build aarch64 assets
+      - name: Build aarch64 rpm
         run: |
           set -euo pipefail
-          echo "::group::appimage"
-          timeout 900 ./sekmece --build linux appimage aarch64
-          echo "::endgroup::"
-          echo "::group::targz"
-          timeout 600 ./sekmece --build linux targz aarch64
-          echo "::endgroup::"
           echo "::group::rpm"
           timeout 600 ./sekmece --build linux rpm aarch64
           echo "::endgroup::"
