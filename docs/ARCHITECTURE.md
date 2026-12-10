@@ -126,7 +126,7 @@ Oyun turu `Replay.create_simulation` ile kurar, kayıt da oynatma da aynı yolda
 | **R1** | GDScript fizik performansı yetmez (200+ mermi) | akıcılık hedefi | T-027 benchmark kapısı: 8 tank + 200 mermi tick ≤ 1.5 ms. Geçmezse `src/core` GDExtension'a (C++ godot-cpp) taşınır; API dar tutulur, testler aynen kalır |
 | **R2** | Float farkları cihazlar arası replay'i bozar | replay uyumu | Replay yalnız aynı derleme sürümünde garanti, sürüm kontrolü + hash; online yok, risk düşük |
 | **R3** | Export/CI (şablonlar, AppImage) ilk seferde sorun çıkarır | yayın gecikmesi | Faz 10'dan önce T-102/T-103'ü erken dene (boş sahneyle), sorun faz sonunda patlamasın |
-| **R4** | **İsim/marka:** "TankTrouble" başkasının markası | yayın/yasal | Çalışma adı. Yayından önce özgün ad (T-106) |
+| **R4** | **İsim/marka:** "TankTrouble" başkasının markası | yayın/yasal | Çözüldü: oyunun adı **Sekmece** (T-106) |
 | **R5** | Gamepad/klavye farkları (Linux/Windows, Q-klavye vs AZERTY) | kontrol hataları | `physical_keycode` kullan, gerçek cihazda elle QA |
 | **R6** | Anti-aliasing Compatibility modda tutarsız | görsel kalite | T-034'te ölç, gerekirse kontur tabanlı yumuşatma |
 | **R7** | Yön modunda anında dönüş ince koridorda tanka duvar içi itme yaratır | his/tünelleme | PHYSICS §5 iterasyonlu MTV + özel test (8 yön ardışık dönüş) |

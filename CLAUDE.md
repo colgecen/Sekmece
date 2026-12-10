@@ -1,8 +1,8 @@
-# TankTrouble: Ajan Çalışma Kuralları
+# Sekmece: Ajan Çalışma Kuralları
 
 Bu dosya, depoda çalışan her AI ajanının (Claude Code, vb.) **ilk okuyacağı** dosyadır. Buradaki kurallar tartışmaya açık değildir. Çelişki görürsen dur ve geliştiriciye sor.
 
-**Proje:** Offline, masaüstü (Windows `.exe`, Linux `.AppImage`) çok oyunculu tank oyunu. TankTrouble tarzı: labirent, seken mermiler, tek vuruşta ölüm. Godot 4 + GDScript. Fizik motor fiziği değil, **kendi yazdığımız deterministik çekirdek**.
+**Proje:** Offline, masaüstü (Windows `.exe`, Linux `.AppImage`) çok oyunculu tank oyunu **Sekmece**. TankTrouble tarzı: labirent, seken mermiler, tek vuruşta ölüm. Godot 4 + GDScript. Fizik motor fiziği değil, **kendi yazdığımız deterministik çekirdek**.
 
 ## 1. Okuma sırası
 

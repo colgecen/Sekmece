@@ -15,9 +15,9 @@ description: Windows .exe ve Linux .AppImage dışa aktarma, sürüm etiketleme,
 
 ```bash
 mkdir -p build
-"$GODOT" --headless --path . --export-release "Windows Desktop" build/TankTrouble.exe
-"$GODOT" --headless --path . --export-release "Linux"           build/TankTrouble.x86_64
-scripts/build-appimage.sh build/TankTrouble.x86_64 build/TankTrouble.AppImage
+"$GODOT" --headless --path . --export-release "Windows Desktop" build/Sekmece.exe
+"$GODOT" --headless --path . --export-release "Linux"           build/Sekmece.x86_64
+scripts/build-appimage.sh build/Sekmece.x86_64 build/Sekmece.AppImage
 ```
 
 - Windows: **PCK gömülü** tek `.exe` (`binary_format/embed_pck=true`), konsol penceresi kapalı.

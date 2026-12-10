@@ -5,7 +5,7 @@ description: Herhangi bir arayüz ekranı/bileşeni yaparken kullan. Karanlık t
 
 # Arayüz Stili
 
-Kaynak: `docs/UI.md`. Hedef: TankTrouble'ın sade havası, biraz daha gelişmiş. Sade, hızlı, belirsizlik yok.
+Kaynak: `docs/UI.md`. Hedef: orijinal TankTrouble'ın sade havası, biraz daha gelişmiş. Sade, hızlı, belirsizlik yok.
 
 ## Belirteçler (elle renk/boyut yazma, `src/ui/theme/tokens.gd`)
 

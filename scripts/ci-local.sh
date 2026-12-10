@@ -12,6 +12,6 @@ base="${CI_BASE:-$(git -C "$repo" rev-list --max-parents=0 "$sha" | tail -1)}"
 
 # label=disable: depo salt okunur bağlanır, SELinux etiketleri değiştirilmez.
 "$engine" run --rm --security-opt label=disable \
-  -v "$repo:/src:ro" -v tanktrouble-ci-cache:/cache \
+  -v "$repo:/src:ro" -v sekmece-ci-cache:/cache \
   -e CI_SHA="$sha" -e CI_BASE="$base" \
   docker.io/library/ubuntu:24.04 bash /src/scripts/ci/in-container.sh

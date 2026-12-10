@@ -1,6 +1,6 @@
 # Arayüz Tasarımı
 
-Hedef: TankTrouble'ın sade, hızlı, ne yaptığı belli arayüzü, biraz daha gelişmiş. Kullanıcı hiçbir ekranda "şimdi ne yapmalıyım?" diye düşünmemeli. **Koyu tema varsayılandır; açık tema seçilebilir.**
+Hedef: orijinal TankTrouble'ın sade, hızlı, ne yaptığı belli arayüzü, biraz daha gelişmiş. Kullanıcı hiçbir ekranda "şimdi ne yapmalıyım?" diye düşünmemeli. **Koyu tema varsayılandır; açık tema seçilebilir.**
 
 ## 1. Yasaklar (yapay zeka klişesi arayüz yok)
 
@@ -65,7 +65,7 @@ Gezinti: ↑/↓ satırlar, ←/→ değer, Enter seç, Esc geri. Gamepad: D-pad
 ```
 ┌──────────────────────────────────────────────────────────┐
 │                                                          │
-│  TANKTROUBLE                          MAÇ    ZAFER  YENİLGİ
+│  SEKMECE                              MAÇ    ZAFER  YENİLGİ
 │                                        42     27      15 │
 │  Oyna                                                    │
 │  Antrenman                                               │
