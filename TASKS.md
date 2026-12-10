@@ -224,7 +224,7 @@ Gösterim: `[ ]` yapılmadı, `[x]` bitti. Tüm "Kabul"lar geçerli olmadan kutu
 - [x] **T-100** `feat(ui): add accessibility options` ← T-056
   Kabul: tank numaraları, desen işareti, sarsıntı/ağır çekim kapatma, yüksek kontrast mermi.
 
-- [ ] **T-101** `perf(core): profile and optimize hot paths` ← T-027
+- [x] **T-101** `perf(core): profile and optimize hot paths` ← T-027
   Kabul: P-TICK-1/2, P-VIEW-1 bütçe içinde; 30 dk oyunda bellek büyümüyor (profil kanıtı).
 
 - [ ] **T-102** `build(release): add windows export preset` ← T-001
