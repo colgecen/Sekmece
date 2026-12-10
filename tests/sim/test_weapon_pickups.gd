@@ -25,7 +25,7 @@ func test_crates_appear_on_cell_centres_away_from_tanks_and_each_other() -> void
 		var frames := _frames(sim)
 		for tick in 4800:
 			sim.step(frames)
-			assert(sim.pickups.count <= 2)
+			assert(sim.pickups.count <= 3)
 			for e in sim.events.count:
 				if sim.events.type[e] != EventQueue.Type.PICKUP_SPAWN:
 					continue
@@ -41,13 +41,13 @@ func test_crates_appear_on_cell_centres_away_from_tanks_and_each_other() -> void
 					var other := _distance(x, y, sim.pickups.x[i], sim.pickups.y[i])
 					if other > 0.0 and other < 3.0:
 						failures.append("seed=%d kutuya yakın" % seed_value)
-		assert_lte(sim.pickups.count, 2)
+		assert_lte(sim.pickups.count, 3)
 	gut.p("doğan kutu=%d" % spawned)
 	assert_gt(spawned, 150)
 	assert_eq(failures.size(), 0, "%s" % [failures.slice(0, 5)])
 
 
-func test_spawn_interval_is_eight_plus_minus_three_seconds() -> void:
+func test_spawn_interval_is_five_plus_minus_two_seconds() -> void:
 	var gaps: Array[int] = []
 	for seed_value in 200:
 		var sim := _game(seed_value)
@@ -57,13 +57,13 @@ func test_spawn_interval_is_eight_plus_minus_three_seconds() -> void:
 			if _count_events(sim, EventQueue.Type.PICKUP_SPAWN) > 0:
 				gaps.append(sim.tick)
 				break
-	assert_eq(gaps.size(), 200, "ilk kutu en geç 11 sn'de")
-	assert_gte(gaps.min(), 600, "en erken 5 sn")
-	assert_lte(gaps.max(), 1320, "en geç 11 sn")
+	assert_eq(gaps.size(), 200, "ilk kutu en geç 7 sn'de")
+	assert_gte(gaps.min(), 360, "en erken 3 sn")
+	assert_lte(gaps.max(), 840, "en geç 7 sn")
 	var total := 0
 	for gap in gaps:
 		total += gap
-	assert_almost_eq(float(total) / gaps.size() / 120.0, 8.0, 0.5, "ortalama 8 sn")
+	assert_almost_eq(float(total) / gaps.size() / 120.0, 5.0, 0.4, "ortalama 5 sn")
 
 
 func test_frequency_scales_the_interval() -> void:
@@ -75,7 +75,7 @@ func test_frequency_scales_the_interval() -> void:
 		often.step(frames)
 		if first < 0 and often.pickups.count > 0:
 			first = often.tick
-	assert_between(first, 360, 792, "sık: 0.6 x (5..11 sn)")
+	assert_between(first, 216, 504, "sık: 0.6 x (3..7 sn)")
 
 
 func test_crate_vanishes_after_twenty_seconds() -> void:

@@ -48,9 +48,9 @@
   "pickups": {
     "enabled": true,
     "frequency": "normal",
-    "interval_mean": 8.0,
-    "interval_jitter": 3.0,
-    "max_on_map": 2,
+    "interval_mean": 5.0,
+    "interval_jitter": 2.0,
+    "max_on_map": 3,
     "lifetime": 20.0,
     "radius": 0.18,
     "min_dist_from_tank_cells": 2,
@@ -58,8 +58,8 @@
     "near_min_cells": 2,
     "near_max_cells": 4,
     "pressure_radius": 2.0,
-    "round_gap_min": 3,
-    "round_gap_max": 5,
+    "round_gap_min": 4,
+    "round_gap_max": 7,
     "first_delay": 3.0,
     "frequency_scale": { "rare": 1.6, "normal": 1.0, "often": 0.6 }
   },

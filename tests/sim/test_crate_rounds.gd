@@ -1,5 +1,5 @@
 extends WeaponTestBase
-## T-112: silah kutuları her elde değil, 3-5 elde bir gelir.
+## T-112: silah kutuları her elde değil, 4-7 elde bir gelir.
 
 
 func _rounds_with_crates(rules: Config, seed_value: int, count: int) -> Array[int]:
@@ -10,17 +10,17 @@ func _rounds_with_crates(rules: Config, seed_value: int, count: int) -> Array[in
 	return list
 
 
-func test_crate_rounds_are_three_to_five_apart() -> void:
+func test_crate_rounds_are_four_to_seven_apart() -> void:
 	var gaps := {}
 	for seed_value in 40:
 		var previous := 0
 		for number in _rounds_with_crates(_config(), seed_value, 60):
 			var gap := number - previous
-			assert_between(gap, 3, 5, "tohum=%d" % seed_value)
+			assert_between(gap, 4, 7, "tohum=%d" % seed_value)
 			gaps[gap] = true
 			previous = number
-		assert_gt(previous, 55, "sona kadar sürer")
-	assert_eq(gaps.size(), 3, "aralık değişir")
+		assert_gt(previous, 53, "sona kadar sürer")
+	assert_eq(gaps.size(), 4, "aralık değişir")
 
 
 func test_the_same_match_gives_the_same_rounds() -> void:
