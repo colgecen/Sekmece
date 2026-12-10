@@ -6,7 +6,6 @@
   <img src="docs/img/gameplay.gif" alt="Gameplay: 1v1, 4 players and 5 players" width="800">
 </p>
 
-
 ## Screenshots
 
 <p align="center">
