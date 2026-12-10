@@ -29,12 +29,12 @@ godot --path .            # Godot 4.7.2 (sürüm .godot-version dosyasında)
 
 | Oyuncu | İleri / geri / sol / sağ | Ateş |
 |---|---|---|
-| 1 | W S A D | Q |
+| 1 | W S A D (ekran yönleri) + fare ile nişan | Sol tık |
 | 2 | Ok tuşları | Sağ Shift |
 | 3 | I K J L | O |
 | 4 | Sayısal tuş takımı 8 5 4 6 | 0 |
 
-Fare modunda sol tık ateş eder; oyun kolunda A ya da sağ tetik. `Esc` duraklatır, `F11` tam ekran, `F3` tanı bilgisi. Tuşlar Ayarlar > Kontroller'den değiştirilebilir.
+1. oyuncu hiç ayar yapmadan fareyle oynar; klavyeyle ateş isteyen Klasik moda (W S A D, Q) geçebilir. Oyun kolunda A ya da sağ tetik ateş eder. `Esc` duraklatır, `F11` tam ekran, `F3` tanı bilgisi. Tuşlar Ayarlar > Kontroller'den değiştirilebilir.
 
 ## Derleme
 

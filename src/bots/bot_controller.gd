@@ -37,6 +37,8 @@ const RC_BLIND_TICKS: int = 60
 const DRILL_ENGAGE: float = 1.2
 ## Rakibin matkabından bu uzaklığa kadar kaçılır (hücre).
 const DRILL_FEAR: float = 1.3
+## Silahsız bot yolu bundan kısa kutuya yönelir (hücre adımı).
+const CRATE_RANGE: int = 5
 
 var index: int = 0
 var profile: BotProfile
@@ -60,6 +62,8 @@ var _watched: int = -1
 var _wait_to_fire: int = 0
 var _goal_x: float = NAN
 var _goal_y: float = NAN
+# Şu anki yol noktası bir kutuya mı gidiyor.
+var _fetching: bool = false
 var _cell: Vector2i = Vector2i(-1, -1)
 var _pause: int = 0
 var _unstick: int = 0
@@ -448,9 +452,15 @@ func _plan_move(sim: Simulation, squad: BotSquad) -> void:
 	var cell := BotSquad.cell_of(sim, me.x, me.y)
 	var field := squad.field_to(sim, target)
 	_steps = field.distance(cell)
-	if _steps <= 0:
-		_goal_x = other.x
-		_goal_y = other.y
+	var goal := Vector2(other.x, other.y)
+	var crate := _crate_to_fetch(sim, squad, me, cell)
+	_fetching = crate >= 0
+	if _fetching:
+		field = squad.field_to_crate(sim, crate)
+		goal = Vector2(sim.pickups.x[crate], sim.pickups.y[crate])
+	if field.distance(cell) <= 0:
+		_goal_x = goal.x
+		_goal_y = goal.y
 	else:
 		var next := field.next_cell(cell)
 		_goal_x = next.x + 0.5
@@ -461,6 +471,20 @@ func _plan_move(sim: Simulation, squad: BotSquad) -> void:
 		var ways := (open & 1) + ((open >> 1) & 1) + ((open >> 2) & 1) + ((open >> 3) & 1)
 		if ways >= 3 and _rng.next_float() < profile.pause_chance:
 			_pause = 24 + _rng.next_bounded(36)
+
+
+## Silahsız ve korumasızken yol uzaklığı CRATE_RANGE içindeki en yakın kutu; yoksa -1.
+func _crate_to_fetch(sim: Simulation, squad: BotSquad, me: TankState, from: Vector2i) -> int:
+	if me.weapon != Weapon.Kind.NONE or me.shield_ticks > 0 or me.drill_ticks > 0:
+		return -1
+	var best := -1
+	var best_steps := CRATE_RANGE + 1
+	for slot in sim.pickups.count:
+		var steps := squad.field_to_crate(sim, slot).distance(from)
+		if steps >= 0 and steps < best_steps:
+			best = slot
+			best_steps = steps
+	return best
 
 
 func _drive(sim: Simulation, tank: TankState, frame: InputFrame) -> void:
@@ -478,7 +502,11 @@ func _drive(sim: Simulation, tank: TankState, frame: InputFrame) -> void:
 	if absf(off) > 0.05:
 		frame.turn = 1 if off > 0.0 else -1
 	# Yalnız arada duvar yoksa: duvarın öbür yüzündeki rakibe yol uzundur, yürümek gerekir.
-	var crowded := _steps <= 1 and gap_x * gap_x + gap_y * gap_y < PERSONAL_SPACE * PERSONAL_SPACE
+	var crowded := (
+		not _fetching
+		and _steps <= 1
+		and gap_x * gap_x + gap_y * gap_y < PERSONAL_SPACE * PERSONAL_SPACE
+	)
 	if absf(off) < DRIVE_CONE and not crowded:
 		frame.thrust = 1
 

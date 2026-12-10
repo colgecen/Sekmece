@@ -96,7 +96,7 @@
       "radius": 0.05,
       "blast_radius": 0.15
     },
-    "drill": { "duration": 5.0, "start": 0.3, "length": 0.5, "radius": 0.045 },
+    "drill": { "duration": 6.0, "start": 0.3, "length": 0.7, "radius": 0.045 },
     "shield": { "duration": 4.0, "blink_last": 1.0, "radius": 0.30 }
   },
   "custom_rules": {

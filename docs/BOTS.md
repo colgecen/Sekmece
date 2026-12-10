@@ -22,6 +22,7 @@ Botlar **klasik kontrolü** kullanır (dön, ileri, geri, ateş): kule gövdeye 
 
 ## 2. Karar döngüsü (her düşünme tick'inde)
 
+0. **Kutular:** silahsız bot, yol uzaklığı 5 hücre içindeki silah kutusuna yürür; atış çözümü varsa önce ateş eder.
 1. **Tehdit değerlendirme:** yakındaki her mermiyi (sahibi fark etmez, kendi mermisi dahil) kaçınma ufku boyunca, **çekirdeğin sekme çözücüsünü** kullanarak ileri simüle et. Botun gövde kutusunu keserse tehdit.
 2. **Kaçınma:** botun o an niyet ettiği hareket vurulacaksa, klasik kontrolün 9 hareketinden (bekle, ileri, geri, dönerek ileri/geri, yerinde dönüş) en geç vurulanı seç (kısa ileri benzetim, duvar dahil). Mermi yolları bir kez hesaplanıp botlar arasında paylaşılır (`BulletForecast`). Başkasının mermisini fark etmek tepki süresinin yarısı kadar sürer. Tehdit yoksa 3'e geç.
 3. **Saldırı:** en yakın rakibi seç (yol uzaklığı). Doğrudan ya da 1-3 sekmeli bir atış yolu var mı, her açıyı tara (örn. 5°'lik adımlarla, yalnız yönelebildiği açılar), yol rakibi vuruyorsa **ve botu vurmuyorsa** nişan al (eldeki çözüm her düşünmede doğrulanır; yeni çözüm iki düşünmede bir, doğrudan açı ve taramadan `rays_per_think` açıyla aranır: tarama tick'lere yayılır) ve ateş et (tepki süresi + hata uygulanır). Atış simülasyonu mermi ömrünü de hesaba katar.

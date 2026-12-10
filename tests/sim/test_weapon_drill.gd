@@ -15,7 +15,7 @@ func _game(enemy: Vector2, walls: Array = WALL) -> Simulation:
 
 func test_pickup_starts_the_drill_and_fire_stays_normal() -> void:
 	var sim := _game(Vector2(15.0, 15.0))
-	assert_eq(sim.tanks[0].drill_ticks, 600)
+	assert_eq(sim.tanks[0].drill_ticks, 720)
 	assert_eq(sim.tanks[0].weapon, Weapon.Kind.NONE)
 	var frames := _frames(sim)
 	_pull(frames, 0)
@@ -75,7 +75,7 @@ func test_a_shielded_opponent_survives_and_the_drill_goes_on() -> void:
 
 func test_the_drill_runs_out() -> void:
 	var sim := _game(Vector2(15.0, 15.0))
-	_run(sim, _frames(sim), 600)
+	_run(sim, _frames(sim), 720)
 	assert_eq(sim.tanks[0].drill_ticks, 0)
 
 

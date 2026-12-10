@@ -49,8 +49,8 @@ Sayılar `data/balance.json` → `weapons`. Tank **bir silah** taşır. Kutu al�
 - Silah yerine geçer, ateş tuşu normal mermi atar (kalkan arka planda sürer).
 
 ### 2.7 Matkap
-- Anında etkin, süre **5 sn**; kalkan gibi elde tutulmaz, ateş tuşu normal mermi atar.
-- Namlu ucunda mermi kalınlığında, 0.5c boyunda bir çubuk çıkar (tank merkezinden 0.3c ileride başlar). Çubuk **duvarları yok sayar**.
+- Anında etkin, süre **6 sn**; kalkan gibi elde tutulmaz, ateş tuşu normal mermi atar.
+- Namlu ucunda mermi kalınlığında, 0.7c boyunda bir çubuk çıkar (tank merkezinden 0.3c ileride başlar). Çubuk **duvarları yok sayar**.
 - Dönerken süpürdüğü yaydaki ilk rakip ölür ve matkap **biter**: bir matkap en çok 1 tank öldürür. Anında dönüşte aradaki yay da taranır.
 - Sahibine zarar vermez; kalkanlı rakibi öldürmez.
 - Duvarlarda delik izi görünür; duvar gerçekte sağlamdır, mermiler yine seker.
@@ -65,7 +65,7 @@ Sayılar `data/balance.json` → `weapons`. Tank **bir silah** taşır. Kutu al�
 | Güdümlü | bas: at | tek füze | yavaş, sahibini de vurabilir |
 | RC | bas: at, tekrar bas: patlat | tek füze | tank donar |
 | Kalkan | otomatik | 4 sn | yok |
-| Matkap | otomatik | 5 sn, 1 rakip | kısa menzil |
+| Matkap | otomatik | 6 sn, 1 rakip | kısa menzil |
 
 ## 4. Testler
 

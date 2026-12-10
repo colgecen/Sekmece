@@ -22,6 +22,9 @@ var turn_step: float = 0.0
 # Hedef tank başına yol alanı; hedef hücre değiştirince yeniden aranır.
 var _fields: Array[FlowField] = []
 var _field_cell: PackedInt32Array = PackedInt32Array()
+# Kutu yuvası başına yol alanı (haritada en çok birkaç kutu olur).
+var _crate_fields: Array[FlowField] = []
+var _crate_cell: PackedInt32Array = PackedInt32Array()
 
 
 ## `indices`: bot sürülen tankların sırası.
@@ -65,6 +68,19 @@ func field_to(sim: Simulation, index: int) -> FlowField:
 		_field_cell[index] = key
 		_fields[index].build(sim.walls.maze, cell)
 	return _fields[index]
+
+
+## `slot` numaralı kutuya giden yol alanı.
+func field_to_crate(sim: Simulation, slot: int) -> FlowField:
+	while _crate_fields.size() <= slot:
+		_crate_fields.append(FlowField.new())
+		_crate_cell.append(-1)
+	var cell := cell_of(sim, sim.pickups.x[slot], sim.pickups.y[slot])
+	var key := cell.y * sim.walls.width + cell.x
+	if _crate_cell[slot] != key:
+		_crate_cell[slot] = key
+		_crate_fields[slot].build(sim.walls.maze, cell)
+	return _crate_fields[slot]
 
 
 static func cell_of(sim: Simulation, x: float, y: float) -> Vector2i:
